@@ -177,7 +177,7 @@ const series = [
     subtitle.textContent = `Del ${formatDateEs(days[0].fecha)} al ${formatDateEs(days.at(-1)!.fecha)}.`;
     const notes = [status.mensaje];
     if (days.length < WINDOW_DAYS) notes.push(`Solo hay ${days.length} días completos disponibles.`);
-    if (discarded > 0) notes.push(`Se ${discarded === 1 ? "omite 1 día incompleto" : `omiten ${discarded} días incompletos`} al final de la serie.`);
+    if (discarded > 0) notes.push(`Se ${discarded === 1 ? "omite 1 día sin dato" : `omiten ${discarded} días sin dato`} al final de la serie.`);
     if (hasTomorrow) notes.push(`Producción prevista: ${formatNumber(tomorrowGWh as number, 1)} GWh.`);
     if (rellenos > 0) {
       notes.push(

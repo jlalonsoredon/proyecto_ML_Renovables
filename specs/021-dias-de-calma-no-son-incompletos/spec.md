@@ -25,6 +25,8 @@ Al implementar la spec 020 apareció el problema. Los días 27, 28 y 29/11 son u
 - **D-21-6 — Sin reentrenar.** El entrenamiento nunca aplicó la regla: no cambian `FEATURE_COLS`, el `.joblib` ni las métricas de referencia (CA-12.4 de la spec 003). Cambian solo los retardos del vector de la predicción diaria.
 - **D-21-7 — Fuera del alcance.** `latest_complete_generation` (`backend/app/services/prediction_features.py`) repite la regla, pero ningún código de la aplicación la usa (solo una acción de prueba): no se toca. Tampoco se tratan las revisiones posteriores de REData. Por ejemplo, la BD de `src` conserva 125.540 MWh para el 28/10 y el valor consolidado es 108.213.
 
+- **D-21-8 — También en la gráfica (añadida al implementar).** El frontend tenía su propia copia de la regla (`isCompleteDay` y `selectCompleteWindow` en `frontend/src/utils/evolution.mjs`, D-9-13 de la spec 009). Recortaba los días bajos del final de la serie: la gráfica de predicción saltaba del 26/11 a mañana aunque el snapshot traía los reales y las predicciones del 27, 28 y 29/11. Ahora solo se omite un día sin dato o a cero (hoy, mientras REE no lo publica). La nota de la gráfica y los textos de Inicio, Resultados y Proceso dicen «días que REE aún no ha publicado» en lugar de «incompletos».
+
 ### Alternativa descartada
 
 Confirmar cada día «anómalo» contra el servicio de tiempo real y descartarlo solo si REData queda claramente por debajo. Se descarta porque ambas fuentes difieren entre un 2 % y un 9 % en días normales (hasta un 5 % en los cambios de hora). El umbral sería arbitrario, y no hay ningún día parcial real que justifique la complejidad.
@@ -37,6 +39,7 @@ Confirmar cada día «anómalo» contra el servicio de tiempo real y descartarlo
 - **CA-4** `reales_pendientes` y `reconcile_reals` asignan el real de un último día bajo.
 - **CA-5** `src/pipeline/forecast.py` y `backend/app/services/forecast_logic.py` mantienen la misma lógica (copia sin divergencias en las funciones tocadas). Pasan las pruebas de `src` y `node --test` del backend y del frontend, y `npm run build`.
 - **CA-6** Las celdas de `main.ipynb` que usan `generation_lags` se ejecutan y muestran el ancla en el último día publicado, sin el aviso de día incompleto.
+- **CA-8** La gráfica de predicción muestra los días de calma con su real y su predicción; solo omite los días sin dato (D-21-8).
 - **CA-7** Tras desplegar, el siguiente snapshot publicado usa como `eolica_lag1` el último día con generación (ayer, o el último disponible).
 
 ## Riesgos

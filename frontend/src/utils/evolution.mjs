@@ -9,10 +9,6 @@ export const STATUS = Object.freeze({
   STALE: "caducado",
 });
 
-// Regla de día completo heredada de la spec 008 (D-9-13).
-const CONTEXT_DAYS = 7;
-const MIN_CONTEXT_VALUES = 5;
-const MIN_RATIO = 0.6;
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -32,30 +28,16 @@ const METRIC_FORMAT = {
 
 const isFiniteNumber = (value) => typeof value === "number" && Number.isFinite(value);
 
-/** @param {number[]} values */
-function median(values) {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-}
-
 /**
- * Indica si el día en la posición "index" está completo: necesita al menos
- * cinco valores entre los siete días anteriores y alcanzar el 60 % de su
- * mediana. Con menos contexto no se da por completo (CE-9).
+ * Indica si el día en la posición "index" tiene generación publicada. Un día de
+ * calma, aunque quede muy por debajo de su entorno, es un día completo
+ * (spec 021): solo se descarta un día sin dato o a cero.
  * @param {(number|null)[]} values Generación eólica diaria, en orden.
  * @param {number} index
  */
 export function isCompleteDay(values, index) {
   const value = values[index];
-  if (!isFiniteNumber(value)) return false;
-  const context = values
-    .slice(Math.max(0, index - CONTEXT_DAYS), index)
-    .filter(isFiniteNumber);
-  if (context.length < MIN_CONTEXT_VALUES) return false;
-  const reference = median(context);
-  if (reference <= 0) return value > 0;
-  return value >= MIN_RATIO * reference;
+  return isFiniteNumber(value) && value > 0;
 }
 
 /**

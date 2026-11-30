@@ -24,6 +24,10 @@ Orden de la constitución: primero `src/`, después el backend.
 - [x] **T-21-6 — Pruebas del backend (rojo).** En `backend/tests/` (con `logic_probe.py`): ancla en el día bajo con la serie real de noviembre (CA-1) y `reconcile_reals` asigna el real de un último día bajo (CA-4).
 - [x] **T-21-7 — `forecast_logic.py` y `prediction_service.py` (verde).** Misma lógica que `src/pipeline/forecast.py` (CA-5).
 
+## frontend (añadido al implementar, D-21-8)
+
+- [x] **T-21-10 — Pruebas de la ventana (rojo) y código (verde).** `frontend/tests/evolution.test.mjs`: un día de calma es completo, sin entorno suficiente también, la serie real de noviembre llega al 29/11 y solo omite el 30/11 sin dato (CA-8). `isCompleteDay` solo descarta un día sin dato o a cero. Comprobado en local: la gráfica dibuja del 27 al 29/11 con real y modelo.
+
 ## Cierre
 
 - [ ] **T-21-8 — Verificación.** Pruebas de `src`, `node --test` en backend y frontend, y `npm run build`. Tras desplegar, lanzar el workflow y comprobar CA-7.

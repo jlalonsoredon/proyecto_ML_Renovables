@@ -33,9 +33,9 @@ test("un día normal es completo", () => {
   assert.equal(isCompleteDay(values, 7), true);
 });
 
-test("un día por debajo del 60 % de la mediana no es completo", () => {
+test("spec 021: un día de calma por debajo del 60 % de la mediana es completo", () => {
   const values = [200, 210, 190, 205, 195, 200, 210, 100];
-  assert.equal(isCompleteDay(values, 7), false);
+  assert.equal(isCompleteDay(values, 7), true);
 });
 
 test("un día a cero no es completo", () => {
@@ -43,9 +43,9 @@ test("un día a cero no es completo", () => {
   assert.equal(isCompleteDay(values, 7), false);
 });
 
-test("con menos de cinco valores de entorno el día no es completo", () => {
+test("spec 021: sin entorno suficiente el día con dato también es completo", () => {
   const values = [200, 210, 190, 205, 180];
-  assert.equal(isCompleteDay(values, 4), false);
+  assert.equal(isCompleteDay(values, 4), true);
 });
 
 test("un valor ausente no es completo", () => {
@@ -54,6 +54,16 @@ test("un valor ausente no es completo", () => {
 });
 
 // ── Ventana de 30 días ──────────────────────────────────────────────────────
+
+test("spec 021: la calma real de noviembre se dibuja y solo se omite hoy, sin dato", () => {
+  // Eólica peninsular real (MWh): 27-29/11/2026 son una calma completa; 30/11 aún sin dato.
+  const valores = [201801, 220305, 291171, 110840, 251406, 380527, 253286.1, 149277, 83514.75, 71474.25, null];
+  const series = valores.map((eolica, i) => ({ fecha: `2026-11-${20 + i}`, eolica }));
+  const result = selectCompleteWindow(series, 30);
+  assert.equal(result.days.at(-1).fecha, "2026-11-29");
+  assert.equal(result.days.length, 10);
+  assert.equal(result.discarded, 1);
+});
 
 test("45 días con el último incompleto devuelven 30 completos", () => {
   const values = Array.from({ length: 45 }, () => 200);
@@ -64,9 +74,9 @@ test("45 días con el último incompleto devuelven 30 completos", () => {
   assert.equal(result.days.at(-1).fecha, "2026-11-13");
 });
 
-test("varios días finales incompletos se descartan seguidos", () => {
+test("varios días finales sin dato se descartan seguidos", () => {
   const values = Array.from({ length: 45 }, () => 200);
-  values[43] = 50;
+  values[43] = null;
   values[44] = 0;
   const result = selectCompleteWindow(dailySeries(values), 30);
   assert.equal(result.days.length, 30);
