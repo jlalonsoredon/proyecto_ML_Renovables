@@ -30,5 +30,6 @@ Orden de la constitución: primero `src/`, después el backend.
 
 ## Cierre
 
-- [ ] **T-21-8 — Verificación.** Pruebas de `src`, `node --test` en backend y frontend, y `npm run build`. Tras desplegar, lanzar el workflow y comprobar CA-7.
-- [ ] **T-21-9 — Cierre.** `MEMORY.md`.
+- [x] **T-21-8 — Verificación.** Pruebas de `src`, `node --test` en backend y frontend, y `npm run build`. Tras desplegar, lanzar el workflow y comprobar CA-7.
+  - Ejecución #71 (`force`, 30/11): snapshot `2026-11-30T161854Z` para el 01/12 con `eolica_lag1` = 71.474 (29/11), `lag2` = 83.515, `lag3` = 149.277; predicción 61.407 MWh (antes 72.958 con el retardo del 26/11).
+- [x] **T-21-9 — Cierre.** `MEMORY.md`.
