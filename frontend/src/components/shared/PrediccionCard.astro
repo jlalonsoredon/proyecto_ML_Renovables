@@ -7,12 +7,14 @@ import type { cardView } from "../../utils/live-prediction.mjs";
 import snapshot from "../../data/forecast-snapshot.json";
 import Corrientes from "./Corrientes.astro";
 import { smoothPath } from "../../utils/curvas.mjs";
+import { snapshotVersionLabel } from "../../utils/forecast.mjs";
 
 interface Props {
   view: ReturnType<typeof cardView>;
   variante?: "instrumento" | "completa";
 }
 const { view, variante = "instrumento" } = Astro.props;
+const version = (snapshot as { version?: string }).version;
 
 // Minigráfica: real frente a modelo en los últimos 14 días completos del snapshot.
 const DIAS = 14;
@@ -87,7 +89,7 @@ const filas = [
       <dl class="tp-lista">
         {filas.map((f) => <div><dt>{f.k}</dt><dd class="num" data-field={f.campo}>{view.campos[f.campo]}</dd></div>)}
       </dl>
-      <p class="num tp-version">Versión del snapshot: {(snapshot as { version?: string }).version ?? "no disponible"}</p>
+      <p class="num tp-version" title={version ?? undefined}>Versión del snapshot: {snapshotVersionLabel(version)}</p>
     </div>
   </section>
 )}

@@ -94,6 +94,32 @@ export function generationLabel(snapshot) {
   return `Datos del ${parts.day}/${parts.month}/${parts.year} a las ${parts.hour}:${parts.minute}`;
 }
 
+// Versión del snapshot: instante UTC compacto, p. ej. «2026-11-30T161854Z».
+const SNAPSHOT_VERSION = /^(\d{4})-(\d{2})-(\d{2})T(\d{2})(\d{2})(\d{2})Z$/;
+
+/** «30 de noviembre de 2026, 17:18 (hora peninsular)» a partir de la versión UTC del snapshot. */
+export function snapshotVersionLabel(version) {
+  const match = typeof version === "string" ? SNAPSHOT_VERSION.exec(version) : null;
+  if (!match) return "no disponible";
+  const [, year, month, day, hour, minute, second] = match.map(Number);
+  const instant = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+  if (Number.isNaN(instant.getTime())) return "no disponible";
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("es-ES", {
+      timeZone: "Europe/Madrid",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(instant)
+      .map((part) => [part.type, part.value]),
+  );
+  return `${parts.day} de ${parts.month} de ${parts.year}, ${parts.hour}:${parts.minute} (hora peninsular)`;
+}
+
 /** Recorre el objeto y devuelve las rutas con números no finitos. */
 function nonFinitePaths(value, path = "snapshot") {
   if (typeof value === "number") return Number.isFinite(value) ? [] : [path];

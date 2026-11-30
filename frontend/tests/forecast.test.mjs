@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import {
   FORECAST_STATE,
   generationLabel,
+  snapshotVersionLabel,
   snapshotStatus,
   staleMessage,
   todayInMadrid,
@@ -197,6 +198,16 @@ test("generationLabel en dos husos distintos da el mismo texto", () => {
   enUtc.fecha_generacion = "2026-11-16T02:12:44Z";
   assert.equal(generationLabel(conOffset), "Datos del 16/11/2026 a las 03:12");
   assert.equal(generationLabel(enUtc), generationLabel(conOffset));
+});
+
+test("snapshotVersionLabel pasa la versión UTC a hora peninsular legible", () => {
+  // Invierno (UTC+1) y verano (UTC+2).
+  assert.equal(snapshotVersionLabel("2026-11-30T161854Z"), "30 de noviembre de 2026, 17:18 (hora peninsular)");
+  assert.equal(snapshotVersionLabel("2026-07-05T050203Z"), "5 de julio de 2026, 07:02 (hora peninsular)");
+  // Cruce de medianoche: las 23:30 UTC ya son el día siguiente en Madrid.
+  assert.equal(snapshotVersionLabel("2026-12-31T233000Z"), "1 de enero de 2027, 00:30 (hora peninsular)");
+  assert.equal(snapshotVersionLabel(undefined), "no disponible");
+  assert.equal(snapshotVersionLabel("versión rara"), "no disponible");
 });
 
 test("el snapshot real del repositorio pasa validateSnapshot y snapshotStatus", (t) => {
