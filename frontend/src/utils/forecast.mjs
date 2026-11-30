@@ -344,10 +344,15 @@ const AVISOS_ESPERADOS = Object.freeze([
   "Paso download_aemet_data: parcial",
 ]);
 
+// Spec 020 (D-20-6): aviso informativo del respaldo de tiempo real de REE. Lleva el número
+// de días, así que se reconoce por patrón. Espejo de AVISO_RESPALDO_REE en el backend.
+const AVISO_RESPALDO_REE =
+  /^Generación eólica de \d+ días? tomada del servicio de tiempo real de REE \(REData sin datos\)$/;
+
 /** Avisos que impiden tomar el snapshot por limpio; los esperables a esa hora no cuentan. */
 export function avisosBloqueantes(snapshot) {
   const avisos = Array.isArray(snapshot?.avisos) ? snapshot.avisos : [];
-  return avisos.filter((aviso) => !AVISOS_ESPERADOS.includes(aviso));
+  return avisos.filter((aviso) => !AVISOS_ESPERADOS.includes(aviso) && !AVISO_RESPALDO_REE.test(aviso));
 }
 
 /**

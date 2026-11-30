@@ -260,6 +260,22 @@ def get_generation_days(desde: date, hasta: date) -> set[date]:
     return set(series)
 
 
+# Origen de la eólica tomada del servicio de tiempo real de REE (spec 020, D-20-5).
+TIPO_TIEMPO_REAL = "Tiempo real REE"
+
+
+def get_realtime_wind_days(desde, hasta) -> set[date]:
+    """Días de Madrid en [desde, hasta] cuya eólica viene del respaldo de tiempo real."""
+    desde, hasta = _as_date(desde), _as_date(hasta)
+    with _connection() as conn:
+        rows = conn.execute(
+            f"SELECT datetime FROM {TABLE_NAME} WHERE tecnologia = 'Eólica' AND tipo = ?",
+            (TIPO_TIEMPO_REAL,),
+        ).fetchall()
+    dias = {_as_date(row["datetime"]) for row in rows}
+    return {dia for dia in dias if desde <= dia <= hasta}
+
+
 def get_eolica_recent(days: int = 14, hoy=None) -> list[float]:
     hoy = _as_date(hoy or _hoy_madrid())
     desde = hoy - timedelta(days=days - 1)

@@ -39,6 +39,12 @@ AVISOS_ESPERADOS = frozenset({
     "Paso capture_ree_forecast: fallo",
     "Paso download_aemet_data: parcial",
 })
+# Aviso informativo del respaldo de tiempo real de REE (spec 020, D-20-6): lleva
+# el número de días, así que se reconoce por patrón. Tampoco impide la caché.
+# Espejo de AVISO_RESPALDO_REE en frontend/src/utils/forecast.mjs.
+AVISO_RESPALDO_REE = re.compile(
+    r"^Generación eólica de \d+ días? tomada del servicio de tiempo real de REE \(REData sin datos\)$"
+)
 BACKFILL_TIMEOUT_S = 600
 ARCHIVO_DIAS = 21
 ARCHIVO_MAX_AEMET = 600
@@ -730,6 +736,25 @@ def validate_snapshot(snapshot, hoy: date) -> list[str]:
     return problemas
 
 
+def realtime_notice(hoy: date) -> str | None:
+    """Aviso si la ventana del histórico usa eólica del respaldo de tiempo real (D-20-6)."""
+    dias = len(db_ree.get_realtime_wind_days(hoy - timedelta(days=HISTORICO_DIAS), hoy))
+    if not dias:
+        return None
+    return (
+        f"Generación eólica de {dias} {'día' if dias == 1 else 'días'} "
+        "tomada del servicio de tiempo real de REE (REData sin datos)"
+    )
+
+
+def blocking_notices(avisos) -> list[str]:
+    """Avisos que impiden cachear: no cuentan los esperables ni el del respaldo."""
+    return [
+        aviso for aviso in (avisos or [])
+        if aviso and aviso not in AVISOS_ESPERADOS and not AVISO_RESPALDO_REE.match(aviso)
+    ]
+
+
 def es_provisional(snapshot) -> bool:
     """Spec 019: la predicción es provisional sin la previsión real de REE (`eolica_prev`).
 
@@ -828,6 +853,13 @@ def refresh(force: bool = False, hoy: date | None = None,
         pasos, avisos = summarize_steps(scheduler_service.run_daily_task(hoy))
         avisos = avisos_previos + avisos
         try:
+            aviso_respaldo = realtime_notice(hoy)
+        except Exception as error:
+            aviso_respaldo = None
+            logger.warning("No se pudo comprobar el respaldo de REE: %s", redact_secrets(error))
+        if aviso_respaldo:
+            avisos.append(aviso_respaldo)
+        try:
             snapshot = build_snapshot(hoy, ahora=ahora, avisos=avisos)
         except Exception as error:
             problema = f"No se pudo componer el snapshot: {type(error).__name__}: {redact_secrets(error)}"
@@ -851,7 +883,7 @@ def refresh(force: bool = False, hoy: date | None = None,
             "avisos": avisos,
             "snapshot": snapshot,
         }
-        bloqueantes = [aviso for aviso in avisos if aviso not in AVISOS_ESPERADOS]
+        bloqueantes = blocking_notices(avisos)
         if bloqueantes:
             _cache = None
             logger.warning(

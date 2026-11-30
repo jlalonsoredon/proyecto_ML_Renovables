@@ -120,6 +120,102 @@ def _ejecutar(request):
 
         return latest_complete_generation(request["generacion"], request["hoy"])
 
+    if accion == "ree_realtime_parse":
+        from app.services.ree_client import parse_wind_realtime
+
+        fixtures = Path(__file__).resolve().parent / "fixtures"
+        resultados = []
+        for caso in request["casos"]:
+            texto = caso.get("texto")
+            if caso.get("fixture"):
+                texto = (fixtures / caso["fixture"]).read_text(encoding="utf-8")
+            resultados.append(parse_wind_realtime(texto, caso["fecha"]))
+        return resultados
+
+    if accion == "ree_realtime_integration":
+        from datetime import timedelta
+        from urllib.parse import parse_qs, urlparse
+        from zoneinfo import ZoneInfo
+        from app.services import db_ree, ree_client
+
+        if not request.get("db_path"):
+            raise ValueError("db_path es obligatorio para probar el respaldo REE")
+        os.environ["DB_PATH"] = request["db_path"]
+        db_ree.DB_PATH = request["db_path"]
+        db_ree.init_db()
+        madrid = ZoneInfo("Europe/Madrid")
+
+        class Response:
+            def __init__(self, status_code, payload=None, text=""):
+                self.status_code = status_code
+                self.payload = payload
+                self.text = text
+
+            def json(self):
+                return self.payload
+
+        class Session:
+            def __init__(self, redata, tiempo_real):
+                self.redata = redata
+                self.tiempo_real = tiempo_real
+                self.redata_pedidos = []
+                self.tiempo_real_pedidos = []
+
+            def get(self, url, params=None, headers=None, timeout=None):
+                if url.startswith(ree_client.REE_URL):
+                    query = parse_qs(urlparse(url).query)
+                    ini, fin = query["start_date"][0][:10], query["end_date"][0][:10]
+                    self.redata_pedidos.append([ini, fin])
+                    valores = [
+                        {
+                            "datetime": datetime.fromisoformat(dia).replace(tzinfo=madrid).isoformat(),
+                            "value": valor,
+                            "percentage": 0.5,
+                        }
+                        for dia, valor in sorted(self.redata.items())
+                        if ini <= dia <= fin
+                    ]
+                    if not valores:
+                        return Response(200, {"included": []})
+                    return Response(200, {"included": [{"attributes": {
+                        "title": "Eólica", "type": "Renovable", "values": valores,
+                    }}]})
+                if url == ree_client.REALTIME_URL:
+                    fecha = params["fecha"]
+                    self.tiempo_real_pedidos.append(fecha)
+                    if fecha not in self.tiempo_real:
+                        return Response(500, text="error simulado")
+                    registros = [
+                        {"ts": f"{fecha} {i // 12 % 24:02d}:{i % 12 * 5:02d}", "eol": self.tiempo_real[fecha]}
+                        for i in range(ree_client.expected_realtime_records(fecha))
+                    ]
+                    return Response(200, text=f"({json.dumps({'valoresHorariosGeneracion': registros})});")
+                return Response(404, text="ruta no simulada")
+
+        hoy = date.fromisoformat(request["hoy"])
+        desde = hoy - timedelta(days=int(request["dias"]))
+        ejecuciones = []
+        for paso in request["ejecuciones"]:
+            session = Session(paso.get("redata", {}), paso.get("tiempo_real", {}))
+            ree_client.ensure_recent_data(
+                days=request["dias"], hoy=hoy, session=session, sleeper=lambda segundos: None,
+            )
+            with db_ree._get_conn() as conn:
+                filas = conn.execute(
+                    "SELECT datetime, tipo, valor_MWh FROM generacion "
+                    "WHERE tecnologia = 'Eólica' ORDER BY datetime"
+                ).fetchall()
+            ejecuciones.append({
+                "filas": [
+                    {"fecha": ree_client._local_date(fila[0]).isoformat(), "tipo": fila[1], "valor": fila[2]}
+                    for fila in filas
+                ],
+                "redata_pedidos": session.redata_pedidos,
+                "tiempo_real_pedidos": sorted(session.tiempo_real_pedidos),
+                "respaldo": sorted(db_ree.get_realtime_wind_days(desde, hoy)),
+            })
+        return ejecuciones
+
     if accion == "missing_generation_dates":
         from app.services.ree_client import missing_generation_dates
 
@@ -753,6 +849,35 @@ def _ejecutar(request):
                 date.fromisoformat(request["hasta"]),
             )
         return {"primera": primera, "segunda": segunda, "filas": filas}
+
+    if accion == "ree_realtime_notice":
+        if not request.get("db_path"):
+            raise ValueError("db_path es obligatorio para probar el aviso del respaldo")
+        os.environ["DB_PATH"] = request["db_path"]
+        from app.services import db_ree, forecast_cache, ree_client
+
+        db_ree.DB_PATH = request["db_path"]
+        db_ree.init_db()
+        hoy = date.fromisoformat(request["hoy"])
+        oficiales = [
+            {"datetime": f"{dia}T00:00:00Z", "tecnologia": "Eólica", "tipo": "Renovable",
+             "valor_MWh": 200000.0, "porcentaje": 0.5}
+            for dia in request.get("oficiales", [])
+        ]
+        if oficiales:
+            import pandas as pd
+
+            db_ree.save_generation_data(pd.DataFrame(oficiales))
+        antes = forecast_cache.realtime_notice(hoy)
+        respaldo = {date.fromisoformat(dia): 190000.0 for dia in request.get("respaldo", [])}
+        if respaldo:
+            db_ree.save_generation_data(ree_client._realtime_rows(respaldo))
+        despues = forecast_cache.realtime_notice(hoy)
+        return {
+            "antes": antes,
+            "despues": despues,
+            "bloqueantes": forecast_cache.blocking_notices(request.get("avisos", []) + [despues]),
+        }
 
     if accion == "forecast_provisional":
         from app.services.forecast_cache import es_provisional, puede_reutilizar
