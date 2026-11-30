@@ -621,8 +621,9 @@ def moving_average(valores: dict, objetivo, ventana: int) -> float | None:
 # RF-12 — Frescura de las variables de generación
 # ─────────────────────────────────────────────
 
-# El entorno se mide con la mediana de los días anteriores, que no se desplaza
-# por un único día mal publicado. Por debajo de esta fracción se avisa.
+# El entorno se mide con la mediana de los días anteriores. Por debajo de esta
+# fracción el día se marca como `anomalo`: es información (y hace que se vuelva
+# a pedir a REE), no un motivo para descartarlo (spec 021).
 DIAS_ENTORNO_GENERACION = 7
 MINIMO_ENTORNO_GENERACION = 5
 ANOMALIA_GENERACION = 0.6
@@ -632,12 +633,12 @@ def generation_freshness(serie, objetivo,
                          dias_entorno: int = DIAS_ENTORNO_GENERACION,
                          minimo_entorno: int = MINIMO_ENTORNO_GENERACION,
                          umbral_anomalia: float = ANOMALIA_GENERACION) -> dict:
-    """Último día publicado, retraso frente al objetivo y aviso de día incompleto.
+    """Último día publicado, retraso frente al objetivo y su relación con el entorno.
 
     `serie` es un mapa fecha → MWh. REE publica la generación antes que AEMET
     la observación, así que aquí no se recorta a la última fecha meteorológica
-    (CA-12.1). Si el último día está muy por debajo de la mediana de su entorno,
-    se señala antes de usarlo (CA-12.2): la serie no se corrige ni se rellena.
+    (CA-12.1). Un día muy por debajo de la mediana de su entorno es una calma,
+    no un día incompleto (spec 021): se informa del ratio y no se avisa.
     """
     fechas = sorted(dia for dia, valor in (serie or {}).items() if valor is not None)
     if not fechas:
@@ -658,13 +659,6 @@ def generation_freshness(serie, objetivo,
     ratio = valor / mediana if mediana else None
     anomalo = ratio is not None and ratio < umbral_anomalia
 
-    aviso = None
-    if anomalo:
-        aviso = (
-            f"la generación de {ultimo.isoformat()} parece incompleta "
-            f"({ratio:.0%} de la mediana de los {len(entorno)} días anteriores)"
-        )
-
     return {
         "ultimo": ultimo,
         "valor": valor,
@@ -673,7 +667,7 @@ def generation_freshness(serie, objetivo,
         "ratio": ratio,
         "n_entorno": len(entorno),
         "anomalo": anomalo,
-        "aviso": aviso,
+        "aviso": None,
     }
 
 
@@ -683,10 +677,10 @@ def generation_lags(serie, objetivo, retrasos=(1, 2, 3, 7), ventana: int = 7,
                     umbral_anomalia: float = ANOMALIA_GENERACION) -> dict:
     """Retardos y media móvil del target anclados en la última generación.
 
-    El ancla es el último día publicado **completo**, nunca el último día con
-    meteorología (CA-12.1). Un día que parece incompleto (muy por debajo de su
-    entorno) se señala y se descarta en vez de entrar en silencio (CA-12.2). Si
-    la generación aún no llega a `objetivo - 1`, la ventana se desplaza y el
+    El ancla es el último día publicado, nunca el último día con meteorología
+    (CA-12.1). Un día de calma, aunque quede muy por debajo de su entorno, es el
+    ancla: el modelo se entrenó con los retardos reales (spec 021). Si la
+    generación aún no llega a `objetivo - 1`, la ventana se desplaza y el
     retraso se declara. Un día ausente deja su variable a None: no se rellena
     con el vecino ni con la observación (CA-9.4).
     """
@@ -696,32 +690,15 @@ def generation_lags(serie, objetivo, retrasos=(1, 2, 3, 7), ventana: int = 7,
         serie, objetivo, dias_entorno, minimo_entorno, umbral_anomalia,
     )
 
-    validas = dict(serie or {})
-    descartados = []
-    informe = frescura
-    while informe["ultimo"] is not None and informe["anomalo"]:
-        descartados.append({
-            "fecha": informe["ultimo"],
-            "valor": informe["valor"],
-            "ratio": informe["ratio"],
-        })
-        validas.pop(informe["ultimo"], None)
-        informe = generation_freshness(
-            validas, objetivo, dias_entorno, minimo_entorno, umbral_anomalia,
-        )
-    frescura["descartados"] = descartados
+    # Ningún día se descarta por bajo (spec 021); la lista se conserva por contrato.
+    frescura["descartados"] = []
 
     # El total del propio día objetivo no puede entrar como retardo: sería usar
     # el target como variable explicativa.
-    if informe["ultimo"] is None:
+    if frescura["ultimo"] is None:
         ancla = None
     else:
-        ancla = min(informe["ultimo"], objetivo - timedelta(days=1))
-        if descartados:
-            frescura["aviso"] = (
-                f"{frescura['aviso']}: se descartan {len(descartados)} día(s) "
-                f"incompleto(s) y se ancla en {ancla.isoformat()}"
-            )
+        ancla = min(frescura["ultimo"], objetivo - timedelta(days=1))
 
     if ancla is None:
         return {

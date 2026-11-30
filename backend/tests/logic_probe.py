@@ -216,6 +216,18 @@ def _ejecutar(request):
             })
         return ejecuciones
 
+    if accion == "generation_lags":
+        from app.services.forecast_logic import generation_lags
+
+        serie = {date.fromisoformat(dia): valor for dia, valor in request["generacion"].items()}
+        informe = generation_lags(serie, date.fromisoformat(request["objetivo"]))
+        return {
+            "ancla": informe["ancla"],
+            "valores": informe["valores"],
+            "descartados": informe["frescura"]["descartados"],
+            "aviso": informe["frescura"]["aviso"],
+        }
+
     if accion == "missing_generation_dates":
         from app.services.ree_client import missing_generation_dates
 

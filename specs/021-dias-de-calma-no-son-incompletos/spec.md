@@ -1,6 +1,6 @@
 # Spec 021 — Los días de calma no son días incompletos
 
-Estado: propuesta (30/11/2026). Sin implementar.
+Estado: implementada (30/11/2026).
 
 ## Contexto
 

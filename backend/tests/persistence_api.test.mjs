@@ -292,7 +292,7 @@ test("la generación REE se agrupa por día de Europe/Madrid en invierno y veran
   assert.equal(result["2026-07-11"], 200);
 });
 
-test("la reconciliación no asigna como real un día REE incompleto", (t) => {
+test("spec 021: la reconciliación asigna el real de un último día de calma", (t) => {
   const { directory, database } = temporaryDatabase();
   t.after(() => rmSync(directory, { recursive: true, force: true }));
 
@@ -327,10 +327,12 @@ test("la reconciliación no asigna como real un día REE incompleto", (t) => {
       },
     ],
   }, database);
-  assert.equal(result.actualizadas, 1);
+  assert.equal(result.actualizadas, 2);
   assert.equal(result.emisiones["2026-01-07"].real_mwh, 100000);
   assert.equal(result.emisiones["2026-01-07"].error_mwh, 10000);
-  assert.equal(result.emisiones["2026-01-08"].real_mwh, null);
+  // El 08/01 queda al 30 % de su entorno: es una calma y recibe su real.
+  assert.equal(result.emisiones["2026-01-08"].real_mwh, 30000);
+  assert.equal(result.emisiones["2026-01-08"].error_mwh, -50000);
   assert.equal(result.emisiones["2026-01-09"].real_mwh, null);
 });
 

@@ -635,23 +635,18 @@ def reales_pendientes(predicciones, generacion, hoy) -> list[dict]:
     """Predicciones que ya pueden recibir su real, mirando solo `generacion`.
 
     Nunca se usa `prediccion_diaria` como fuente de verdad: una previsión
-    archivada no puede convertirse en real (CA-5.1). Un día incompleto de REE se
-    descarta como ancla, igual que en `forecast.generation_lags`.
+    archivada no puede convertirse en real (CA-5.1). Un día de calma recibe su
+    real como cualquier otro (spec 021).
     """
     hoy = _fecha(hoy)
     gen = _normalizar(generacion)
-
-    frescura = forecast.generation_freshness(gen, hoy)
-    incompletos = set()
-    if frescura["anomalo"] and frescura["ultimo"] is not None:
-        incompletos.add(frescura["ultimo"])
 
     pendientes = []
     for prediccion in predicciones or []:
         if not _es_ausente(prediccion.get("real_mwh")):
             continue
         fecha = _fecha(prediccion["fecha_objetivo"])
-        if fecha > hoy or fecha in incompletos:
+        if fecha > hoy:
             continue
         valor = gen.get(fecha)
         if _es_ausente(valor):

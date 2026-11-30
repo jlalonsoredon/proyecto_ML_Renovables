@@ -635,7 +635,9 @@ class TestFrescuraGeneracion(unittest.TestCase):
         self.assertEqual(len(informe["ausentes"]), 5)
         self.assertIsNone(informe["frescura"]["ultimo"])
 
-    def test_dia_muy_por_debajo_de_su_entorno_se_senala(self):
+    def test_un_dia_de_calma_es_el_ancla(self):
+        # Spec 021: un día muy por debajo de su entorno es una calma, no un día
+        # incompleto. Se informa del ratio, pero se usa como ancla.
         serie = self.serie(dias=10)
         serie[date(2026, 10, 10)] = 30.0      # 30 % de la mediana
 
@@ -643,26 +645,36 @@ class TestFrescuraGeneracion(unittest.TestCase):
 
         self.assertTrue(informe["frescura"]["anomalo"])
         self.assertAlmostEqual(informe["frescura"]["ratio"], 0.3)
-        self.assertIn("incompleta", informe["frescura"]["aviso"])
-        # El día incompleto no puede ser el ancla: se retrocede al anterior.
-        self.assertEqual(informe["ancla"], date(2026, 10, 9))
-        self.assertEqual(informe["valores"]["eolica_lag1"], 100.0)
-        self.assertEqual(len(informe["frescura"]["descartados"]), 1)
+        self.assertIsNone(informe["frescura"]["aviso"])
+        self.assertEqual(informe["frescura"]["descartados"], [])
+        self.assertEqual(informe["ancla"], date(2026, 10, 10))
+        self.assertEqual(informe["valores"]["eolica_lag1"], 30.0)
 
-    def test_varios_dias_incompletos_se_descartan_hasta_el_ultimo_completo(self):
+    def test_una_racha_de_calma_se_usa_entera(self):
         serie = self.serie(dias=10)
         serie[date(2026, 10, 10)] = 30.0
         serie[date(2026, 10, 9)] = 35.0
 
         informe = forecast.generation_lags(serie, date(2026, 10, 11))
 
-        self.assertEqual(informe["ancla"], date(2026, 10, 8))
-        self.assertEqual(informe["valores"]["eolica_lag1"], 100.0)
-        self.assertEqual(
-            [descartado["fecha"] for descartado in informe["frescura"]["descartados"]],
-            [date(2026, 10, 10), date(2026, 10, 9)],
-        )
-        self.assertIn("se ancla en 2026-10-08", informe["frescura"]["aviso"])
+        self.assertEqual(informe["ancla"], date(2026, 10, 10))
+        self.assertEqual(informe["valores"]["eolica_lag1"], 30.0)
+        self.assertEqual(informe["valores"]["eolica_lag2"], 35.0)
+        self.assertEqual(informe["frescura"]["descartados"], [])
+        self.assertIsNone(informe["frescura"]["aviso"])
+
+    def test_la_calma_real_de_noviembre_ancla_en_el_ultimo_dia(self):
+        # Eólica peninsular real (MWh): 27-29/11/2026 son una calma completa.
+        valores = [201801.0, 220305.0, 291171.0, 110840.0, 251406.0,
+                   380527.0, 253286.1, 149277.0, 83514.75, 71474.25]
+        serie = {date(2026, 11, 20) + timedelta(days=i): v for i, v in enumerate(valores)}
+
+        informe = forecast.generation_lags(serie, date(2026, 12, 1))
+
+        self.assertEqual(informe["ancla"], date(2026, 11, 29))
+        self.assertEqual(informe["valores"]["eolica_lag1"], 71474.25)
+        self.assertEqual(informe["valores"]["eolica_lag2"], 83514.75)
+        self.assertEqual(informe["frescura"]["descartados"], [])
 
     def test_dia_normal_no_avisa(self):
         serie = self.serie(dias=10)

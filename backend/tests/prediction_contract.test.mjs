@@ -117,6 +117,18 @@ test("la última publicación REE anómala se descarta como ancla", () => {
   assert.deepEqual(result.descartados, ["2026-01-08"]);
 });
 
+test("spec 021: una calma real ancla los retardos en el último día publicado", () => {
+  // Eólica peninsular real (MWh): 27-29/11/2026 son una calma completa.
+  const valores = [201801, 220305, 291171, 110840, 251406, 380527, 253286.1, 149277, 83514.75, 71474.25];
+  const generacion = Object.fromEntries(valores.map((valor, i) => [`2026-11-${20 + i}`, valor]));
+  const result = probe({ action: "generation_lags", objetivo: "2026-12-01", generacion });
+  assert.equal(result.ancla, "2026-11-29");
+  assert.equal(result.valores.eolica_lag1, 71474.25);
+  assert.equal(result.valores.eolica_lag2, 83514.75);
+  assert.deepEqual(result.descartados, []);
+  assert.equal(result.aviso, null);
+});
+
 test("el cliente REE identifica huecos internos aunque exista una fecha máxima", () => {
   const result = probe({
     action: "missing_generation_dates",

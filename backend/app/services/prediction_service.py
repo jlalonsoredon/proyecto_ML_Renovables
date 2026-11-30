@@ -8,7 +8,6 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from . import db_ree, forecast_db
-from .forecast_logic import generation_lags
 from .model_loader import FEATURE_COLS, model_service
 from .prediction_features import build_prediction_map
 
@@ -177,16 +176,12 @@ class PredictionService:
         generation = self.data_store.get_generation_series(hoy=hoy_local)
         if not generation:
             return 0
-        diagnostic = generation_lags(generation, hoy_local)
-        discarded = {
-            _as_date(row["fecha"])
-            for row in diagnostic["frescura"].get("descartados", [])
-        }
+        # Spec 021: un día de calma recibe su real como cualquier otro.
         updates = 0
         for prediction in self.data_store.predictions_without_real(hoy_local):
             target = _as_date(prediction["fecha_objetivo"])
             real = generation.get(target)
-            if target > hoy_local or target in discarded or real is None:
+            if target > hoy_local or real is None:
                 continue
             updates += self.data_store.update_own_prediction_real(target, real)
         return updates

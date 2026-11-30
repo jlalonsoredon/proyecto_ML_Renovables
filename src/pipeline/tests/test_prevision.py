@@ -231,14 +231,15 @@ class TestMapaOrigenes(unittest.TestCase):
         self.assertEqual(mapa["sol_lag1"], {"valor": 9.0, "origen": "estimada"})
         self.assertEqual(mapa["tmed_lag1"], {"valor": 13.0, "origen": "prevision"})
 
-    def test_la_generacion_se_ancla_en_el_ultimo_dia_completo(self):
+    def test_la_generacion_se_ancla_en_el_ultimo_dia_aunque_sea_bajo(self):
+        # Spec 021: un día al 10 % de la mediana es una calma y es el ancla.
         obs_meteo, obs_solar, obs_gen, prev = mapa_completo()
         obs_gen = dict(obs_gen)
-        obs_gen[HOY] = 100.0   # 10 % de la mediana: día incompleto
+        obs_gen[HOY] = 100.0
 
         mapa = prevision.resolver_origenes(
             obs_meteo, obs_solar, obs_gen, prev, OBJETIVO, HOY)
-        self.assertEqual(mapa["eolica_lag1"], {"valor": 1000.0, "origen": "observacion"})
+        self.assertEqual(mapa["eolica_lag1"], {"valor": 100.0, "origen": "observacion"})
 
     def test_un_hueco_de_generacion_no_se_rellena_sin_prevision(self):
         obs_meteo, obs_solar, obs_gen, prev = mapa_completo()
@@ -321,14 +322,15 @@ class TestRealesPendientes(unittest.TestCase):
             [],
         )
 
-    def test_un_dia_incompleto_no_se_usa_como_real(self):
+    def test_un_dia_bajo_recibe_su_real(self):
+        # Spec 021: un real publicado es el real, aunque sea un día de calma.
         predicciones = [{"fecha_objetivo": date(2026, 1, 10), "real_mwh": None}]
         generacion = serie(date(2026, 1, 1), date(2026, 1, 10), 1000.0)
-        generacion[date(2026, 1, 10)] = 100.0   # incompleto
+        generacion[date(2026, 1, 10)] = 100.0
         self.assertEqual(
             prevision.reales_pendientes(
                 predicciones, generacion, date(2026, 1, 10)),
-            [],
+            [{"fecha_objetivo": date(2026, 1, 10), "real_mwh": 100.0}],
         )
 
 
