@@ -1,6 +1,6 @@
 # Spec 023 — Observaciones de AEMET durables en el snapshot
 
-Estado: propuesta aprobada por el autor (01/12/2026: «realiza la opción B»).
+Estado: implementada y verificada (01/12/2026). Aprobada por el autor: «realiza la opción B».
 
 ## Contexto
 
