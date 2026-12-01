@@ -16,6 +16,8 @@ const { id, titulo, lead } = Astro.props;
     </div>
     <div class="bloque-der"><slot /></div>
   </div>
+  {/* Contenido a todo el ancho bajo las dos columnas (spec 025: diagrama de arquitectura) */}
+  {Astro.slots.has("ancho") && <div class="a-wrap bloque-ancho"><slot name="ancho" /></div>}
 </section>
 
 <style>
@@ -25,6 +27,7 @@ const { id, titulo, lead } = Astro.props;
   .bloque-izq h2 { margin: 0; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.04; letter-spacing: -0.03em; font-weight: 600; text-wrap: balance; }
   .bloque-izq p { margin: 0; max-width: 38ch; color: var(--muted); text-wrap: pretty; }
   .bloque-der { flex: 3 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 64px; }
+  .bloque-ancho { margin-top: 48px; }
   @media (max-width: 640px) {
     .bloque { padding-bottom: 72px; }
     .bloque-der { gap: 48px; }

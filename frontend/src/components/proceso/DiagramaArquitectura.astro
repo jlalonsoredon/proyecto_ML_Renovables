@@ -1,0 +1,214 @@
+---
+// Diagrama de arquitectura (spec 025): mismo dibujo que docs/arquitectura/arquitectura.html,
+// con los colores y las fuentes de la web. Lienzo fijo de 1300 × 1110 px; se reduce hasta un 75 %
+// para caber en pantalla y, por debajo, se desplaza en horizontal.
+const ANCHO = 1300;
+const ALTO = 1110;
+const ruta = (archivo: string) => `/arquitectura/${archivo}`;
+
+type Grupo = { x: number; y: number; w: number; h: number; tipo: string; etiqueta: string; icono: string; iconoOscuro?: string; placa?: boolean };
+type Nodo = { cx: number; top: number; icono: string; nombre: string; rol: string; ancho?: boolean };
+type Flecha = { d: string; tipo: "flujo" | "interno" | "datos"; punta?: boolean };
+type Rotulo = { x: number; y: number; texto: string; flujo?: boolean; centro?: boolean };
+
+const grupos: Grupo[] = [
+  { x: 30, y: 50, w: 180, h: 630, tipo: "fuentes", etiqueta: "Fuentes oficiales", icono: "ree.svg", placa: true },
+  { x: 310, y: 50, w: 330, h: 490, tipo: "render", etiqueta: "Render", icono: "render.svg", iconoOscuro: "render_dark.svg" },
+  { x: 670, y: 190, w: 180, h: 350, tipo: "neutro", etiqueta: "GitHub", icono: "github.svg", iconoOscuro: "github_dark.svg" },
+  { x: 875, y: 190, w: 180, h: 490, tipo: "neutro", etiqueta: "Vercel", icono: "vercel.svg", iconoOscuro: "vercel_dark.svg" },
+  { x: 36, y: 720, w: 1228, h: 374, tipo: "local", etiqueta: "Desarrollo local", icono: "jupyter.svg" },
+  { x: 60, y: 860, w: 1180, h: 210, tipo: "neutro", etiqueta: "Librerías Python", icono: "python.svg" },
+];
+
+const nodos: Nodo[] = [
+  { cx: 120, top: 110, icono: "aemet.svg", nombre: "AEMET OpenData", rol: "obs. y previsión" },
+  { cx: 120, top: 250, icono: "ree.svg", nombre: "REE REData", rol: "generación diaria" },
+  { cx: 120, top: 390, icono: "esios.svg", nombre: "REE ESIOS", rol: "previsión eólica" },
+  { cx: 120, top: 530, icono: "ree.svg", nombre: "REE tiempo real", rol: "respaldo de demanda" },
+  { cx: 400, top: 110, icono: "sched.svg", nombre: "APScheduler", rol: "tarea diaria" },
+  { cx: 400, top: 250, icono: "fastapi.svg", nombre: "FastAPI", rol: "API REST" },
+  { cx: 400, top: 390, icono: "sqlite.svg", nombre: "SQLite", rol: "ree_generacion.db" },
+  { cx: 550, top: 390, icono: "sklearn.svg", nombre: "Modelo LR-19", rol: "LR · joblib" },
+  { cx: 760, top: 60, icono: "cron.svg", nombre: "cron-job.org", rol: "dispara el workflow" },
+  { cx: 760, top: 250, icono: "actions.svg", nombre: "GitHub Actions", rol: "forecast-refresh.yml" },
+  { cx: 760, top: 390, icono: "github.svg", nombre: "Repositorio", rol: "snapshot y volcado" },
+  { cx: 965, top: 250, icono: "chartjs.svg", nombre: "Chart.js", rol: "gráficas" },
+  { cx: 965, top: 390, icono: "astro.svg", nombre: "Astro", rol: "web estática" },
+  { cx: 965, top: 530, icono: "leaflet.svg", nombre: "Leaflet", rol: "mapa de parques" },
+  { cx: 1145, top: 390, icono: "user.svg", nombre: "Usuario", rol: "navegador" },
+  { cx: 410, top: 780, icono: "python.svg", nombre: "src/pipeline", rol: "módulos Python" },
+  { cx: 550, top: 780, icono: "jupyter.svg", nombre: "main.ipynb", rol: "EDA y entrenamiento" },
+  { cx: 150, top: 920, icono: "pandas.svg", nombre: "pandas", rol: "dataframes" },
+  { cx: 293, top: 920, icono: "numpy.svg", nombre: "NumPy", rol: "cálculo numérico" },
+  { cx: 436, top: 920, icono: "sklearn.svg", nombre: "scikit-learn", rol: "LR y métricas" },
+  { cx: 579, top: 920, icono: "xgboost.png", nombre: "XGBoost", rol: "modelo comparado", ancho: true },
+  { cx: 722, top: 920, icono: "lightgbm.svg", nombre: "LightGBM", rol: "importancia", ancho: true },
+  { cx: 865, top: 920, icono: "statsmodels.svg", nombre: "statsmodels", rol: "SARIMAX" },
+  { cx: 1008, top: 920, icono: "matplotlib.svg", nombre: "Matplotlib", rol: "gráficas del EDA" },
+  { cx: 1151, top: 920, icono: "seaborn.svg", nombre: "seaborn", rol: "gráficas del EDA" },
+];
+
+const flechas: Flecha[] = [
+  // Fuentes → FastAPI (las cuatro entradas confluyen en un tramo vertical)
+  { d: "M156 140 H250", tipo: "flujo" },
+  { d: "M156 280 H250", tipo: "flujo" },
+  { d: "M156 420 H250", tipo: "flujo" },
+  { d: "M156 560 H250", tipo: "flujo" },
+  { d: "M250 140 V560", tipo: "flujo" },
+  { d: "M250 280 H358", tipo: "flujo", punta: true },
+  // Dentro de Render
+  { d: "M400 216 V244", tipo: "interno", punta: true },
+  { d: "M400 356 V384", tipo: "interno", punta: true },
+  { d: "M436 292 H550 V384", tipo: "interno", punta: true },
+  // FastAPI → Actions → repositorio → Vercel → usuario
+  { d: "M436 268 H724", tipo: "flujo", punta: true },
+  { d: "M760 166 V244", tipo: "interno", punta: true },
+  { d: "M760 356 V384", tipo: "flujo", punta: true },
+  { d: "M796 420 H929", tipo: "flujo", punta: true },
+  { d: "M1001 420 H1109", tipo: "flujo", punta: true },
+  // Volcado SQL y modelo
+  { d: "M760 496 V570 H400 V496", tipo: "datos", punta: true },
+  { d: "M760 570 V810 H586", tipo: "datos", punta: true },
+  { d: "M550 774 V496", tipo: "datos", punta: true },
+  { d: "M446 810 H514", tipo: "interno", punta: true },
+];
+
+const rotulos: Rotulo[] = [
+  { x: 304, y: 272, texto: "HTTPS", flujo: true, centro: true },
+  { x: 410, y: 234, texto: "03:00" },
+  { x: 410, y: 374, texto: "lee / escribe" },
+  { x: 560, y: 344, texto: "predice" },
+  { x: 580, y: 260, texto: "snapshot", flujo: true, centro: true },
+  { x: 770, y: 214, texto: "07:27 · 11:27" },
+  { x: 770, y: 374, texto: "commit", flujo: true },
+  { x: 862, y: 412, texto: "build", flujo: true, centro: true },
+  { x: 1055, y: 412, texto: "HTTPS", flujo: true, centro: true },
+  { x: 656, y: 562, texto: "volcado SQL al arrancar", centro: true },
+  { x: 770, y: 700, texto: "reconstruye BD" },
+  { x: 560, y: 700, texto: "entrena" },
+];
+---
+
+<figure class="arq">
+  <p class="arq-desliza">Desliza para ver el diagrama completo →</p>
+  <div class="arq-scroll" data-arq-scroll>
+    <div class="arq-marco" data-arq-marco style={`width:${ANCHO}px;height:${ALTO}px`}>
+      <div class="arq-lienzo" data-arq-lienzo role="img" aria-label="Diagrama de arquitectura: las fuentes de AEMET y REE alimentan el backend FastAPI en Render, GitHub Actions publica el snapshot en el repositorio y Vercel sirve la web en Astro; el notebook entrena el modelo en local." style={`width:${ANCHO}px;height:${ALTO}px`}>
+        {grupos.map((g) => (
+          <div class={`arq-grupo ${g.tipo}`} style={`left:${g.x}px;top:${g.y}px;width:${g.w}px;height:${g.h}px`}>
+            <div class="arq-g-etiqueta">
+              <img class={g.iconoOscuro ? "lt" : g.placa ? "placa" : undefined} src={ruta(g.icono)} alt="" />
+              {g.iconoOscuro && <img class="dk" src={ruta(g.iconoOscuro)} alt="" />}
+              {g.etiqueta}
+            </div>
+          </div>
+        ))}
+
+        <svg class="arq-flechas" viewBox={`0 0 ${ANCHO} ${ALTO}`} width={ANCHO} height={ALTO} aria-hidden="true">
+          <defs>
+            <marker id="arq-punta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="context-stroke" />
+            </marker>
+          </defs>
+          {flechas.map((f) => (
+            <path class={`arq-f ${f.tipo}`} d={f.d} marker-end={f.punta ? "url(#arq-punta)" : undefined} />
+          ))}
+          {rotulos.map((r) => (
+            <text class={`arq-r${r.flujo ? " flujo" : ""}`} x={r.x} y={r.y} text-anchor={r.centro ? "middle" : undefined}>{r.texto}</text>
+          ))}
+        </svg>
+
+        {nodos.map((n) => (
+          <div class="arq-nodo" style={`left:${n.cx - 66}px;top:${n.top}px`}>
+            <div class={`arq-tile${n.ancho ? " ancho" : ""}`}><img src={ruta(n.icono)} alt="" loading="lazy" /></div>
+            <div class="arq-nombre font-display"><span>{n.nombre}</span></div>
+            <div class="arq-rol"><span>{n.rol}</span></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+  <figcaption class="arq-pie">
+    <span class="arq-leyenda"><i class="sw flujo"></i>flujo de la predicción</span>
+    <span class="arq-leyenda"><i class="sw interno"></i>interno</span>
+    <span class="arq-leyenda"><i class="sw datos"></i>datos versionados / desarrollo</span>
+    <span class="arq-creditos">Iconos: svgl, devicon, gilbarbara/logos, Lucide y repositorios oficiales de XGBoost, LightGBM y statsmodels. Las marcas pertenecen a sus dueños.</span>
+  </figcaption>
+</figure>
+
+<script>
+  // Reduce el lienzo para que quepa en el ancho disponible, sin bajar del 75 % (por debajo, scroll horizontal).
+  const ESCALA_MIN = 0.75;
+  document.querySelectorAll<HTMLElement>("[data-arq-scroll]").forEach((scroll) => {
+    const marco = scroll.querySelector<HTMLElement>("[data-arq-marco]")!;
+    const lienzo = scroll.querySelector<HTMLElement>("[data-arq-lienzo]")!;
+    const ancho = lienzo.offsetWidth;
+    const alto = lienzo.offsetHeight;
+    const ajustar = () => {
+      const escala = Math.min(1, Math.max(ESCALA_MIN, scroll.clientWidth / ancho));
+      lienzo.style.transform = `scale(${escala})`;
+      marco.style.width = `${ancho * escala}px`;
+      marco.style.height = `${alto * escala}px`;
+      scroll.dataset.desborda = String(ancho * escala > scroll.clientWidth + 1);
+    };
+    new ResizeObserver(ajustar).observe(scroll);
+    ajustar();
+  });
+</script>
+
+<style>
+  .arq { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .arq-desliza { display: none; margin: 0; font-size: 13px; color: var(--muted); }
+  .arq-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+  .arq-marco { position: relative; }
+  .arq-lienzo { position: absolute; left: 0; top: 0; transform-origin: 0 0;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px; background-position: -1px -1px; }
+
+  /* Grupos: etiqueta en la esquina superior izquierda */
+  .arq-grupo { position: absolute; border-radius: 12px; }
+  .arq-grupo.fuentes { border: 1.5px solid var(--warm); background: color-mix(in srgb, var(--warm) 6%, transparent); }
+  .arq-grupo.render { border: 1.5px solid color-mix(in srgb, var(--sky) 55%, transparent); background: color-mix(in srgb, var(--sky) 5%, transparent); }
+  .arq-grupo.neutro { border: 1.5px solid var(--line); background: var(--surface2); }
+  .arq-grupo.local { border: 1.5px dashed color-mix(in srgb, var(--muted) 45%, transparent); }
+  .arq-g-etiqueta { position: absolute; top: 12px; left: 12px; display: flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .fuentes .arq-g-etiqueta { color: var(--warm); }
+  .render .arq-g-etiqueta { color: var(--sky); }
+  .arq-g-etiqueta img { width: 14px; height: 14px; }
+  .arq-g-etiqueta .dk { display: none; }
+  :global(.dark) .arq-g-etiqueta .lt { display: none; }
+  :global(.dark) .arq-g-etiqueta .dk { display: block; }
+  :global(.dark) .arq-g-etiqueta .placa { background: #fff; border-radius: 3px; padding: 2px; width: 18px; height: 18px; }
+
+  /* Nodos: recuadro blanco en los dos temas (los logos están pensados para fondo claro) */
+  .arq-nodo { position: absolute; width: 132px; text-align: center; }
+  .arq-tile { width: 60px; height: 60px; margin: 0 auto; border-radius: 12px; background: #fff;
+    border: 1px solid var(--line); display: grid; place-items: center; box-shadow: 0 1px 2px rgba(10, 40, 25, 0.06); }
+  .arq-tile img { width: 34px; height: 34px; object-fit: contain; }
+  .arq-tile.ancho img { width: 44px; }
+  .arq-nombre { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+  .arq-rol { margin-top: 2px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 9.5px;
+    letter-spacing: 0.04em; color: var(--muted); }
+  .arq-nombre span, .arq-rol span { background: color-mix(in srgb, var(--surface) 80%, transparent); padding: 0 4px; border-radius: 3px; }
+
+  /* Flechas y rótulos (halo del color del lienzo para que la línea no tache el texto) */
+  .arq-flechas { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+  .arq-f { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+  .arq-f.flujo { stroke: var(--accent); stroke-width: 1.6; }
+  .arq-f.datos { stroke-dasharray: 4 5; }
+  .arq-r { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 10.5px; letter-spacing: 0.04em;
+    fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+  .arq-r.flujo { fill: var(--accent); }
+
+  /* Leyenda y créditos */
+  .arq-pie { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; font-size: 12px; color: var(--muted); }
+  .arq-leyenda { display: inline-flex; align-items: center; gap: 8px; }
+  .sw { display: inline-block; width: 28px; border-top: 1.6px solid var(--accent); }
+  .sw.interno { border-color: var(--muted); }
+  .sw.datos { border-color: var(--muted); border-top-style: dashed; }
+  .arq-creditos { flex-basis: 100%; font-size: 11px; }
+
+  /* La nota solo aparece cuando el diagrama no cabe y hay que desplazarlo */
+  .arq:has([data-desborda="true"]) .arq-desliza { display: block; }
+</style>

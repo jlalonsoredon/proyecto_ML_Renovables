@@ -12,6 +12,7 @@ import HistogramaEscalado from "../components/charts/HistogramaEscalado.astro";
 import DispersionDiaria from "../components/charts/DispersionDiaria.astro";
 import NewVariablesCharts from "../components/charts/NewVariablesCharts.astro";
 import ImportanciaLgbm from "../components/charts/ImportanciaLgbm.astro";
+import DiagramaArquitectura from "../components/proceso/DiagramaArquitectura.astro";
 import series from "../data/reference-series.json";
 import nuevas from "../data/nuevas-variables.json";
 import lgbm from "../data/importancia-lgbm.json";
@@ -57,6 +58,7 @@ const capitulos = [
   { t: "Explorar los datos (EDA)", h: "#eda" },
   { t: "Construir los modelos", h: "#modelos" },
   { t: "Predecir cada día", h: "#prediccion" },
+  { t: "Cómo está montado", h: "#arquitectura" },
   { t: "Cómo se ha hecho (SDD)", h: "#sdd" },
   { t: "Glosario", h: "#glosario" },
 ];
@@ -306,6 +308,17 @@ const bloquesHito = [
         <Nota titulo="¿Y si falta un dato?">Si falta algún dato, el sistema no publica ninguna cifra: no rellena con un valor inventado. Es mejor no dar una predicción que dar una que no se sostiene.</Nota>
         <div class="a-card"><p class="a-p"><b style="color: var(--ink)">¿Cuándo se actualiza?</b> El backend genera la predicción a las 03:00 (hora peninsular), con un reintento a las 09:00 si la previsión de AEMET llegó incompleta. Un proceso automático de GitHub la publica cada día a las 05:17, con un reintento a las 08:17, y la web la lee al compilarse.</p></div>
       </div>
+    </Bloque>
+
+    <!-- Arquitectura (spec 025) -->
+    <Bloque id="arquitectura" titulo="Cómo está montado" lead="Las piezas que hacen falta para que cada mañana haya una predicción nueva en esta web, y cómo se pasan los datos de una a otra.">
+      <div class="pregunta-sola">
+        <p class="a-p"><b style="color: var(--ink)">Fuentes oficiales.</b> AEMET aporta las observaciones y la previsión del viento; Red Eléctrica (REE), la generación real y su propia previsión eólica.</p>
+        <p class="a-p"><b style="color: var(--ink)">Backend en Render.</b> Un servidor FastAPI descarga esos datos, los guarda en SQLite y calcula la predicción con el modelo de regresión lineal.</p>
+        <p class="a-p"><b style="color: var(--ink)">Publicación en GitHub y Vercel.</b> Un proceso automático de GitHub pide la predicción al backend y la guarda en el repositorio; Vercel vuelve a compilar la web en Astro con ella.</p>
+        <p class="a-p"><b style="color: var(--ink)">Desarrollo local.</b> El análisis y el entrenamiento se hacen en un notebook de Jupyter con pandas, scikit-learn y otras librerías de Python.</p>
+      </div>
+      <DiagramaArquitectura slot="ancho" />
     </Bloque>
 
     <!-- Fase 4: SDD -->
