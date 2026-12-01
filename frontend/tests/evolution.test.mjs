@@ -7,6 +7,7 @@ import {
   STATUS,
   isCompleteDay,
   selectCompleteWindow,
+  pendingPredictionDays,
   areComparable,
   metricDelta,
   isPlausibleMetric,
@@ -266,4 +267,28 @@ test("la serie semanal renovable no tiene huecos ni valores negativos", () => {
     assert.equal(t.valores.length, semanas.length, t.nombre);
     for (const v of t.valores) assert.ok(Number.isFinite(v) && v >= 0, t.nombre);
   }
+});
+
+// ── Spec 022 (D-22-9): días con predicción y aún sin real ───────────────────
+
+test("spec 022: el día de hoy con predicción y sin real se añade tras el último real", () => {
+  const historico = [
+    { fecha: "2026-11-29", eolica: 71474.25, prediccion: { mwh: 99924.38 } },
+    { fecha: "2026-11-30", eolica: 50875.33, prediccion: { mwh: 50380.54 } },
+    { fecha: "2026-12-01", eolica: null, prediccion: { mwh: 62032.22 } },
+  ];
+  assert.deepEqual(pendingPredictionDays(historico, "2026-11-30", "2026-12-02"), [
+    { fecha: "2026-12-01", mwh: 62032.22 },
+  ]);
+});
+
+test("spec 022: no se añaden mañana, días sin predicción ni días anteriores al último real", () => {
+  const historico = [
+    { fecha: "2026-11-29", eolica: null, prediccion: { mwh: 90000 } },
+    { fecha: "2026-11-30", eolica: 50875.33, prediccion: { mwh: 50380.54 } },
+    { fecha: "2026-12-01", eolica: null, prediccion: { mwh: null } },
+    { fecha: "2026-12-02", eolica: null, prediccion: { mwh: 75661 } },
+  ];
+  assert.deepEqual(pendingPredictionDays(historico, "2026-11-30", "2026-12-02"), []);
+  assert.deepEqual(pendingPredictionDays(undefined, "2026-11-30", "2026-12-02"), []);
 });

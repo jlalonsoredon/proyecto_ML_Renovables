@@ -66,12 +66,17 @@ const series = [
   import { token } from "../../utils/tema";
   import { conectarPasos } from "../../utils/chart-pasos";
   import snapshot from "../../data/forecast-snapshot.json";
-  import { selectCompleteWindow, formatDateEs, formatNumber } from "../../utils/evolution.mjs";
-  import { FORECAST_STATE, reconstructedDates, snapshotStatus, todayInMadrid } from "../../utils/forecast.mjs";
+  import { selectCompleteWindow, pendingPredictionDays, formatDateEs, formatNumber } from "../../utils/evolution.mjs";
+  import { FORECAST_STATE, reconstructedDates, snapshotStatus, todayInMadrid, tomorrowInMadrid } from "../../utils/forecast.mjs";
 
   Chart.register(...registerables);
 
-  type Day = { fecha: string; eolica: number | null };
+  type Day = {
+    fecha: string;
+    eolica: number | null;
+    aemet?: { velmedia?: number | null; racha?: number | null; origen?: { velmedia?: string | null; racha?: string | null } };
+    prediccion?: { mwh?: number | null } | null;
+  };
   type ChartData = {
     fechas_hist?: string[];
     real_gwh?: (number | null)[];
@@ -148,7 +153,27 @@ const series = [
     };
     const velOrig = days.map((d, i) => originOf(velOrigen, d.fecha, velData[i]));
     const rachaOrig = days.map((d, i) => originOf(rachaOrigen, d.fecha, rachaData[i]));
+
+    // Spec 022 (D-22-9): días con predicción y aún sin real (hoy) tras el último real.
+    const hoy = todayInMadrid();
+    const antesDe = (status.objetivo as string | undefined) ?? tomorrowInMadrid(hoy);
+    const pendientes = pendingPredictionDays(history, days.at(-1)!.fecha, antesDe);
+    const porFecha = new Map(history.map((d) => [d.fecha, d]));
+    for (const p of pendientes) {
+      const dia = porFecha.get(p.fecha);
+      const v = isNum(dia?.aemet?.velmedia) ? (dia!.aemet!.velmedia as number) : null;
+      const r = isNum(dia?.aemet?.racha) ? (dia!.aemet!.racha as number) : null;
+      fechas.push(p.fecha);
+      labels.push(p.fecha === hoy ? `${shortDate(p.fecha)} · hoy` : shortDate(p.fecha));
+      real.push(null);
+      predHist.push(Math.round(p.mwh / 100) / 10);
+      velData.push(v);
+      rachaData.push(r);
+      velOrig.push(v === null ? null : dia?.aemet?.origen?.velmedia === "observacion" ? "observacion" : "prevision");
+      rachaOrig.push(r === null ? null : dia?.aemet?.origen?.racha === "observacion" ? "observacion" : "prevision");
+    }
     const rellenos = velOrig.filter((origen) => origen === "prevision").length;
+    const ultimoDibujado = fechas.at(-1)!;
 
     // Predicción publicada: se muestra con su estado, nunca se rellena (D-9-18).
     const manana = chart?.manana;
@@ -178,10 +203,15 @@ const series = [
     const esReconstruida = fechas.map((f, i) => reconstruidas.has(f) && isNum(predLinea[i]));
     const nReconstruidas = esReconstruida.filter(Boolean).length;
 
-    subtitle.textContent = `Del ${formatDateEs(days[0].fecha)} al ${formatDateEs(days.at(-1)!.fecha)}.`;
+    subtitle.textContent = `Del ${formatDateEs(days[0].fecha)} al ${formatDateEs(ultimoDibujado)}.`;
     const notes = [status.mensaje];
     if (days.length < WINDOW_DAYS) notes.push(`Solo hay ${days.length} días completos disponibles.`);
-    if (discarded > 0) notes.push(`Se ${discarded === 1 ? "omite 1 día sin dato" : `omiten ${discarded} días sin dato`} al final de la serie.`);
+    const omitidos = discarded - pendientes.length;
+    if (omitidos > 0) notes.push(`Se ${omitidos === 1 ? "omite 1 día sin dato" : `omiten ${omitidos} días sin dato`} al final de la serie.`);
+    if (pendientes.length > 0) {
+      const dias = pendientes.map((p) => shortDate(p.fecha)).join(", ");
+      notes.push(`${pendientes.length === 1 ? `El ${dias} aún no tiene` : `Los días ${dias} aún no tienen`} generación real publicada: se muestra solo la predicción.`);
+    }
     if (hasTomorrow) notes.push(`Producción prevista: ${formatNumber(tomorrowGWh as number, 1)} GWh.`);
     if (nReconstruidas > 0) {
       const dias = fechas.filter((_, i) => esReconstruida[i]).map(shortDate).join(", ");

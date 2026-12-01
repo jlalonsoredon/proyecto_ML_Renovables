@@ -4,7 +4,7 @@ Estado: implementada (30/11/2026).
 
 ## Contexto
 
-Desde el 27/11/2026 no se publica ninguna predicción nueva. Las ejecuciones del workflow terminan con HTTP 502 y `snapshot_invalido`: «V7: fecha_observacion tiene más de 2 días de antigüedad». El backend rechaza su propio snapshot porque el último día con generación real es el 26/11.
+Desde el 29/11/2026 no se publica ninguna predicción nueva (corregido el 01/12: antes decía «desde el 27/11»; el 27 y el 28/11 sí se publicó, con la generación real atrasada al 26/11, dentro de la tolerancia de 2 días de V7). Las ejecuciones del workflow terminan con HTTP 502 y `snapshot_invalido`: «V7: fecha_observacion tiene más de 2 días de antigüedad». El backend rechaza su propio snapshot porque el último día con generación real es el 26/11.
 
 La causa es externa. La API pública de datos de REE (**REData**, `apidatos.ree.es`, la que usa `backend/app/services/ree_client.py`) dejó de actualizarse: su propia respuesta indica como última actualización el **26/11/2026 a las 08:26**. Generación, demanda y balance se detienen en el 26/11, y los precios responden «Los datos solicitados no están disponibles en este momento».
 

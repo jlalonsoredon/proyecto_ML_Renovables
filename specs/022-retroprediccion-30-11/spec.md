@@ -22,6 +22,7 @@ No se puede reproducir lo que el sistema habría publicado el 29/11:
 - **D-22-4 — Marcada sin cambiar el esquema.** La retropredicción se guarda como una predicción propia más, con su `emitida_en` real (01/12). Una predicción es **reconstruida** si su `emitida_en`, en hora de Madrid, no es anterior a su `fecha_objetivo`. Las emisiones normales siempre lo son, porque se emiten la víspera. No cambian la tabla `prediccion_propia` ni el contrato del snapshot.
 - **D-22-5 — Publicación por el camino normal.** Se añade el registro a `grafico.predicciones_propias` del snapshot publicado. La siguiente ejecución del workflow lo restaura en la BD de Render (`restore_predictions`), le asigna el real (`reconcile_reals`) y lo incluye en `historico` y en la gráfica. Las ejecuciones posteriores lo conservan porque cada una restaura del snapshot anterior.
 - **D-22-6 — En la gráfica.** El día reconstruido se ve en la línea del modelo con un punto hueco. El tooltip dice «Modelo (reconstruida)» y la nota explica que se calculó después del día, con la previsión de REE del 29/11 y la de AEMET del 30/11.
+- **D-22-9 — La predicción de hoy también se ve (añadida al implementar).** La gráfica terminaba en el último día con real, así que la predicción del día en curso nunca aparecía hasta que llegaba su real. Ahora se añaden tras el último real los días con predicción y sin real anteriores al objetivo de mañana (hoy): etiqueta «· hoy», sin real, y una nota que dice que su generación aún no se ha publicado.
 - **D-22-7 — Fuera de las métricas.** Ni el backend ni el frontend agregan hoy errores de las predicciones propias. Si se añaden, las reconstruidas quedan fuera.
 - **D-22-8 — Solo backend y frontend.** Es una operación sobre los datos de producción. No cambian `src/`, el notebook, `FEATURE_COLS` ni el `.joblib`.
 
@@ -32,4 +33,5 @@ No se puede reproducir lo que el sistema habría publicado el 29/11:
 - **CA-3** `reconstruct_prediction` usa solo generación y observaciones hasta el día anterior al objetivo: un real del día objetivo en el `historico` no cambia el resultado. Devuelve un registro con `fecha_emision` = objetivo − 1 y `emitida_en` = el instante dado.
 - **CA-4** El frontend identifica como reconstruida una predicción con `emitida_en` el mismo día o después de su objetivo, y como normal la emitida la víspera.
 - **CA-5** Tras publicar, la gráfica de producción muestra el 30/11 con real, modelo reconstruido (punto hueco) y la nota.
+- **CA-7** La gráfica muestra la predicción de hoy, sin real, entre el último real y el rombo de mañana (D-22-9).
 - **CA-6** `node --test` en backend y frontend y `npm run build` pasan.

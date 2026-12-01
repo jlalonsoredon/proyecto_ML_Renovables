@@ -56,6 +56,21 @@ export function selectCompleteWindow(series, size) {
 }
 
 /**
+ * Spec 022 (D-22-9): días posteriores al último real y anteriores a "before" (el objetivo
+ * de mañana) que ya tienen predicción pero aún no real, como hoy.
+ * @param {{fecha: string, eolica: number|null, prediccion?: {mwh?: number|null}|null}[] | undefined} historico
+ * @param {string} lastComplete Último día con real dibujado (YYYY-MM-DD).
+ * @param {string} before Primer día que no se añade (YYYY-MM-DD).
+ * @returns {{fecha: string, mwh: number}[]}
+ */
+export function pendingPredictionDays(historico, lastComplete, before) {
+  return (Array.isArray(historico) ? historico : [])
+    .filter((day) => day.fecha > lastComplete && day.fecha < before
+      && !isFiniteNumber(day.eolica) && isFiniteNumber(day.prediccion?.mwh))
+    .map((day) => ({ fecha: day.fecha, mwh: /** @type {number} */ (day.prediccion?.mwh) }));
+}
+
+/**
  * Dos filas son comparables si comparten variables, ventana y días, y la
  * ventana es conocida (D-9-8).
  */
