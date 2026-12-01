@@ -67,7 +67,7 @@ const series = [
   import { conectarPasos } from "../../utils/chart-pasos";
   import snapshot from "../../data/forecast-snapshot.json";
   import { selectCompleteWindow, formatDateEs, formatNumber } from "../../utils/evolution.mjs";
-  import { FORECAST_STATE, snapshotStatus, todayInMadrid } from "../../utils/forecast.mjs";
+  import { FORECAST_STATE, reconstructedDates, snapshotStatus, todayInMadrid } from "../../utils/forecast.mjs";
 
   Chart.register(...registerables);
 
@@ -173,12 +173,23 @@ const series = [
     const tomorrowPoint = labels.map((_, i) => (hasTomorrow && i === ultimo ? tomorrowGWh : null));
     // El modelo de los días pasados no se une con la cifra de mañana: esa va en su rombo.
     const predLinea = predHist.map((v, i) => (hasTomorrow && i === ultimo ? null : v));
+    // Spec 022: días con predicción reconstruida (calculada después del día): punto hueco.
+    const reconstruidas = reconstructedDates(history);
+    const esReconstruida = fechas.map((f, i) => reconstruidas.has(f) && isNum(predLinea[i]));
+    const nReconstruidas = esReconstruida.filter(Boolean).length;
 
     subtitle.textContent = `Del ${formatDateEs(days[0].fecha)} al ${formatDateEs(days.at(-1)!.fecha)}.`;
     const notes = [status.mensaje];
     if (days.length < WINDOW_DAYS) notes.push(`Solo hay ${days.length} días completos disponibles.`);
     if (discarded > 0) notes.push(`Se ${discarded === 1 ? "omite 1 día sin dato" : `omiten ${discarded} días sin dato`} al final de la serie.`);
     if (hasTomorrow) notes.push(`Producción prevista: ${formatNumber(tomorrowGWh as number, 1)} GWh.`);
+    if (nReconstruidas > 0) {
+      const dias = fechas.filter((_, i) => esReconstruida[i]).map(shortDate).join(", ");
+      notes.push(
+        `${nReconstruidas === 1 ? `La predicción del ${dias} está reconstruida` : `Las predicciones del ${dias} están reconstruidas`} (punto hueco): ` +
+          "ese día no se publicó ninguna y se calculó después, con la previsión de REE de la víspera y la de AEMET del propio día.",
+      );
+    }
     if (rellenos > 0) {
       notes.push(
         rellenos === 1
@@ -192,7 +203,7 @@ const series = [
     const tabla = document.getElementById("pc-table");
     if (tabla) {
       tabla.innerHTML = labels
-        .map((l, i) => `<tr><th scope="row" style="font-weight:400;color:var(--ink)">${l}</th><td>${fmt(real[i])}</td><td>${fmt(predHist[i])}</td><td>${fmt(velData[i])}</td><td>${fmt(rachaData[i])}</td></tr>`)
+        .map((l, i) => `<tr><th scope="row" style="font-weight:400;color:var(--ink)">${l}</th><td>${fmt(real[i])}</td><td>${fmt(predHist[i])}${esReconstruida[i] ? " (reconstruida)" : ""}</td><td>${fmt(velData[i])}</td><td>${fmt(rachaData[i])}</td></tr>`)
         .join("");
     }
 
@@ -202,7 +213,7 @@ const series = [
 
     const datasets: any[] = [
       { label: "Real", tokenColor: "ink", type: "line", data: real, borderColor: "#888", borderWidth: 2.4, pointRadius: 0, pointHoverRadius: 5, tension: 0.3, yAxisID: "yGen", order: 1 },
-      { label: "Modelo", tokenColor: "accent", type: "line", data: predLinea, borderColor: "#888", borderDash: [6, 5], borderWidth: 2.4, pointRadius: 0, pointHoverRadius: 5, tension: 0.3, spanGaps: true, yAxisID: "yGen", order: 1 },
+      { label: "Modelo", tokenColor: "accent", type: "line", data: predLinea, borderColor: "#888", borderDash: [6, 5], borderWidth: 2.4, pointRadius: esReconstruida.map((r) => (r ? 5 : 0)), pointHoverRadius: 5, pointBorderWidth: 2, pointBackgroundColor: esReconstruida.map((r) => (r ? token("bg") : "#888")), tension: 0.3, spanGaps: true, yAxisID: "yGen", order: 1 },
       { label: "Predicción de mañana", type: "line", data: tomorrowPoint, tokenBg: "accent", backgroundColor: "#888", borderColor: token("bg"), borderWidth: 3, pointRadius: 11, pointHoverRadius: 12, pointStyle: "rectRot", showLine: false, yAxisID: "yGen", order: 0 },
       { label: "Viento medio", type: "bar", data: velData, backgroundColor: relleno(velOrig, "sky", "73", "29"), borderColor: borde(velOrig, "sky"), borderWidth: 1, borderSkipped: false, borderRadius: 2, yAxisID: "yWind", order: 3 },
       { label: "Racha", type: "bar", data: rachaData, backgroundColor: relleno(rachaOrig, "warm", "80", "29"), borderColor: borde(rachaOrig, "warm"), borderWidth: 1, borderSkipped: false, borderRadius: 2, yAxisID: "yWind", order: 3 },
@@ -232,7 +243,8 @@ const series = [
                 if (v === null || v === undefined) return "";
                 const esViento = ctx.dataset.yAxisID === "yWind";
                 const origen = esViento ? (ctx.datasetIndex === 3 ? velOrig[ctx.dataIndex] : rachaOrig[ctx.dataIndex]) : null;
-                const nota = origen === "prevision" ? " · previsión AEMET" : "";
+                const nota = origen === "prevision" ? " · previsión AEMET"
+                  : ctx.datasetIndex === 1 && esReconstruida[ctx.dataIndex] ? " · reconstruida" : "";
                 return ` ${ctx.dataset.label}: ${uno(Number(v))}${esViento ? " m/s" : " GWh"}${nota}`;
               },
             },
@@ -265,7 +277,7 @@ const series = [
       vacio: "Pasa el ratón o toca la gráfica para ver los valores de cada día.",
       texto: (i) => {
         const fecha = hasTomorrow && i === ultimo ? `${longDate(fechas[i])} · ${sufijo}` : longDate(fechas[i]);
-        const partes = visibles().filter((d) => isNum(valores[d][i])).map((d) => `${nombres[d]}: ${uno(valores[d][i] as number)}${unidades[d]}`);
+        const partes = visibles().filter((d) => isNum(valores[d][i])).map((d) => `${nombres[d]}: ${uno(valores[d][i] as number)}${unidades[d]}${d === 1 && esReconstruida[i] ? " (reconstruida)" : ""}`);
         return [fecha, ...partes].join(" · ");
       },
     });
@@ -273,6 +285,7 @@ const series = [
     // Las barras de viento llevan transparencia calculada: se repintan al cambiar de tema.
     window.addEventListener("aero-tema", () => {
       grafica.data.datasets[2].borderColor = token("bg");
+      (grafica.data.datasets[1] as any).pointBackgroundColor = esReconstruida.map((r) => (r ? token("bg") : token("accent")));
       grafica.data.datasets[3].backgroundColor = relleno(velOrig, "sky", "73", "29");
       grafica.data.datasets[3].borderColor = borde(velOrig, "sky");
       grafica.data.datasets[4].backgroundColor = relleno(rachaOrig, "warm", "80", "29");

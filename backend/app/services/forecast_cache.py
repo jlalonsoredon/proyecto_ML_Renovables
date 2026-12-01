@@ -736,6 +736,67 @@ def validate_snapshot(snapshot, hoy: date) -> list[str]:
     return problemas
 
 
+def reconstruct_prediction(snapshot: dict, objetivo: date, ree_rows=(),
+                           ahora: datetime | None = None) -> dict:
+    """Retropredicción marcada de un día sin predicción emitida (spec 022).
+
+    Se calcula como si se emitiera la víspera: generación y observaciones de
+    AEMET del `historico` solo hasta ese día y previsión de REE elaborada antes
+    del objetivo. La previsión de AEMET puede ser del propio día objetivo (la
+    única que conserva el archivo), y se declara. El `emitida_en` real, posterior
+    al objetivo, es lo que la marca como reconstruida.
+    """
+    from .model_loader import model_service
+    from .prediction_features import build_prediction_map
+
+    vispera = objetivo - timedelta(days=1)
+    aemet_archivo, ree_archivo = _archive_records_from_block(
+        snapshot.get("archivo_previsiones") or {}, objetivo,
+    )
+    obs_meteo, obs_solar, obs_gen = {}, {}, {}
+    for row in snapshot.get("historico") or []:
+        dia = _as_date(row.get("fecha")) if isinstance(row, dict) else None
+        if dia is None or dia > vispera:
+            continue
+        if _finite(row.get("eolica")):
+            obs_gen[dia] = float(row["eolica"])
+        aemet = row.get("aemet") or {}
+        origen = aemet.get("origen") or {}
+        observado = {
+            clave: aemet.get(clave) if origen.get(clave) == "observacion" else None
+            for clave in ("velmedia", "racha", "sol", "tmed")
+        }
+        if observado["velmedia"] is not None or observado["racha"] is not None:
+            obs_meteo[dia] = {"velmedia": observado["velmedia"], "racha": observado["racha"]}
+        if observado["sol"] is not None or observado["tmed"] is not None:
+            obs_solar[dia] = {"sol": observado["sol"], "tmed": observado["tmed"]}
+
+    resolved = build_prediction_map(
+        obs_meteo, obs_solar, obs_gen,
+        [{**fila, "fuente": "aemet"} for fila in aemet_archivo],
+        [{**fila, "fuente": "ree"} for fila in [*ree_archivo, *ree_rows]],
+        vispera,
+        corte_previsiones=objetivo,
+    )
+    if resolved["faltan"]:
+        raise ValueError(f"faltan entradas para reconstruir {objetivo}: {resolved['faltan']}")
+    if not model_service.ready:
+        raise RuntimeError(f"modelo no disponible: {model_service.load_error}")
+    valor = float(model_service.predict_vector(resolved["vector_entrada"]))
+    return {
+        "fecha_objetivo": objetivo.isoformat(),
+        "fecha_emision": vispera.isoformat(),
+        "emitida_en": (ahora or datetime.now(MADRID)).isoformat(),
+        "prediccion_mwh": valor,
+        "modelo": model_service.family,
+        "n_variables": len(FEATURE_COLS),
+        "vector_entrada": resolved["vector_entrada"],
+        "origenes": resolved["origenes"],
+        "real_mwh": None,
+        "error_mwh": None,
+    }
+
+
 def realtime_notice(hoy: date) -> str | None:
     """Aviso si la ventana del histórico usa eólica del respaldo de tiempo real (D-20-6)."""
     dias = len(db_ree.get_realtime_wind_days(hoy - timedelta(days=HISTORICO_DIAS), hoy))

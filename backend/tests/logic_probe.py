@@ -255,6 +255,10 @@ def _ejecutar(request):
     if accion == "build_map":
         from app.services.prediction_features import build_prediction_map
 
+        extra = (
+            {"corte_previsiones": request["corte_previsiones"]}
+            if "corte_previsiones" in request else {}
+        )
         return build_prediction_map(
             obs_meteo=request["obs_meteo"],
             obs_solar=request["obs_solar"],
@@ -262,7 +266,27 @@ def _ejecutar(request):
             aemet_rows=request["aemet_rows"],
             ree_rows=request["ree_rows"],
             hoy=request["hoy"],
+            **extra,
         )
+
+    if accion == "reconstruct_prediction":
+        import tempfile
+
+        os.environ["DB_PATH"] = os.path.join(tempfile.mkdtemp(), "reconstruccion.db")
+        os.environ["MODEL_PATH"] = str(BACKEND_DIR / "modelos" / "lr_eolica.joblib")
+        from app.services import db_ree
+        from app.services.forecast_cache import reconstruct_prediction
+
+        db_ree.DB_PATH = os.environ["DB_PATH"]
+        return [
+            reconstruct_prediction(
+                snapshot,
+                date.fromisoformat(request["objetivo"]),
+                ree_rows=request.get("ree_rows", []),
+                ahora=datetime.fromisoformat(request["ahora"]),
+            )
+            for snapshot in request["snapshots"]
+        ]
 
     if accion == "prediction_error":
         from app.services.prediction_features import prediction_error

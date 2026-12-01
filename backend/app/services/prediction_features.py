@@ -459,18 +459,24 @@ def _recent_observed_mean(observed, key: str, dia, hoy) -> dict | None:
     }
 
 
-def build_prediction_map(obs_meteo, obs_solar, obs_gen, aemet_rows, ree_rows, hoy) -> dict:
-    """Construye el mapa LR-19, su vector ordenado y los faltantes."""
+def build_prediction_map(obs_meteo, obs_solar, obs_gen, aemet_rows, ree_rows, hoy,
+                         corte_previsiones=None) -> dict:
+    """Construye el mapa LR-19, su vector ordenado y los faltantes.
+
+    `corte_previsiones` (spec 022) sustituye a `hoy` solo en la elegibilidad de
+    las elaboraciones de AEMET; sirve para una retropredicción marcada.
+    """
     hoy = _date(hoy)
     objetivo = hoy + timedelta(days=1)
+    corte_aemet = _date(corte_previsiones) if corte_previsiones is not None else hoy
     mapa = {
         "mes": _entry(objetivo.month, "observacion"),
         "dia_semana": _entry(objetivo.weekday(), "observacion"),
         "dia_año": _entry(objetivo.timetuple().tm_yday, "observacion"),
     }
 
-    wind_series = aemet_national_series(aemet_rows, "eolica", hoy)
-    solar_series = aemet_national_series(aemet_rows, "solar", hoy)
+    wind_series = aemet_national_series(aemet_rows, "eolica", corte_aemet)
+    solar_series = aemet_national_series(aemet_rows, "solar", corte_aemet)
     wind_forecast = {
         _date(day): values["viento_ms"]
         for day, values in wind_series.items()

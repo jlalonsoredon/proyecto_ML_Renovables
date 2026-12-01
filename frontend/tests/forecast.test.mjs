@@ -7,6 +7,8 @@ import {
   FORECAST_STATE,
   generationLabel,
   snapshotVersionLabel,
+  isReconstructed,
+  reconstructedDates,
   snapshotStatus,
   staleMessage,
   todayInMadrid,
@@ -301,4 +303,23 @@ test("avisosBloqueantes ignora los avisos esperables de REE y del diario de AEME
   snapshot.avisos.push("Paso capture_aemet_forecast: parcial");
   assert.deepEqual(avisosBloqueantes(snapshot), ["Paso capture_aemet_forecast: parcial"]);
   assert.deepEqual(avisosBloqueantes({}), []);
+});
+
+test("spec 022: una predicción emitida el mismo día o después de su objetivo es reconstruida", () => {
+  assert.equal(isReconstructed({ emitida_en: "2026-11-29T12:11:43+01:00" }, "2026-11-30"), false);
+  assert.equal(isReconstructed({ emitida_en: "2026-12-01T18:05:00+01:00" }, "2026-11-30"), true);
+  // 23:30 UTC del 29/11 ya es el 30/11 en Madrid: emitida el mismo día objetivo.
+  assert.equal(isReconstructed({ emitida_en: "2026-11-29T23:30:00Z" }, "2026-11-30"), true);
+  assert.equal(isReconstructed({}, "2026-11-30"), false);
+  assert.equal(isReconstructed(null, "2026-11-30"), false);
+});
+
+test("spec 022: reconstructedDates lista los días del histórico con predicción reconstruida", () => {
+  const historico = [
+    { fecha: "2026-11-29", prediccion: { mwh: 99924, emitida_en: "2026-11-28T12:11:43+01:00" } },
+    { fecha: "2026-11-30", prediccion: { mwh: 55000, emitida_en: "2026-12-01T18:05:00+01:00" } },
+    { fecha: "2026-12-01", prediccion: { mwh: null, emitida_en: null } },
+  ];
+  assert.deepEqual([...reconstructedDates(historico)], ["2026-11-30"]);
+  assert.deepEqual([...reconstructedDates(undefined)], []);
 });

@@ -120,6 +120,26 @@ export function snapshotVersionLabel(version) {
   return `${parts.day} de ${parts.month} de ${parts.year}, ${parts.hour}:${parts.minute} (hora peninsular)`;
 }
 
+/**
+ * Spec 022: una predicción es reconstruida si se emitió el mismo día de su objetivo o
+ * después (en hora de Madrid). Las emisiones normales se hacen siempre la víspera.
+ */
+export function isReconstructed(prediccion, fechaObjetivo) {
+  const text = prediccion?.emitida_en;
+  const instant = typeof text === "string" && HAS_OFFSET.test(text) ? Date.parse(text) : NaN;
+  if (Number.isNaN(instant) || typeof fechaObjetivo !== "string") return false;
+  return todayInMadrid(new Date(instant)) >= fechaObjetivo;
+}
+
+/** Fechas del histórico cuya predicción es reconstruida (spec 022). */
+export function reconstructedDates(historico) {
+  const fechas = new Set();
+  for (const dia of Array.isArray(historico) ? historico : []) {
+    if (isReconstructed(dia?.prediccion, dia?.fecha)) fechas.add(dia.fecha);
+  }
+  return fechas;
+}
+
 /** Recorre el objeto y devuelve las rutas con números no finitos. */
 function nonFinitePaths(value, path = "snapshot") {
   if (typeof value === "number") return Number.isFinite(value) ? [] : [path];

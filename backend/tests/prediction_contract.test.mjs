@@ -579,3 +579,99 @@ test("spec 019: provisional sin la previsión real de REE y la caché no lo reti
   // CA-3: solo se reutiliza un snapshot no provisional del mismo objetivo, sin force ni restauraciones.
   assert.deepEqual(resultado.reutilizar, [true, false, false, false, false, false]);
 });
+
+// ── Spec 022: retropredicción marcada ───────────────────────────────────────
+
+const UBICACIONES_EOLICAS = [
+  "Gecama (Cuenca)", "Maranchón (Guadalaj.)", "Borja (Zaragoza)",
+  "Tarifa (Cádiz)", "Briviesca (Burgos)", "La Muela (Zaragoza)",
+  "El Andévalo (Huelva)",
+];
+
+function mapaConCorte(elaborado, corte) {
+  const obsMeteo = {};
+  const obsGen = {};
+  for (let day = 1; day <= 14; day += 1) {
+    const date = `2026-01-${String(day).padStart(2, "0")}`;
+    obsMeteo[date] = { velmedia: 2, racha: 5 };
+    obsGen[date] = 100000;
+  }
+  return probe({
+    action: "build_map",
+    hoy: "2026-01-14",
+    ...(corte ? { corte_previsiones: corte } : {}),
+    obs_meteo: obsMeteo,
+    obs_solar: { "2026-01-14": { sol: 6, tmed: 18 } },
+    obs_gen: obsGen,
+    aemet_rows: UBICACIONES_EOLICAS.map((ubicacion) => ({
+      fuente: "aemet", elaborado, objetivo: "2026-01-15", ubicacion, uso: "eolica", viento_ms: 3, racha_ms: 9,
+    })),
+    ree_rows: [{
+      fuente: "ree", elaborado: "2026-01-14T10:50:00+01:00", objetivo: "2026-01-15",
+      ubicacion: "peninsula", eolica_mwh: 250000, capturado_en: "2026-01-14T11:00:00+01:00",
+    }],
+  });
+}
+
+test("spec 022: sin corte, una previsión AEMET elaborada el día objetivo no es elegible (CA-1)", () => {
+  const result = mapaConCorte("2026-01-15T06:00:00+01:00");
+  assert.ok(result.faltan.includes("velmedia"));
+});
+
+test("spec 022: con corte = objetivo, la elaborada ese día es elegible y la posterior no (CA-2)", () => {
+  const delDia = mapaConCorte("2026-01-15T06:00:00+01:00", "2026-01-15");
+  assert.equal(delDia.faltan.length, 0);
+  assert.equal(delDia.mapa.velmedia.valor, 3);
+  assert.equal(delDia.mapa.velmedia.origen, "prevision");
+  assert.equal(delDia.mapa.eolica_prev.valor, 250000);
+  const posterior = mapaConCorte("2026-01-16T06:00:00+01:00", "2026-01-15");
+  assert.ok(posterior.faltan.includes("velmedia"));
+});
+
+test("spec 022: la retropredicción ignora el real del día objetivo y se emite la víspera (CA-3)", () => {
+  const historico = [];
+  for (let day = 1; day <= 15; day += 1) {
+    const fecha = `2026-01-${String(day).padStart(2, "0")}`;
+    const observado = day <= 14;
+    historico.push({
+      fecha,
+      eolica: day <= 14 ? 100000 + day * 1000 : null,
+      aemet: {
+        velmedia: observado ? 2 : null, racha: observado ? 5 : null,
+        sol: observado ? 6 : null, tmed: observado ? 18 : null,
+        origen: {
+          velmedia: observado ? "observacion" : null, racha: observado ? "observacion" : null,
+          sol: observado ? "observacion" : null, tmed: observado ? "observacion" : null,
+        },
+      },
+      prediccion: null,
+    });
+  }
+  const archivo = {
+    aemet: UBICACIONES_EOLICAS.map((ubicacion) => ({
+      objetivo: "2026-01-15", ubicacion, uso: "eolica",
+      elaborado: "2026-01-15T06:00:00+01:00", capturado_en: "2026-01-15T07:00:00+01:00",
+      viento_ms: 3, racha_ms: 9, tmed: null, sol: null,
+    })),
+    ree: [],
+  };
+  const sinReal = { historico, archivo_previsiones: archivo };
+  const conReal = { historico: historico.map((d) => (d.fecha === "2026-01-15" ? { ...d, eolica: 999999 } : d)), archivo_previsiones: archivo };
+  const [a, b] = probe({
+    action: "reconstruct_prediction",
+    objetivo: "2026-01-15",
+    ahora: "2026-01-17T18:00:00+01:00",
+    ree_rows: [{
+      fuente: "ree", objetivo: "2026-01-15", ubicacion: "peninsula", eolica_mwh: 250000,
+      elaborado: "2026-01-14T10:50:00+01:00", capturado_en: "2026-01-17T17:58:00+01:00",
+    }],
+    snapshots: [sinReal, conReal],
+  });
+  assert.equal(a.fecha_objetivo, "2026-01-15");
+  assert.equal(a.fecha_emision, "2026-01-14");
+  assert.equal(a.emitida_en, "2026-01-17T18:00:00+01:00");
+  assert.ok(a.prediccion_mwh > 0);
+  assert.equal(a.origenes.eolica_prev, "prevision");
+  assert.equal(a.vector_entrada.eolica_lag1, 114000);
+  assert.equal(b.prediccion_mwh, a.prediccion_mwh);
+});
