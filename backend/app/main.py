@@ -19,8 +19,14 @@ def create_app(run_background_tasks: bool = True) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         logger.info("Inicializando aplicación...")
-        from .services.db_ree import init_db
+        from .services.db_ree import init_db, load_seed_dump
 
+        if run_background_tasks:
+            # Spec 024: la BD de Render es efímera; nace del volcado versionado.
+            try:
+                load_seed_dump()
+            except Exception as error:
+                logger.error("No se pudo cargar el volcado de la BD: %s", error)
         init_db()
         logger.info("Base de datos inicializada")
         scheduler = None

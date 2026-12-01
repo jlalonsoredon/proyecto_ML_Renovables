@@ -1,6 +1,6 @@
 # Spec 024 — La base de datos en git como volcado SQL
 
-Estado: propuesta (01/12/2026), pendiente de aprobación. Idea del autor: «seguir actualizando cada día la BD de backend […] así Render solo pide un día a AEMET y REE».
+Estado: en implementación (01/12/2026). Aprobada por el autor («Sí, impleméntala»), sin `parte_json` (P-1) y con los cambios locales de la BD de `src` en el volcado inicial (P-2). Idea del autor: «seguir actualizando cada día la BD de backend […] así Render solo pide un día a AEMET y REE».
 
 ## Contexto
 
@@ -48,8 +48,10 @@ Tamaño de un volcado de la BD de `src` (01/12):
   - Se añaden las filas de `backend` que falten (`INSERT OR IGNORE`), que hoy son solo `prediccion_propia`.
   - Se guarda copia de las dos `.db` antes de tocar nada.
 - **D-24-5 — Arranque del backend desde el volcado.**
-  - `init_db()`: si la BD de `DB_PATH` no existe o está vacía, la crea cargando `backend/data/volcado/*.sql`. Si ya existe, no la toca.
-  - Si falta el volcado, se mantiene el comportamiento actual (esquema vacío) y se registra un aviso.
+  - Al arrancar la aplicación (lifespan, antes de `init_db()`), `db_ree.load_seed_dump()` carga `backend/data/volcado/*.sql` en la BD de `DB_PATH`: crea las tablas que falten y añade o sustituye filas por clave (`INSERT OR REPLACE`). El volcado manda.
+  - *Ajuste durante la implementación:* la propuesta decía «solo si la BD no existe». Mientras la `.db` binaria siga en git (hasta T-24-11), en Render la BD siempre existe (es la semilla vieja) y el volcado no se cargaría nunca. Cargarlo siempre es idempotente y tarda menos de 1 s.
+  - No se carga en el modo de prueba (`run_background_tasks=False`), para no alterar las pruebas que usan BD temporales.
+  - Si falta el volcado, la BD queda como estaba y se registra un aviso.
   - Tras un reinicio, la BD nace con los datos del último commit del volcado. `ensure_recent_data` y el backfill de AEMET, que ya saltan los días completos (spec 023), solo descargan los días nuevos. La ventana de 30 y 35 días no cambia.
 - **D-24-6 — El workflow actualiza el volcado en el mismo commit del snapshot.**
   - **Endpoint nuevo `GET /api/internal/dump`.** Exige el mismo token y la misma protección que `/api/internal/refresh` y no forma parte del contrato público (`include_in_schema=False`). Devuelve `{"tablas": {"<tabla>": "<volcado>"}, "filas": {"<tabla>": n}}`, generado con `dump_table` sobre la BD de Render después del refresco.

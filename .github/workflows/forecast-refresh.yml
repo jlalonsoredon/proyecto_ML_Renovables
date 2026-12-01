@@ -130,6 +130,44 @@ jobs:
             echo "avisos=$(jq -r '.snapshot.avisos | length' /tmp/refresh.json)"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Actualizar el volcado de la BD
+        id: dump
+        if: steps.guard.outputs.skip != 'true'
+        # Spec 024: si falla, se publica el snapshot igual y el volcado no cambia.
+        continue-on-error: true
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
+        run: |
+          set +e
+          code=$(curl --silent --show-error --max-time 300 \
+            -H "Authorization: Bearer $REFRESH_TOKEN" \
+            -o /tmp/dump.json -w '%{http_code}' "${BACKEND_URL%/}/api/internal/dump")
+          set -e
+          if [ "$code" != "200" ]; then
+            echo "::warning::El backend no devolvió el volcado de la BD (HTTP $code); no se actualiza"
+            echo "estado=sin volcado (HTTP $code)" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          node --input-type=module -e "
+            import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+            import { DUMP_TABLES, checkDumpUpdate } from './frontend/src/utils/db-dump-check.mjs';
+            const ruta = (tabla) => 'backend/data/volcado/' + tabla + '.sql';
+            const nuevos = JSON.parse(readFileSync('/tmp/dump.json', 'utf8')).tablas || {};
+            const anteriores = Object.fromEntries(
+              DUMP_TABLES.map((t) => [t, existsSync(ruta(t)) ? readFileSync(ruta(t), 'utf8') : null])
+            );
+            const problemas = checkDumpUpdate(anteriores, nuevos);
+            if (problemas.length) {
+              for (const problema of problemas) console.log('::warning::' + problema);
+              appendFileSync(process.env.GITHUB_OUTPUT, 'estado=rechazado por V15 (' + problemas.length + ')\n');
+              process.exit(0);
+            }
+            for (const tabla of DUMP_TABLES) writeFileSync(ruta(tabla), nuevos[tabla]);
+            appendFileSync(process.env.GITHUB_OUTPUT, 'estado=actualizado\n');
+            console.log('Volcado de la BD actualizado');
+          "
+
       - name: Publicar el snapshot
         id: publish
         if: steps.guard.outputs.skip != 'true'
@@ -138,7 +176,7 @@ jobs:
         run: |
           mkdir -p "$(dirname "$SNAPSHOT_PATH")"
           jq --indent 2 . /tmp/snapshot.json > "$SNAPSHOT_PATH"
-          git add "$SNAPSHOT_PATH"
+          git add "$SNAPSHOT_PATH" backend/data/volcado
           if git diff --cached --quiet; then
             echo "El snapshot no ha cambiado: no hay commit"
             echo "commit=false" >> "$GITHUB_OUTPUT"
@@ -165,6 +203,7 @@ jobs:
           DURACION: ${{ steps.validate.outputs.duracion }}
           AVISOS: ${{ steps.validate.outputs.avisos }}
           COMMIT: ${{ steps.publish.outputs.commit }}
+          VOLCADO: ${{ steps.dump.outputs.estado }}
         run: |
           {
             echo "## Previsión diaria"
@@ -181,5 +220,6 @@ jobs:
               echo "| Duración (s) | ${DURACION:--} |"
               echo "| Avisos | ${AVISOS:--} |"
               echo "| Commit | ${COMMIT:--} |"
+              echo "| Volcado de la BD | ${VOLCADO:--} |"
             fi
           } >> "$GITHUB_STEP_SUMMARY"

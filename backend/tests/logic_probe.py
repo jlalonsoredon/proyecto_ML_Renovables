@@ -951,6 +951,87 @@ def _ejecutar(request):
             resultado["bloque_malo"] = forecast_cache.validate_snapshot(snapshot, emision)
         return resultado
 
+    if accion == "dump_seed":
+        # Spec 024 (D-24-5): arranque desde el volcado versionado.
+        import logging
+        from app.services import db_dump, db_ree
+
+        avisos = []
+
+        class _Captura(logging.Handler):
+            def emit(self, registro):
+                avisos.append(registro.getMessage())
+
+        logging.getLogger("app.services.db_ree").addHandler(_Captura(level=logging.WARNING))
+        carpeta = Path(request["dump_dir"])
+        if request.get("volcado") is not None:
+            origen = sqlite3.connect(":memory:")
+            db_ree.init_db(origen)
+            origen.executemany("INSERT INTO generacion VALUES (?, ?, ?, ?, ?)", request["volcado"])
+            carpeta.mkdir(parents=True, exist_ok=True)
+            for tabla in db_dump.TABLAS:
+                (carpeta / f"{tabla}.sql").write_text(
+                    db_dump.dump_table(origen, tabla), encoding="utf-8", newline="\n"
+                )
+        os.environ["DB_PATH"] = request["db_path"]
+        db_ree.DB_PATH = request["db_path"]
+        if request.get("existente"):
+            db_ree.init_db()
+            with sqlite3.connect(request["db_path"]) as conn:
+                conn.executemany("INSERT INTO generacion VALUES (?, ?, ?, ?, ?)", request["existente"])
+        cargado = db_ree.load_seed_dump(carpeta)
+        db_ree.init_db()
+
+        def cabecera(texto):
+            return [linea for linea in texto.splitlines() if linea.startswith("-- ")]
+
+        with sqlite3.connect(request["db_path"]) as conn:
+            conteos = {
+                tabla: conn.execute(f"SELECT COUNT(*) FROM {tabla}").fetchone()[0]
+                for tabla in db_dump.TABLAS
+            }
+            generacion = [
+                list(fila) for fila in conn.execute(
+                    "SELECT * FROM generacion ORDER BY datetime, tecnologia LIMIT 10"
+                )
+            ]
+            estables = cargado and all(
+                cabecera(db_dump.dump_table(conn, tabla))
+                == cabecera((carpeta / f"{tabla}.sql").read_text(encoding="utf-8"))
+                for tabla in db_dump.TABLAS
+            )
+        return {
+            "cargado": cargado, "conteos": conteos, "generacion": generacion,
+            "cabeceras_estables": estables, "avisos": avisos,
+        }
+
+    if accion == "internal_dump":
+        # Spec 024 (D-24-6): volcado de la BD por el endpoint interno.
+        from fastapi import HTTPException
+        from starlette.requests import Request
+        from app.api import internal
+        from app.services import db_ree
+
+        os.environ["DB_PATH"] = request["db_path"]
+        db_ree.DB_PATH = request["db_path"]
+        db_ree.init_db()
+        with sqlite3.connect(request["db_path"]) as conn:
+            conn.executemany("INSERT OR REPLACE INTO generacion VALUES (?, ?, ?, ?, ?)", request["filas"])
+        os.environ["REFRESH_TOKEN"] = request["token"]
+        cabeceras = []
+        if request.get("authorization"):
+            cabeceras.append((b"authorization", request["authorization"].encode("utf-8")))
+        peticion = Request({
+            "type": "http", "method": "GET", "path": "/api/internal/dump",
+            "headers": cabeceras, "client": ("203.0.113.5", 40000), "query_string": b"",
+            "server": ("test", 80), "scheme": "http", "root_path": "",
+        })
+        try:
+            internal.require_token(peticion)
+        except HTTPException as error:
+            return {"status": error.status_code}
+        return {"status": 200, "body": internal.database_dump()}
+
     if accion == "historico_solar":
         # Spec 023 (D-23-5): sol y tmed observados en el histórico.
         from app.api import charts

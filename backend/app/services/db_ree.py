@@ -5,6 +5,7 @@ import os
 import sqlite3
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 from typing import Optional, Tuple
 from zoneinfo import ZoneInfo
 
@@ -13,6 +14,10 @@ import pandas as pd
 logger = logging.getLogger(__name__)
 
 DB_PATH = os.environ.get("DB_PATH", "data/ree_generacion.db")
+# Spec 024: volcado SQL versionado de la BD, uno por tabla.
+VOLCADO_DIR = os.environ.get(
+    "DUMP_DIR", str(Path(__file__).resolve().parents[2] / "data" / "volcado")
+)
 TABLE_NAME = "generacion"
 ZONA_MADRID = ZoneInfo("Europe/Madrid")
 
@@ -117,6 +122,40 @@ def init_db(conn=None) -> None:
         from .forecast_db import init_forecast_db
         init_forecast_db(conexion)
     logger.info("BD canónica inicializada: %s", DB_PATH)
+
+
+def load_seed_dump(carpeta=None) -> bool:
+    """Carga en la BD el volcado SQL versionado (spec 024, D-24-5).
+
+    Crea las tablas que falten y añade o sustituye filas por clave: el volcado
+    es la fuente de verdad y llega con cada despliegue. Sin volcado, avisa y
+    deja la BD como estaba.
+    """
+    from . import db_dump
+
+    carpeta = Path(carpeta or VOLCADO_DIR)
+    archivos = [carpeta / f"{tabla}.sql" for tabla in db_dump.TABLAS]
+    faltan = [archivo.name for archivo in archivos if not archivo.exists()]
+    if faltan:
+        logger.warning("No hay volcado de la BD en %s (faltan %s): se arranca sin él", carpeta, ", ".join(faltan))
+        return False
+    with _connection() as conn:
+        db_dump.load_dump(conn, [archivo.read_text(encoding="utf-8") for archivo in archivos])
+    logger.info("BD cargada desde el volcado %s", carpeta)
+    return True
+
+
+def dump_tables() -> dict:
+    """Volcado de las tablas versionadas para el workflow (spec 024, D-24-6)."""
+    from . import db_dump
+
+    with _connection() as conn:
+        tablas = {tabla: db_dump.dump_table(conn, tabla) for tabla in db_dump.TABLAS}
+        filas = {
+            tabla: conn.execute(f'SELECT COUNT(*) FROM "{tabla}"').fetchone()[0]
+            for tabla in db_dump.TABLAS
+        }
+    return {"tablas": tablas, "filas": filas}
 
 
 def health_check() -> None:

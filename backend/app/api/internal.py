@@ -117,6 +117,14 @@ def refresh_forecast(force: bool = False, body: RefreshRequest | None = None):
         )
 
 
+@router.get("/dump", dependencies=[Depends(require_token)])
+def database_dump():
+    """Volcado SQL de la BD para que el workflow lo versione (spec 024, D-24-6)."""
+    from ..services import db_ree
+
+    return db_ree.dump_tables()
+
+
 @router.get("/forecast/status", dependencies=[Depends(require_token)])
 def forecast_status():
     return {"cache": forecast_cache.cached()}
