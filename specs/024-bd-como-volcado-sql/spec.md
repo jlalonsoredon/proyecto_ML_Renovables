@@ -1,6 +1,6 @@
 # Spec 024 — La base de datos en git como volcado SQL
 
-Estado: en implementación (01/12/2026). Aprobada por el autor («Sí, impleméntala»), sin `parte_json` (P-1) y con los cambios locales de la BD de `src` en el volcado inicial (P-2). Idea del autor: «seguir actualizando cada día la BD de backend […] así Render solo pide un día a AEMET y REE».
+Estado: implementada y verificada (01/12/2026), salvo T-24-11 (retirar las `.db` binarias), que espera aprobación expresa. Aprobada por el autor («Sí, impleméntala»), sin `parte_json` (P-1) y con los cambios locales de la BD de `src` en el volcado inicial (P-2). Idea del autor: «seguir actualizando cada día la BD de backend […] así Render solo pide un día a AEMET y REE».
 
 ## Contexto
 

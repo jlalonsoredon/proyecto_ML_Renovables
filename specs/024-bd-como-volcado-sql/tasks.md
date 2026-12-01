@@ -36,11 +36,12 @@ Pruebas primero (constitución, «Tests como puerta»): cada prueba falla por la
 
 ## Fase 3 — Producción y notebook
 
-- [ ] **T-24-9 — Despliegue y CA-8.**
+- [x] **T-24-9 — Despliegue y CA-8.**
   - Lanzar el workflow y comprobar el commit conjunto con el diff mínimo del volcado.
   - Forzar o esperar un arranque en frío, lanzar de nuevo y revisar en los registros que solo descarga los días nuevos.
   - #80 (21:51, tras el despliegue): el commit `e44dc65` lleva snapshot y volcado juntos; el diff del volcado son solo filas nuevas (generación 25-30/11, 175 observaciones AEMET hasta el 28/11, 448 previsiones) y ninguna borrada. Refresco de 654 s, como la #79: el volcado inicial solo tenía AEMET hasta el 11/11 y el backfill bajó casi 35 días. Una línea antigua de `generacion` cambió en el último dígito del decimal (redondeo distinto del SQLite de Render al leer el literal, 1 ULP): ruido, no pérdida.
+  - #81 (22:15, tras el redespliegue con el volcado de la #80): **refresco de 121 s** (frente a 654 s y 624 s), sin aviso de backfill. El volcado solo cambió en `prediccion_diaria` (201 filas nuevas y 71 actualizadas, ninguna clave perdida) y una fila de `prediccion_propia`; generación y AEMET idénticas (la línea del decimal ya no cambia: se estabiliza tras una vuelta). No se revisaron los registros de Render (sesión del panel caducada): la prueba es la duración.
 - [x] **T-24-10 — Notebook.** Celda inicial de `main.ipynb` que reconstruye la `.db` local desde el volcado (D-24-7). Se ejecuta solo esa celda: no reentrenar.
   - Hecho: celda 3 (tras la configuración de `DB_PATH`). Probada por separado: sin BD la reconstruye con los recuentos del volcado; con BD no la toca. `test_integridad_notebook` en verde. El resto del notebook no se ha ejecutado.
 - [ ] **T-24-11 — Retirada de las `.db` binarias.** Con aprobación expresa (D-24-8): copia, `git rm --cached`, `.gitignore`.
-- [ ] **T-24-12 — Cierre.** `MEMORY.md` y `AGENTS.md`: la nota «BD no sincronizadas» y la ruta de la BD.
+- [x] **T-24-12 — Cierre.** `MEMORY.md` y `AGENTS.md`: la nota «BD no sincronizadas» y la ruta de la BD.

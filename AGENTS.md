@@ -112,7 +112,7 @@ jupyter notebook src/notebooks/main.ipynb
 - **Modelo estático:** el scheduler diario descarga datos y predice, pero **no reentrena**. El `.joblib` está duplicado en 4 rutas; actualizar la copia que apunta `MODEL_PATH`.
 - **AEMET:** viento en **km/h** → convertir a m/s. API de dos pasos (meta-URL → datos) y con rate limit (429).
 - **REE:** `estructura-generacion` con `geo_limit=peninsular&geo_ids=8741` da **diario**. Con `geo_limit=ccaa` **solo** funciona `time_trunc=month`/`year`; `day` devuelve 500/502 y la API ancla a meses naturales.
-- **Datos:** `generacion` (6 tecnologías renovables, 2021-12-31 → 2026-06-24) y `aemet_diario` (14 estaciones, 2022-01-01 → 2026-06-23). Las BD de `src/` y `backend/` **no están sincronizadas** (9.822 vs 9.684 filas).
+- **Datos:** la fuente de verdad es el volcado SQL `backend/data/volcado/*.sql` (spec 024), que el workflow diario actualiza. El backend lo carga al arrancar y el notebook reconstruye `src/data/ree_generacion.db` desde él si no existe. Las `.db` binarias versionadas están desactualizadas hasta retirarlas (T-24-11). No editar el volcado a mano: lo genera `db_dump.py`.
 - **CORS:** `allow_origins=["*"]` con credenciales; no asumir seguridad.
 - **Frontend:** `astro.config.mjs` conserva el `site` del template y `cron.js` tiene la URL de Render hardcodeada.
 
