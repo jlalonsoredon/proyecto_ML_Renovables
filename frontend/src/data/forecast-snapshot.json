@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "version": "2026-12-01T171053Z",
-  "fecha_generacion": "2026-12-01T18:10:53+01:00",
+  "version": "2026-12-01T174444Z",
+  "fecha_generacion": "2026-12-01T18:44:44+01:00",
   "fecha_objetivo": "2026-12-02",
   "fecha_emision": "2026-12-01",
   "fecha_observacion": "2026-11-30",
   "prediccion": {
     "fecha": "2026-12-02",
-    "prediccionMWh": 73516.0,
+    "prediccionMWh": 73726.0,
     "modelo": "Linear Regression",
     "features": {
       "velmedia": 2.0335714285714284,
@@ -26,10 +26,10 @@
       "eolica_lag7": 251406.0,
       "vel_ma3": 1.4714761904761904,
       "vel_ma7": 2.0496938775510207,
-      "vel_ma14": 2.910323129251701,
+      "vel_ma14": 2.8922278911564625,
       "racha_ma3": 5.009857142857143,
       "racha_ma7": 6.639496598639455,
-      "racha_ma14": 9.432129251700681,
+      "racha_ma14": 9.358557823129251,
       "eolica_ma7": 177194.37619047618,
       "sol_lag1": 8.843666666666667,
       "tmed_lag1": 10.725,
@@ -57,7 +57,7 @@
       "eolica_prev": "prevision"
     },
     "fecha_emision": "2026-12-01",
-    "emitida_en": "2026-12-01T18:22:00.896544+01:00"
+    "emitida_en": "2026-12-01T18:56:48.783945+01:00"
   },
   "historico": [
     {
@@ -66,13 +66,13 @@
       "aemet": {
         "velmedia": 3.18,
         "racha": 9.87,
-        "sol": null,
-        "tmed": null,
+        "sol": 2.64,
+        "tmed": 17.42,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -90,13 +90,13 @@
       "aemet": {
         "velmedia": 2.13,
         "racha": 7.88,
-        "sol": null,
-        "tmed": null,
+        "sol": 5.08,
+        "tmed": 17.18,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -114,13 +114,13 @@
       "aemet": {
         "velmedia": 2.63,
         "racha": 9.38,
-        "sol": null,
-        "tmed": null,
+        "sol": 6.32,
+        "tmed": 17.2,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -138,13 +138,13 @@
       "aemet": {
         "velmedia": 2.92,
         "racha": 9.32,
-        "sol": null,
-        "tmed": null,
+        "sol": 8.4,
+        "tmed": 16.58,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -162,13 +162,13 @@
       "aemet": {
         "velmedia": 2.35,
         "racha": 8.55,
-        "sol": null,
-        "tmed": null,
+        "sol": 9.54,
+        "tmed": 16.48,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -186,13 +186,13 @@
       "aemet": {
         "velmedia": 3.15,
         "racha": 10.73,
-        "sol": null,
-        "tmed": null,
+        "sol": 7.8,
+        "tmed": 17.5,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -210,13 +210,13 @@
       "aemet": {
         "velmedia": 2.32,
         "racha": 8.02,
-        "sol": null,
-        "tmed": null,
+        "sol": 8.92,
+        "tmed": 15.9,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -234,13 +234,13 @@
       "aemet": {
         "velmedia": 2.32,
         "racha": 8.23,
-        "sol": null,
-        "tmed": null,
+        "sol": 9.32,
+        "tmed": 17.32,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -258,13 +258,13 @@
       "aemet": {
         "velmedia": 2.78,
         "racha": 7.4,
-        "sol": null,
-        "tmed": null,
+        "sol": 9.82,
+        "tmed": 18.58,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -282,13 +282,13 @@
       "aemet": {
         "velmedia": 2.22,
         "racha": 8.53,
-        "sol": null,
-        "tmed": null,
+        "sol": 6.9,
+        "tmed": 17.8,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -306,13 +306,13 @@
       "aemet": {
         "velmedia": 2.65,
         "racha": 7.87,
-        "sol": null,
-        "tmed": null,
+        "sol": 9.25,
+        "tmed": 18.14,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -330,13 +330,13 @@
       "aemet": {
         "velmedia": 2.42,
         "racha": 7.95,
-        "sol": null,
-        "tmed": null,
+        "sol": 9.02,
+        "tmed": 17.82,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -354,13 +354,13 @@
       "aemet": {
         "velmedia": 2.77,
         "racha": 6.9,
-        "sol": null,
-        "tmed": null,
+        "sol": 6.46,
+        "tmed": 18.26,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -378,13 +378,13 @@
       "aemet": {
         "velmedia": 2.75,
         "racha": 7.52,
-        "sol": null,
-        "tmed": null,
+        "sol": 9.12,
+        "tmed": 17.2,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -402,13 +402,13 @@
       "aemet": {
         "velmedia": 3.13,
         "racha": 9.68,
-        "sol": null,
-        "tmed": null,
+        "sol": 9.44,
+        "tmed": 16.96,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -426,13 +426,13 @@
       "aemet": {
         "velmedia": 2.55,
         "racha": 8.8,
-        "sol": null,
-        "tmed": null,
+        "sol": 9.14,
+        "tmed": 16.32,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -450,13 +450,13 @@
       "aemet": {
         "velmedia": 2.28,
         "racha": 8.75,
-        "sol": null,
-        "tmed": null,
+        "sol": 6.82,
+        "tmed": 14.44,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -474,13 +474,13 @@
       "aemet": {
         "velmedia": 2.2,
         "racha": 7.65,
-        "sol": null,
-        "tmed": null,
+        "sol": 7.42,
+        "tmed": 13.52,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -498,13 +498,13 @@
       "aemet": {
         "velmedia": 2.43,
         "racha": 8.04,
-        "sol": null,
-        "tmed": null,
+        "sol": 8.76,
+        "tmed": 13.38,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -522,13 +522,13 @@
       "aemet": {
         "velmedia": 1.98,
         "racha": 6.37,
-        "sol": null,
-        "tmed": null,
+        "sol": 6.22,
+        "tmed": 13.34,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -546,13 +546,13 @@
       "aemet": {
         "velmedia": 2.53,
         "racha": 7.83,
-        "sol": null,
-        "tmed": null,
+        "sol": 7.18,
+        "tmed": 16.26,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -570,13 +570,13 @@
       "aemet": {
         "velmedia": 4.03,
         "racha": 11.02,
-        "sol": null,
-        "tmed": null,
+        "sol": 2.08,
+        "tmed": 16.98,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -594,13 +594,13 @@
       "aemet": {
         "velmedia": 4.0,
         "racha": 14.52,
-        "sol": null,
-        "tmed": null,
+        "sol": 3.62,
+        "tmed": 18.5,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -618,13 +618,13 @@
       "aemet": {
         "velmedia": 4.07,
         "racha": 12.95,
-        "sol": null,
-        "tmed": null,
+        "sol": 2.7,
+        "tmed": 18.54,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -642,13 +642,13 @@
       "aemet": {
         "velmedia": 4.1,
         "racha": 14.84,
-        "sol": null,
-        "tmed": null,
+        "sol": 0.16,
+        "tmed": 17.0,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -664,15 +664,15 @@
       "fecha": "2026-11-12",
       "eolica": 316375.3,
       "aemet": {
-        "velmedia": 4.68,
-        "racha": 14.12,
-        "sol": null,
-        "tmed": null,
+        "velmedia": 4.67,
+        "racha": 14.05,
+        "sol": 6.16,
+        "tmed": 18.7,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -690,13 +690,13 @@
       "aemet": {
         "velmedia": 2.72,
         "racha": 9.4,
-        "sol": null,
-        "tmed": null,
+        "sol": 5.42,
+        "tmed": 17.74,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -714,13 +714,13 @@
       "aemet": {
         "velmedia": 3.48,
         "racha": 10.86,
-        "sol": null,
-        "tmed": null,
+        "sol": 4.72,
+        "tmed": 17.34,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -738,13 +738,13 @@
       "aemet": {
         "velmedia": 3.54,
         "racha": 10.0,
-        "sol": null,
-        "tmed": null,
+        "sol": 2.8,
+        "tmed": 16.36,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -762,13 +762,13 @@
       "aemet": {
         "velmedia": 3.42,
         "racha": 11.64,
-        "sol": null,
-        "tmed": null,
+        "sol": 5.86,
+        "tmed": 15.96,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -786,13 +786,13 @@
       "aemet": {
         "velmedia": 5.98,
         "racha": 15.94,
-        "sol": null,
-        "tmed": null,
+        "sol": 0.92,
+        "tmed": 17.32,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -810,13 +810,13 @@
       "aemet": {
         "velmedia": 5.5,
         "racha": 16.34,
-        "sol": null,
-        "tmed": null,
+        "sol": 2.46,
+        "tmed": 19.76,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -832,15 +832,15 @@
       "fecha": "2026-11-19",
       "eolica": 400439.7,
       "aemet": {
-        "velmedia": 5.43,
-        "racha": 16.55,
-        "sol": null,
-        "tmed": null,
+        "velmedia": 5.18,
+        "racha": 15.52,
+        "sol": 8.1,
+        "tmed": 16.26,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -858,13 +858,13 @@
       "aemet": {
         "velmedia": 2.7,
         "racha": 8.93,
-        "sol": null,
-        "tmed": null,
+        "sol": 4.14,
+        "tmed": 14.28,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -882,13 +882,13 @@
       "aemet": {
         "velmedia": 3.06,
         "racha": 12.5,
-        "sol": null,
-        "tmed": null,
+        "sol": 4.04,
+        "tmed": 14.62,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -906,13 +906,13 @@
       "aemet": {
         "velmedia": 4.12,
         "racha": 13.24,
-        "sol": null,
-        "tmed": null,
+        "sol": 8.04,
+        "tmed": 13.5,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -930,13 +930,13 @@
       "aemet": {
         "velmedia": 2.95,
         "racha": 7.5,
-        "sol": null,
-        "tmed": null,
+        "sol": 8.58,
+        "tmed": 11.9,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -954,13 +954,13 @@
       "aemet": {
         "velmedia": 3.4,
         "racha": 12.63,
-        "sol": null,
-        "tmed": null,
+        "sol": 1.72,
+        "tmed": 11.64,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -978,13 +978,13 @@
       "aemet": {
         "velmedia": 4.73,
         "racha": 14.22,
-        "sol": null,
-        "tmed": null,
+        "sol": 4.4,
+        "tmed": 12.0,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -1002,13 +1002,13 @@
       "aemet": {
         "velmedia": 3.55,
         "racha": 10.33,
-        "sol": null,
-        "tmed": null,
+        "sol": 7.53,
+        "tmed": 11.35,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -1026,13 +1026,13 @@
       "aemet": {
         "velmedia": 1.8,
         "racha": 6.72,
-        "sol": null,
-        "tmed": null,
+        "sol": 5.02,
+        "tmed": 12.12,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -1050,13 +1050,13 @@
       "aemet": {
         "velmedia": 2.5,
         "racha": 7.33,
-        "sol": null,
-        "tmed": null,
+        "sol": 6.4,
+        "tmed": 11.94,
         "origen": {
           "velmedia": "observacion",
           "racha": "observacion",
-          "sol": null,
-          "tmed": null
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -1239,68 +1239,68 @@
       50.38
     ],
     "vel_norm": [
-      -0.17,
-      -0.669,
-      -0.901,
-      -0.969,
-      -0.772,
-      -1.159,
-      -0.686,
-      0.604,
-      0.578,
-      0.638,
-      0.664,
-      1.163,
+      -0.165,
+      -0.67,
+      -0.905,
+      -0.974,
+      -0.774,
+      -1.166,
+      -0.687,
+      0.619,
+      0.593,
+      0.654,
+      0.68,
+      1.176,
       -0.522,
-      0.131,
-      0.183,
-      0.079,
-      2.28,
-      1.868,
-      1.807,
-      -0.54,
-      -0.23,
-      0.681,
-      -0.325,
-      0.062,
-      1.206,
-      0.191,
-      -1.313,
-      -0.712,
-      -1.073,
-      -2.096
+      0.14,
+      0.192,
+      0.088,
+      2.317,
+      1.899,
+      1.62,
+      -0.539,
+      -0.226,
+      0.697,
+      -0.321,
+      0.071,
+      1.229,
+      0.201,
+      -1.323,
+      -0.713,
+      -1.079,
+      -2.115
     ],
     "racha_norm": [
-      -0.298,
-      -0.567,
+      -0.293,
+      -0.566,
       -0.582,
-      -0.918,
-      -0.799,
-      -1.309,
-      -0.863,
-      0.111,
-      1.179,
-      0.7,
-      1.277,
-      1.057,
-      -0.384,
-      0.062,
-      -0.201,
-      0.3,
-      1.612,
-      1.734,
-      1.799,
-      -0.527,
-      0.562,
-      0.788,
-      -0.964,
-      0.602,
-      1.087,
-      -0.1,
-      -1.202,
-      -1.016,
-      -1.098,
-      -2.041
+      -0.924,
+      -0.802,
+      -1.322,
+      -0.868,
+      0.124,
+      1.212,
+      0.724,
+      1.312,
+      1.066,
+      -0.38,
+      0.074,
+      -0.193,
+      0.317,
+      1.654,
+      1.778,
+      1.523,
+      -0.526,
+      0.584,
+      0.814,
+      -0.97,
+      0.625,
+      1.119,
+      -0.09,
+      -1.213,
+      -1.023,
+      -1.107,
+      -2.068
     ],
     "vel_ms": [
       3.13,
@@ -1314,14 +1314,14 @@
       4.0,
       4.07,
       4.1,
-      4.68,
+      4.67,
       2.72,
       3.48,
       3.54,
       3.42,
       5.98,
       5.5,
-      5.43,
+      5.18,
       2.7,
       3.06,
       4.12,
@@ -1346,14 +1346,14 @@
       14.52,
       12.95,
       14.84,
-      14.12,
+      14.05,
       9.4,
       10.86,
       10.0,
       11.64,
       15.94,
       16.34,
-      16.55,
+      15.52,
       8.93,
       12.5,
       13.24,
@@ -1432,14 +1432,14 @@
     ],
     "manana": {
       "fecha": "2026-12-02",
-      "pred_gwh": 73.52,
+      "pred_gwh": 73.73,
       "es_fallback": false,
       "estado": "disponible",
-      "vel_norm": -1.113,
-      "racha_norm": -1.482,
+      "vel_norm": -1.119,
+      "racha_norm": -1.498,
       "velmedia": 2.0,
       "racha": 5.8,
-      "prediccion_mwh": 73515.78861149367,
+      "prediccion_mwh": 73726.23792685336,
       "modelo": "Linear Regression",
       "n_variables": 19,
       "vector_entrada": {
@@ -1454,10 +1454,10 @@
         "eolica_lag7": 251406.0,
         "vel_ma3": 1.4714761904761904,
         "vel_ma7": 2.0496938775510207,
-        "vel_ma14": 2.910323129251701,
+        "vel_ma14": 2.8922278911564625,
         "racha_ma3": 5.009857142857143,
         "racha_ma7": 6.639496598639455,
-        "racha_ma14": 9.432129251700681,
+        "racha_ma14": 9.358557823129251,
         "eolica_ma7": 177194.37619047618,
         "sol_lag1": 8.843666666666667,
         "tmed_lag1": 10.725,
@@ -1485,7 +1485,7 @@
         "eolica_prev": "prevision"
       },
       "fecha_emision": "2026-12-01",
-      "emitida_en": "2026-12-01T18:22:00.896544+01:00"
+      "emitida_en": "2026-12-01T18:56:48.783945+01:00"
     },
     "predicciones_propias": [
       {
@@ -2731,8 +2731,8 @@
       {
         "fecha_objetivo": "2026-12-02",
         "fecha_emision": "2026-12-01",
-        "emitida_en": "2026-12-01T18:22:00.896544+01:00",
-        "prediccion_mwh": 73515.78861149367,
+        "emitida_en": "2026-12-01T18:56:48.783945+01:00",
+        "prediccion_mwh": 73726.23792685336,
         "modelo": "Linear Regression",
         "n_variables": 19,
         "vector_entrada": {
@@ -2747,10 +2747,10 @@
           "eolica_lag7": 251406.0,
           "vel_ma3": 1.4714761904761904,
           "vel_ma7": 2.0496938775510207,
-          "vel_ma14": 2.910323129251701,
+          "vel_ma14": 2.8922278911564625,
           "racha_ma3": 5.009857142857143,
           "racha_ma7": 6.639496598639455,
-          "racha_ma14": 9.432129251700681,
+          "racha_ma14": 9.358557823129251,
           "eolica_ma7": 177194.37619047618,
           "sol_lag1": 8.843666666666667,
           "tmed_lag1": 10.725,
@@ -6378,7 +6378,7 @@
         "ubicacion": "Borja (Zaragoza)",
         "uso": "eolica",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 0.0,
         "racha_ms": 3.333,
         "tmed": 7.5625,
@@ -6389,7 +6389,7 @@
         "ubicacion": "Briviesca (Burgos)",
         "uso": "eolica",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 1.736,
         "racha_ms": 5.556,
         "tmed": 3.1875,
@@ -6400,7 +6400,7 @@
         "ubicacion": "Chiprana (Zaragoza)",
         "uso": "solar",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 1.736,
         "racha_ms": 3.889,
         "tmed": 8.75,
@@ -6410,8 +6410,8 @@
         "objetivo": "2026-12-01",
         "ubicacion": "Don Rodrigo (Sevilla)",
         "uso": "solar",
-        "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "elaborado": "2026-12-01T15:39:09+00:00",
+        "capturado_en": "2026-12-01T17:18:58.283185+00:00",
         "viento_ms": 2.431,
         "racha_ms": 5.556,
         "tmed": 13.5,
@@ -6422,7 +6422,7 @@
         "ubicacion": "El Andévalo (Huelva)",
         "uso": "eolica",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 0.694,
         "racha_ms": 4.722,
         "tmed": 14.1875,
@@ -6433,7 +6433,7 @@
         "ubicacion": "Francisco Pizarro (Cáceres)",
         "uso": "solar",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 0.694,
         "racha_ms": 5.556,
         "tmed": 9.3125,
@@ -6444,7 +6444,7 @@
         "ubicacion": "Gecama (Cuenca)",
         "uso": "eolica",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 1.736,
         "racha_ms": 4.722,
         "tmed": 8.1875,
@@ -6455,7 +6455,7 @@
         "ubicacion": "La Muela (Zaragoza)",
         "uso": "eolica",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 0.694,
         "racha_ms": 3.611,
         "tmed": 6.5625,
@@ -6466,7 +6466,7 @@
         "ubicacion": "Maranchón (Guadalaj.)",
         "uso": "eolica",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 0.0,
         "racha_ms": 4.444,
         "tmed": 6.1875,
@@ -6477,7 +6477,7 @@
         "ubicacion": "Mula (Murcia)",
         "uso": "solar",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 2.431,
         "racha_ms": 5.278,
         "tmed": 12.5625,
@@ -6488,7 +6488,7 @@
         "ubicacion": "Núñez de Balboa (Badajoz)",
         "uso": "solar",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 2.083,
         "racha_ms": 6.389,
         "tmed": 9.5,
@@ -6499,7 +6499,7 @@
         "ubicacion": "Tarifa (Cádiz)",
         "uso": "eolica",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 5.556,
         "racha_ms": 10.417,
         "tmed": 16.375,
@@ -6510,7 +6510,7 @@
         "ubicacion": "Borja (Zaragoza)",
         "uso": "eolica",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 0.694,
         "racha_ms": 3.889,
         "tmed": 6.958333333333333,
@@ -6521,7 +6521,7 @@
         "ubicacion": "Briviesca (Burgos)",
         "uso": "eolica",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 2.083,
         "racha_ms": 5.278,
         "tmed": 3.0833333333333335,
@@ -6532,7 +6532,7 @@
         "ubicacion": "Chiprana (Zaragoza)",
         "uso": "solar",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 0.347,
         "racha_ms": 2.5,
         "tmed": 8.083333333333334,
@@ -6542,8 +6542,8 @@
         "objetivo": "2026-12-02",
         "ubicacion": "Don Rodrigo (Sevilla)",
         "uso": "solar",
-        "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "elaborado": "2026-12-01T15:39:09+00:00",
+        "capturado_en": "2026-12-01T17:18:58.283185+00:00",
         "viento_ms": 2.431,
         "racha_ms": 7.222,
         "tmed": 12.75,
@@ -6554,7 +6554,7 @@
         "ubicacion": "El Andévalo (Huelva)",
         "uso": "eolica",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 2.083,
         "racha_ms": 6.389,
         "tmed": 13.0,
@@ -6565,7 +6565,7 @@
         "ubicacion": "Francisco Pizarro (Cáceres)",
         "uso": "solar",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 1.389,
         "racha_ms": 3.611,
         "tmed": 8.25,
@@ -6576,7 +6576,7 @@
         "ubicacion": "Gecama (Cuenca)",
         "uso": "eolica",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 2.431,
         "racha_ms": 5.833,
         "tmed": 6.666666666666667,
@@ -6587,7 +6587,7 @@
         "ubicacion": "La Muela (Zaragoza)",
         "uso": "eolica",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 0.347,
         "racha_ms": 3.333,
         "tmed": 5.958333333333333,
@@ -6598,7 +6598,7 @@
         "ubicacion": "Maranchón (Guadalaj.)",
         "uso": "eolica",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 0.0,
         "racha_ms": 4.444,
         "tmed": 4.375,
@@ -6609,7 +6609,7 @@
         "ubicacion": "Mula (Murcia)",
         "uso": "solar",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 2.083,
         "racha_ms": 5.556,
         "tmed": 11.208333333333334,
@@ -6620,7 +6620,7 @@
         "ubicacion": "Núñez de Balboa (Badajoz)",
         "uso": "solar",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 1.736,
         "racha_ms": 5.278,
         "tmed": 9.25,
@@ -6631,7 +6631,7 @@
         "ubicacion": "Tarifa (Cádiz)",
         "uso": "eolica",
         "elaborado": "2026-12-01T16:39:09",
-        "capturado_en": "2026-12-01T18:18:58.283185+01:00",
+        "capturado_en": "2026-12-01T18:54:44.377180+01:00",
         "viento_ms": 6.597,
         "racha_ms": 11.458,
         "tmed": 15.958333333333334,
@@ -6727,12 +6727,2818 @@
         "objetivo": "2026-12-02",
         "ubicacion": "peninsula",
         "elaborado": "2026-12-01T10:50:47+01:00",
-        "capturado_en": "2026-12-01T18:21:42.696652+01:00",
+        "capturado_en": "2026-12-01T18:56:30.331330+01:00",
         "eolica_mwh": 63485.5
       }
     ]
   },
+  "archivo_observaciones": {
+    "aemet": [
+      {
+        "fecha": "2026-10-27",
+        "indicativo": "3013",
+        "velmedia": 0.8,
+        "racha": 6.7,
+        "sol": 6.2,
+        "tmed": 10.8
+      },
+      {
+        "fecha": "2026-10-27",
+        "indicativo": "3469A",
+        "velmedia": 1.7,
+        "racha": 8.9,
+        "sol": 8.3,
+        "tmed": 17.4
+      },
+      {
+        "fecha": "2026-10-27",
+        "indicativo": "4452",
+        "velmedia": 2.2,
+        "racha": 8.6,
+        "sol": 7.8,
+        "tmed": 17.4
+      },
+      {
+        "fecha": "2026-10-27",
+        "indicativo": "4589X",
+        "velmedia": 2.8,
+        "racha": 10.0,
+        "sol": null,
+        "tmed": 16.9
+      },
+      {
+        "fecha": "2026-10-27",
+        "indicativo": "5783",
+        "velmedia": 1.7,
+        "racha": 4.2,
+        "sol": 3.6,
+        "tmed": 17.8
+      },
+      {
+        "fecha": "2026-10-27",
+        "indicativo": "6001",
+        "velmedia": 3.6,
+        "racha": 10.0,
+        "sol": null,
+        "tmed": 18.6
+      },
+      {
+        "fecha": "2026-10-27",
+        "indicativo": "7228",
+        "velmedia": 1.9,
+        "racha": 12.5,
+        "sol": 9.7,
+        "tmed": 19.2
+      },
+      {
+        "fecha": "2026-10-27",
+        "indicativo": "8175",
+        "velmedia": 2.8,
+        "racha": 8.9,
+        "sol": 6.9,
+        "tmed": 16.1
+      },
+      {
+        "fecha": "2026-10-27",
+        "indicativo": "9031C",
+        "velmedia": 1.9,
+        "racha": 8.1,
+        "sol": null,
+        "tmed": 12.3
+      },
+      {
+        "fecha": "2026-10-27",
+        "indicativo": "9299X",
+        "velmedia": 1.4,
+        "racha": 7.5,
+        "sol": null,
+        "tmed": 14.6
+      },
+      {
+        "fecha": "2026-10-27",
+        "indicativo": "9434",
+        "velmedia": 4.2,
+        "racha": 12.5,
+        "sol": 5.1,
+        "tmed": 17.2
+      },
+      {
+        "fecha": "2026-10-28",
+        "indicativo": "3013",
+        "velmedia": 0.6,
+        "racha": 3.9,
+        "sol": 8.2,
+        "tmed": 10.8
+      },
+      {
+        "fecha": "2026-10-28",
+        "indicativo": "3469A",
+        "velmedia": 1.1,
+        "racha": 4.4,
+        "sol": 9.5,
+        "tmed": 16.4
+      },
+      {
+        "fecha": "2026-10-28",
+        "indicativo": "4452",
+        "velmedia": 1.7,
+        "racha": 5.6,
+        "sol": 8.7,
+        "tmed": 17.6
+      },
+      {
+        "fecha": "2026-10-28",
+        "indicativo": "4589X",
+        "velmedia": 2.8,
+        "racha": 8.6,
+        "sol": null,
+        "tmed": 20.4
+      },
+      {
+        "fecha": "2026-10-28",
+        "indicativo": "5783",
+        "velmedia": 2.8,
+        "racha": 8.3,
+        "sol": null,
+        "tmed": 19.5
+      },
+      {
+        "fecha": "2026-10-28",
+        "indicativo": "6001",
+        "velmedia": 4.7,
+        "racha": 14.4,
+        "sol": null,
+        "tmed": 20.1
+      },
+      {
+        "fecha": "2026-10-28",
+        "indicativo": "7228",
+        "velmedia": 1.1,
+        "racha": null,
+        "sol": 8.7,
+        "tmed": 20.0
+      },
+      {
+        "fecha": "2026-10-28",
+        "indicativo": "8175",
+        "velmedia": 2.8,
+        "racha": 6.7,
+        "sol": 8.1,
+        "tmed": 14.6
+      },
+      {
+        "fecha": "2026-10-28",
+        "indicativo": "9031C",
+        "velmedia": 3.3,
+        "racha": 6.4,
+        "sol": null,
+        "tmed": 12.6
+      },
+      {
+        "fecha": "2026-10-28",
+        "indicativo": "9299X",
+        "velmedia": 1.7,
+        "racha": 7.2,
+        "sol": null,
+        "tmed": 15.8
+      },
+      {
+        "fecha": "2026-10-28",
+        "indicativo": "9434",
+        "velmedia": 4.4,
+        "racha": 11.4,
+        "sol": 10.1,
+        "tmed": 17.2
+      },
+      {
+        "fecha": "2026-10-29",
+        "indicativo": "3013",
+        "velmedia": 0.8,
+        "racha": 5.8,
+        "sol": 7.7,
+        "tmed": 9.6
+      },
+      {
+        "fecha": "2026-10-29",
+        "indicativo": "3469A",
+        "velmedia": 1.7,
+        "racha": 5.3,
+        "sol": 9.5,
+        "tmed": 16.4
+      },
+      {
+        "fecha": "2026-10-29",
+        "indicativo": "4452",
+        "velmedia": 0.8,
+        "racha": 4.7,
+        "sol": 8.7,
+        "tmed": 17.0
+      },
+      {
+        "fecha": "2026-10-29",
+        "indicativo": "4589X",
+        "velmedia": 1.4,
+        "racha": 6.9,
+        "sol": null,
+        "tmed": 21.2
+      },
+      {
+        "fecha": "2026-10-29",
+        "indicativo": "5783",
+        "velmedia": 3.3,
+        "racha": 8.9,
+        "sol": 10.0,
+        "tmed": 20.7
+      },
+      {
+        "fecha": "2026-10-29",
+        "indicativo": "6001",
+        "velmedia": 8.9,
+        "racha": 17.5,
+        "sol": null,
+        "tmed": 21.8
+      },
+      {
+        "fecha": "2026-10-29",
+        "indicativo": "7228",
+        "velmedia": null,
+        "racha": null,
+        "sol": 9.0,
+        "tmed": 20.0
+      },
+      {
+        "fecha": "2026-10-29",
+        "indicativo": "8175",
+        "velmedia": 1.7,
+        "racha": 5.8,
+        "sol": 9.2,
+        "tmed": 15.6
+      },
+      {
+        "fecha": "2026-10-29",
+        "indicativo": "9031C",
+        "velmedia": 0.6,
+        "racha": 7.5,
+        "sol": null,
+        "tmed": 12.4
+      },
+      {
+        "fecha": "2026-10-29",
+        "indicativo": "9299X",
+        "velmedia": 1.1,
+        "racha": 4.2,
+        "sol": null,
+        "tmed": 13.5
+      },
+      {
+        "fecha": "2026-10-29",
+        "indicativo": "9434",
+        "velmedia": 1.4,
+        "racha": 5.3,
+        "sol": 7.9,
+        "tmed": 15.0
+      },
+      {
+        "fecha": "2026-10-30",
+        "indicativo": "3013",
+        "velmedia": 0.8,
+        "racha": 3.9,
+        "sol": 6.2,
+        "tmed": 11.6
+      },
+      {
+        "fecha": "2026-10-30",
+        "indicativo": "3469A",
+        "velmedia": 1.1,
+        "racha": 3.9,
+        "sol": 2.5,
+        "tmed": 16.3
+      },
+      {
+        "fecha": "2026-10-30",
+        "indicativo": "4452",
+        "velmedia": 1.4,
+        "racha": 4.4,
+        "sol": 5.1,
+        "tmed": 17.4
+      },
+      {
+        "fecha": "2026-10-30",
+        "indicativo": "4589X",
+        "velmedia": 1.7,
+        "racha": 5.8,
+        "sol": null,
+        "tmed": 22.2
+      },
+      {
+        "fecha": "2026-10-30",
+        "indicativo": "5783",
+        "velmedia": 2.2,
+        "racha": 7.8,
+        "sol": 6.6,
+        "tmed": 22.0
+      },
+      {
+        "fecha": "2026-10-30",
+        "indicativo": "6001",
+        "velmedia": 9.4,
+        "racha": 16.4,
+        "sol": null,
+        "tmed": 21.0
+      },
+      {
+        "fecha": "2026-10-30",
+        "indicativo": "7228",
+        "velmedia": 0.8,
+        "racha": 7.8,
+        "sol": 8.0,
+        "tmed": 19.2
+      },
+      {
+        "fecha": "2026-10-30",
+        "indicativo": "8175",
+        "velmedia": 1.4,
+        "racha": 5.0,
+        "sol": 7.6,
+        "tmed": 15.4
+      },
+      {
+        "fecha": "2026-10-30",
+        "indicativo": "9031C",
+        "velmedia": 2.2,
+        "racha": 6.4,
+        "sol": null,
+        "tmed": 13.4
+      },
+      {
+        "fecha": "2026-10-30",
+        "indicativo": "9299X",
+        "velmedia": 1.1,
+        "racha": 3.9,
+        "sol": null,
+        "tmed": 14.6
+      },
+      {
+        "fecha": "2026-10-30",
+        "indicativo": "9434",
+        "velmedia": 1.7,
+        "racha": 5.3,
+        "sol": 10.1,
+        "tmed": 16.4
+      },
+      {
+        "fecha": "2026-10-31",
+        "indicativo": "3013",
+        "velmedia": 0.6,
+        "racha": 5.3,
+        "sol": 7.8,
+        "tmed": 8.8
+      },
+      {
+        "fecha": "2026-10-31",
+        "indicativo": "3469A",
+        "velmedia": 0.8,
+        "racha": 4.7,
+        "sol": 9.4,
+        "tmed": 16.2
+      },
+      {
+        "fecha": "2026-10-31",
+        "indicativo": "4452",
+        "velmedia": 0.8,
+        "racha": 4.2,
+        "sol": 8.4,
+        "tmed": 16.4
+      },
+      {
+        "fecha": "2026-10-31",
+        "indicativo": "4589X",
+        "velmedia": 2.2,
+        "racha": 6.7,
+        "sol": null,
+        "tmed": 21.6
+      },
+      {
+        "fecha": "2026-10-31",
+        "indicativo": "5783",
+        "velmedia": 1.4,
+        "racha": 6.1,
+        "sol": 9.9,
+        "tmed": 19.6
+      },
+      {
+        "fecha": "2026-10-31",
+        "indicativo": "6001",
+        "velmedia": 7.2,
+        "racha": 13.3,
+        "sol": null,
+        "tmed": 21.3
+      },
+      {
+        "fecha": "2026-10-31",
+        "indicativo": "7228",
+        "velmedia": 1.9,
+        "racha": 11.9,
+        "sol": 8.2,
+        "tmed": 19.8
+      },
+      {
+        "fecha": "2026-10-31",
+        "indicativo": "8175",
+        "velmedia": 3.1,
+        "racha": 9.2,
+        "sol": 7.1,
+        "tmed": 16.9
+      },
+      {
+        "fecha": "2026-10-31",
+        "indicativo": "9031C",
+        "velmedia": 1.7,
+        "racha": 6.4,
+        "sol": null,
+        "tmed": 10.0
+      },
+      {
+        "fecha": "2026-10-31",
+        "indicativo": "9299X",
+        "velmedia": 1.7,
+        "racha": 4.2,
+        "sol": null,
+        "tmed": 11.8
+      },
+      {
+        "fecha": "2026-10-31",
+        "indicativo": "9434",
+        "velmedia": 1.4,
+        "racha": 8.9,
+        "sol": 9.7,
+        "tmed": 14.0
+      },
+      {
+        "fecha": "2026-11-01",
+        "indicativo": "3013",
+        "velmedia": 0.8,
+        "racha": 7.5,
+        "sol": 5.9,
+        "tmed": 8.6
+      },
+      {
+        "fecha": "2026-11-01",
+        "indicativo": "3469A",
+        "velmedia": 1.4,
+        "racha": 4.4,
+        "sol": 9.4,
+        "tmed": 16.2
+      },
+      {
+        "fecha": "2026-11-01",
+        "indicativo": "4452",
+        "velmedia": 1.4,
+        "racha": 4.2,
+        "sol": 8.4,
+        "tmed": 16.4
+      },
+      {
+        "fecha": "2026-11-01",
+        "indicativo": "4589X",
+        "velmedia": 1.9,
+        "racha": 7.8,
+        "sol": null,
+        "tmed": 19.3
+      },
+      {
+        "fecha": "2026-11-01",
+        "indicativo": "5783",
+        "velmedia": 1.7,
+        "racha": 7.8,
+        "sol": 9.9,
+        "tmed": 20.0
+      },
+      {
+        "fecha": "2026-11-01",
+        "indicativo": "6001",
+        "velmedia": 9.7,
+        "racha": 15.6,
+        "sol": null,
+        "tmed": 21.1
+      },
+      {
+        "fecha": "2026-11-01",
+        "indicativo": "7228",
+        "velmedia": 0.8,
+        "racha": 8.3,
+        "sol": 9.5,
+        "tmed": 18.2
+      },
+      {
+        "fecha": "2026-11-01",
+        "indicativo": "8175",
+        "velmedia": 2.8,
+        "racha": 8.9,
+        "sol": 8.7,
+        "tmed": 14.0
+      },
+      {
+        "fecha": "2026-11-01",
+        "indicativo": "9031C",
+        "velmedia": 0.8,
+        "racha": 6.1,
+        "sol": null,
+        "tmed": 7.6
+      },
+      {
+        "fecha": "2026-11-01",
+        "indicativo": "9299X",
+        "velmedia": 2.8,
+        "racha": 12.2,
+        "sol": null,
+        "tmed": 11.8
+      },
+      {
+        "fecha": "2026-11-01",
+        "indicativo": "9434",
+        "velmedia": 5.3,
+        "racha": 13.9,
+        "sol": 10.0,
+        "tmed": 14.0
+      },
+      {
+        "fecha": "2026-11-02",
+        "indicativo": "3013",
+        "velmedia": 0.8,
+        "racha": 6.7,
+        "sol": 7.8,
+        "tmed": 7.0
+      },
+      {
+        "fecha": "2026-11-02",
+        "indicativo": "3469A",
+        "velmedia": 0.8,
+        "racha": 3.9,
+        "sol": 9.3,
+        "tmed": 14.8
+      },
+      {
+        "fecha": "2026-11-02",
+        "indicativo": "4452",
+        "velmedia": 0.8,
+        "racha": 4.4,
+        "sol": 8.4,
+        "tmed": 15.2
+      },
+      {
+        "fecha": "2026-11-02",
+        "indicativo": "4589X",
+        "velmedia": 1.9,
+        "racha": 6.7,
+        "sol": null,
+        "tmed": 20.3
+      },
+      {
+        "fecha": "2026-11-02",
+        "indicativo": "5783",
+        "velmedia": 1.9,
+        "racha": 6.7,
+        "sol": 10.0,
+        "tmed": 20.3
+      },
+      {
+        "fecha": "2026-11-02",
+        "indicativo": "6001",
+        "velmedia": 6.7,
+        "racha": 12.8,
+        "sol": null,
+        "tmed": 20.8
+      },
+      {
+        "fecha": "2026-11-02",
+        "indicativo": "7228",
+        "velmedia": 2.5,
+        "racha": 7.8,
+        "sol": 8.0,
+        "tmed": 16.9
+      },
+      {
+        "fecha": "2026-11-02",
+        "indicativo": "8175",
+        "velmedia": 1.7,
+        "racha": 5.8,
+        "sol": 8.3,
+        "tmed": 12.2
+      },
+      {
+        "fecha": "2026-11-02",
+        "indicativo": "9031C",
+        "velmedia": 1.4,
+        "racha": 8.6,
+        "sol": null,
+        "tmed": 7.9
+      },
+      {
+        "fecha": "2026-11-02",
+        "indicativo": "9299X",
+        "velmedia": 2.8,
+        "racha": 12.2,
+        "sol": null,
+        "tmed": 11.8
+      },
+      {
+        "fecha": "2026-11-02",
+        "indicativo": "9434",
+        "velmedia": 6.1,
+        "racha": 15.3,
+        "sol": 10.0,
+        "tmed": 14.4
+      },
+      {
+        "fecha": "2026-11-03",
+        "indicativo": "3013",
+        "velmedia": 0.8,
+        "racha": 6.4,
+        "sol": 6.3,
+        "tmed": 2.4
+      },
+      {
+        "fecha": "2026-11-03",
+        "indicativo": "3469A",
+        "velmedia": 2.2,
+        "racha": 7.5,
+        "sol": 9.3,
+        "tmed": 12.6
+      },
+      {
+        "fecha": "2026-11-03",
+        "indicativo": "4452",
+        "velmedia": 1.7,
+        "racha": 6.9,
+        "sol": 8.0,
+        "tmed": 14.2
+      },
+      {
+        "fecha": "2026-11-03",
+        "indicativo": "4589X",
+        "velmedia": 1.7,
+        "racha": 7.8,
+        "sol": null,
+        "tmed": 18.8
+      },
+      {
+        "fecha": "2026-11-03",
+        "indicativo": "5783",
+        "velmedia": 3.1,
+        "racha": 8.9,
+        "sol": 6.3,
+        "tmed": 17.4
+      },
+      {
+        "fecha": "2026-11-03",
+        "indicativo": "6001",
+        "velmedia": 2.8,
+        "racha": 10.0,
+        "sol": null,
+        "tmed": 19.1
+      },
+      {
+        "fecha": "2026-11-03",
+        "indicativo": "7228",
+        "velmedia": 1.7,
+        "racha": 7.8,
+        "sol": 6.5,
+        "tmed": 17.0
+      },
+      {
+        "fecha": "2026-11-03",
+        "indicativo": "8175",
+        "velmedia": 2.5,
+        "racha": 6.4,
+        "sol": 5.7,
+        "tmed": 12.8
+      },
+      {
+        "fecha": "2026-11-03",
+        "indicativo": "9031C",
+        "velmedia": 2.8,
+        "racha": 12.2,
+        "sol": null,
+        "tmed": 7.4
+      },
+      {
+        "fecha": "2026-11-03",
+        "indicativo": "9299X",
+        "velmedia": 3.1,
+        "racha": 9.7,
+        "sol": null,
+        "tmed": 7.6
+      },
+      {
+        "fecha": "2026-11-03",
+        "indicativo": "9434",
+        "velmedia": 4.7,
+        "racha": 11.4,
+        "sol": 4.0,
+        "tmed": 11.0
+      },
+      {
+        "fecha": "2026-11-04",
+        "indicativo": "3013",
+        "velmedia": 0.6,
+        "racha": 5.0,
+        "sol": 4.5,
+        "tmed": 3.8
+      },
+      {
+        "fecha": "2026-11-04",
+        "indicativo": "3469A",
+        "velmedia": 1.7,
+        "racha": 5.0,
+        "sol": 9.3,
+        "tmed": 10.6
+      },
+      {
+        "fecha": "2026-11-04",
+        "indicativo": "4452",
+        "velmedia": 1.4,
+        "racha": 5.8,
+        "sol": 8.1,
+        "tmed": 11.4
+      },
+      {
+        "fecha": "2026-11-04",
+        "indicativo": "4589X",
+        "velmedia": 3.1,
+        "racha": 8.9,
+        "sol": null,
+        "tmed": 15.9
+      },
+      {
+        "fecha": "2026-11-04",
+        "indicativo": "5783",
+        "velmedia": 3.1,
+        "racha": 8.3,
+        "sol": 7.1,
+        "tmed": 18.7
+      },
+      {
+        "fecha": "2026-11-04",
+        "indicativo": "6001",
+        "velmedia": 1.4,
+        "racha": 8.6,
+        "sol": null,
+        "tmed": 18.9
+      },
+      {
+        "fecha": "2026-11-04",
+        "indicativo": "7228",
+        "velmedia": 2.5,
+        "racha": 8.3,
+        "sol": 3.0,
+        "tmed": 17.7
+      },
+      {
+        "fecha": "2026-11-04",
+        "indicativo": "8175",
+        "velmedia": 5.3,
+        "racha": 11.7,
+        "sol": 7.8,
+        "tmed": 11.4
+      },
+      {
+        "fecha": "2026-11-04",
+        "indicativo": "9031C",
+        "velmedia": 1.4,
+        "racha": 6.1,
+        "sol": null,
+        "tmed": 5.3
+      },
+      {
+        "fecha": "2026-11-04",
+        "indicativo": "9299X",
+        "velmedia": 1.4,
+        "racha": 5.6,
+        "sol": null,
+        "tmed": 7.6
+      },
+      {
+        "fecha": "2026-11-04",
+        "indicativo": "9434",
+        "velmedia": 1.9,
+        "racha": 7.2,
+        "sol": 9.6,
+        "tmed": 9.2
+      },
+      {
+        "fecha": "2026-11-05",
+        "indicativo": "3013",
+        "velmedia": 1.1,
+        "racha": 8.6,
+        "sol": 6.5,
+        "tmed": 5.4
+      },
+      {
+        "fecha": "2026-11-05",
+        "indicativo": "3469A",
+        "velmedia": 1.9,
+        "racha": 9.2,
+        "sol": 8.8,
+        "tmed": 11.0
+      },
+      {
+        "fecha": "2026-11-05",
+        "indicativo": "4452",
+        "velmedia": 1.1,
+        "racha": 6.1,
+        "sol": 8.0,
+        "tmed": 11.2
+      },
+      {
+        "fecha": "2026-11-05",
+        "indicativo": "4589X",
+        "velmedia": 2.2,
+        "racha": 6.1,
+        "sol": null,
+        "tmed": 14.2
+      },
+      {
+        "fecha": "2026-11-05",
+        "indicativo": "5783",
+        "velmedia": 3.6,
+        "racha": 10.8,
+        "sol": 9.5,
+        "tmed": 17.3
+      },
+      {
+        "fecha": "2026-11-05",
+        "indicativo": "6001",
+        "velmedia": 3.6,
+        "racha": 8.3,
+        "sol": null,
+        "tmed": 18.2
+      },
+      {
+        "fecha": "2026-11-05",
+        "indicativo": "7228",
+        "velmedia": 0.8,
+        "racha": 7.8,
+        "sol": 8.3,
+        "tmed": 16.8
+      },
+      {
+        "fecha": "2026-11-05",
+        "indicativo": "8175",
+        "velmedia": 4.7,
+        "racha": 12.2,
+        "sol": 7.4,
+        "tmed": 12.0
+      },
+      {
+        "fecha": "2026-11-05",
+        "indicativo": "9031C",
+        "velmedia": 1.9,
+        "racha": null,
+        "sol": null,
+        "tmed": null
+      },
+      {
+        "fecha": "2026-11-05",
+        "indicativo": "9299X",
+        "velmedia": 1.1,
+        "racha": 5.0,
+        "sol": null,
+        "tmed": 8.2
+      },
+      {
+        "fecha": "2026-11-05",
+        "indicativo": "9434",
+        "velmedia": 1.4,
+        "racha": 7.8,
+        "sol": 9.2,
+        "tmed": 10.6
+      },
+      {
+        "fecha": "2026-11-06",
+        "indicativo": "3013",
+        "velmedia": 0.3,
+        "racha": 4.4,
+        "sol": 6.8,
+        "tmed": 4.6
+      },
+      {
+        "fecha": "2026-11-06",
+        "indicativo": "3469A",
+        "velmedia": 1.4,
+        "racha": 5.0,
+        "sol": 4.1,
+        "tmed": 11.5
+      },
+      {
+        "fecha": "2026-11-06",
+        "indicativo": "4452",
+        "velmedia": 1.4,
+        "racha": 3.9,
+        "sol": 0.8,
+        "tmed": 10.2
+      },
+      {
+        "fecha": "2026-11-06",
+        "indicativo": "4589X",
+        "velmedia": 2.5,
+        "racha": 5.8,
+        "sol": null,
+        "tmed": 16.2
+      },
+      {
+        "fecha": "2026-11-06",
+        "indicativo": "5783",
+        "velmedia": 2.2,
+        "racha": 5.8,
+        "sol": 9.5,
+        "tmed": 18.2
+      },
+      {
+        "fecha": "2026-11-06",
+        "indicativo": "6001",
+        "velmedia": 4.7,
+        "racha": 11.4,
+        "sol": null,
+        "tmed": 18.7
+      },
+      {
+        "fecha": "2026-11-06",
+        "indicativo": "7228",
+        "velmedia": 1.4,
+        "racha": 7.2,
+        "sol": 8.3,
+        "tmed": 16.4
+      },
+      {
+        "fecha": "2026-11-06",
+        "indicativo": "8175",
+        "velmedia": 1.4,
+        "racha": 5.3,
+        "sol": 8.4,
+        "tmed": 10.8
+      },
+      {
+        "fecha": "2026-11-06",
+        "indicativo": "9031C",
+        "velmedia": 1.9,
+        "racha": 6.9,
+        "sol": null,
+        "tmed": 6.9
+      },
+      {
+        "fecha": "2026-11-06",
+        "indicativo": "9299X",
+        "velmedia": 1.1,
+        "racha": 4.4,
+        "sol": null,
+        "tmed": 8.3
+      },
+      {
+        "fecha": "2026-11-06",
+        "indicativo": "9434",
+        "velmedia": 1.1,
+        "racha": 5.6,
+        "sol": 8.4,
+        "tmed": 10.4
+      },
+      {
+        "fecha": "2026-11-07",
+        "indicativo": "3013",
+        "velmedia": 0.8,
+        "racha": 5.0,
+        "sol": 5.8,
+        "tmed": 8.8
+      },
+      {
+        "fecha": "2026-11-07",
+        "indicativo": "3469A",
+        "velmedia": 1.1,
+        "racha": 5.0,
+        "sol": 7.1,
+        "tmed": 15.4
+      },
+      {
+        "fecha": "2026-11-07",
+        "indicativo": "4452",
+        "velmedia": 1.7,
+        "racha": 5.8,
+        "sol": 7.6,
+        "tmed": 16.6
+      },
+      {
+        "fecha": "2026-11-07",
+        "indicativo": "4589X",
+        "velmedia": 2.8,
+        "racha": 7.2,
+        "sol": null,
+        "tmed": 18.8
+      },
+      {
+        "fecha": "2026-11-07",
+        "indicativo": "5783",
+        "velmedia": 2.8,
+        "racha": 7.2,
+        "sol": 8.6,
+        "tmed": 20.0
+      },
+      {
+        "fecha": "2026-11-07",
+        "indicativo": "6001",
+        "velmedia": 8.3,
+        "racha": 16.4,
+        "sol": null,
+        "tmed": 20.0
+      },
+      {
+        "fecha": "2026-11-07",
+        "indicativo": "7228",
+        "velmedia": 1.1,
+        "racha": 7.2,
+        "sol": 6.8,
+        "tmed": 18.4
+      },
+      {
+        "fecha": "2026-11-07",
+        "indicativo": "8175",
+        "velmedia": 0.8,
+        "racha": 5.0,
+        "sol": 3.0,
+        "tmed": 14.0
+      },
+      {
+        "fecha": "2026-11-07",
+        "indicativo": "9031C",
+        "velmedia": 1.9,
+        "racha": 9.2,
+        "sol": null,
+        "tmed": 8.6
+      },
+      {
+        "fecha": "2026-11-07",
+        "indicativo": "9299X",
+        "velmedia": 0.6,
+        "racha": 4.2,
+        "sol": null,
+        "tmed": 8.7
+      },
+      {
+        "fecha": "2026-11-07",
+        "indicativo": "9434",
+        "velmedia": 1.4,
+        "racha": 6.1,
+        "sol": 5.8,
+        "tmed": 10.9
+      },
+      {
+        "fecha": "2026-11-08",
+        "indicativo": "3013",
+        "velmedia": 0.3,
+        "racha": 3.6,
+        "sol": 2.0,
+        "tmed": 7.8
+      },
+      {
+        "fecha": "2026-11-08",
+        "indicativo": "3469A",
+        "velmedia": 3.3,
+        "racha": 11.1,
+        "sol": 0.8,
+        "tmed": 17.0
+      },
+      {
+        "fecha": "2026-11-08",
+        "indicativo": "4452",
+        "velmedia": 4.2,
+        "racha": 9.2,
+        "sol": 1.6,
+        "tmed": 18.4
+      },
+      {
+        "fecha": "2026-11-08",
+        "indicativo": "4589X",
+        "velmedia": 5.0,
+        "racha": 15.6,
+        "sol": null,
+        "tmed": 19.5
+      },
+      {
+        "fecha": "2026-11-08",
+        "indicativo": "5783",
+        "velmedia": 3.6,
+        "racha": 10.8,
+        "sol": 0.2,
+        "tmed": 20.7
+      },
+      {
+        "fecha": "2026-11-08",
+        "indicativo": "6001",
+        "velmedia": 11.1,
+        "racha": 19.7,
+        "sol": null,
+        "tmed": 20.2
+      },
+      {
+        "fecha": "2026-11-08",
+        "indicativo": "7228",
+        "velmedia": 1.9,
+        "racha": 5.6,
+        "sol": 3.0,
+        "tmed": 17.2
+      },
+      {
+        "fecha": "2026-11-08",
+        "indicativo": "8175",
+        "velmedia": 5.3,
+        "racha": 11.4,
+        "sol": 0.7,
+        "tmed": 13.4
+      },
+      {
+        "fecha": "2026-11-08",
+        "indicativo": "9031C",
+        "velmedia": 1.7,
+        "racha": 10.8,
+        "sol": null,
+        "tmed": 8.2
+      },
+      {
+        "fecha": "2026-11-08",
+        "indicativo": "9299X",
+        "velmedia": 0.8,
+        "racha": 5.0,
+        "sol": null,
+        "tmed": 10.8
+      },
+      {
+        "fecha": "2026-11-08",
+        "indicativo": "9434",
+        "velmedia": 2.2,
+        "racha": 7.2,
+        "sol": 4.8,
+        "tmed": 11.6
+      },
+      {
+        "fecha": "2026-11-09",
+        "indicativo": "3013",
+        "velmedia": 1.7,
+        "racha": 11.9,
+        "sol": 0.7,
+        "tmed": 12.8
+      },
+      {
+        "fecha": "2026-11-09",
+        "indicativo": "3469A",
+        "velmedia": 5.6,
+        "racha": 16.4,
+        "sol": 4.7,
+        "tmed": 17.6
+      },
+      {
+        "fecha": "2026-11-09",
+        "indicativo": "4452",
+        "velmedia": 2.8,
+        "racha": 15.6,
+        "sol": 6.8,
+        "tmed": 19.8
+      },
+      {
+        "fecha": "2026-11-09",
+        "indicativo": "4589X",
+        "velmedia": 8.1,
+        "racha": 16.9,
+        "sol": null,
+        "tmed": 19.0
+      },
+      {
+        "fecha": "2026-11-09",
+        "indicativo": "5783",
+        "velmedia": 7.2,
+        "racha": 15.0,
+        "sol": 3.5,
+        "tmed": 20.6
+      },
+      {
+        "fecha": "2026-11-09",
+        "indicativo": "6001",
+        "velmedia": 5.0,
+        "racha": 14.7,
+        "sol": null,
+        "tmed": 20.2
+      },
+      {
+        "fecha": "2026-11-09",
+        "indicativo": "7228",
+        "velmedia": 1.4,
+        "racha": 5.3,
+        "sol": 2.6,
+        "tmed": 19.0
+      },
+      {
+        "fecha": "2026-11-09",
+        "indicativo": "8175",
+        "velmedia": 4.2,
+        "racha": 12.5,
+        "sol": 1.1,
+        "tmed": 15.8
+      },
+      {
+        "fecha": "2026-11-09",
+        "indicativo": "9031C",
+        "velmedia": 2.2,
+        "racha": 18.3,
+        "sol": null,
+        "tmed": 13.4
+      },
+      {
+        "fecha": "2026-11-09",
+        "indicativo": "9299X",
+        "velmedia": 2.8,
+        "racha": 12.8,
+        "sol": null,
+        "tmed": 13.9
+      },
+      {
+        "fecha": "2026-11-09",
+        "indicativo": "9434",
+        "velmedia": 4.2,
+        "racha": 9.7,
+        "sol": 0.5,
+        "tmed": 15.5
+      },
+      {
+        "fecha": "2026-11-10",
+        "indicativo": "3013",
+        "velmedia": 2.8,
+        "racha": 10.8,
+        "sol": 0.7,
+        "tmed": 12.5
+      },
+      {
+        "fecha": "2026-11-10",
+        "indicativo": "3469A",
+        "velmedia": 5.6,
+        "racha": 20.8,
+        "sol": 0.1,
+        "tmed": 17.4
+      },
+      {
+        "fecha": "2026-11-10",
+        "indicativo": "4452",
+        "velmedia": 3.6,
+        "racha": 12.8,
+        "sol": 1.3,
+        "tmed": 19.2
+      },
+      {
+        "fecha": "2026-11-10",
+        "indicativo": "4589X",
+        "velmedia": 7.5,
+        "racha": 17.2,
+        "sol": null,
+        "tmed": 18.4
+      },
+      {
+        "fecha": "2026-11-10",
+        "indicativo": "5783",
+        "velmedia": 6.7,
+        "racha": 13.9,
+        "sol": null,
+        "tmed": 20.6
+      },
+      {
+        "fecha": "2026-11-10",
+        "indicativo": "6001",
+        "velmedia": 3.9,
+        "racha": 10.0,
+        "sol": null,
+        "tmed": 20.8
+      },
+      {
+        "fecha": "2026-11-10",
+        "indicativo": "7228",
+        "velmedia": 1.4,
+        "racha": 7.8,
+        "sol": 9.1,
+        "tmed": 20.1
+      },
+      {
+        "fecha": "2026-11-10",
+        "indicativo": "8175",
+        "velmedia": 3.6,
+        "racha": 12.2,
+        "sol": 6.7,
+        "tmed": 14.9
+      },
+      {
+        "fecha": "2026-11-10",
+        "indicativo": "9031C",
+        "velmedia": 4.4,
+        "racha": 15.3,
+        "sol": null,
+        "tmed": 14.8
+      },
+      {
+        "fecha": "2026-11-10",
+        "indicativo": "9299X",
+        "velmedia": 2.2,
+        "racha": 12.2,
+        "sol": null,
+        "tmed": 16.5
+      },
+      {
+        "fecha": "2026-11-10",
+        "indicativo": "9434",
+        "velmedia": 3.1,
+        "racha": 6.9,
+        "sol": 0.3,
+        "tmed": 15.4
+      },
+      {
+        "fecha": "2026-11-11",
+        "indicativo": "3013",
+        "velmedia": 1.1,
+        "racha": 11.4,
+        "sol": 0.0,
+        "tmed": 12.6
+      },
+      {
+        "fecha": "2026-11-11",
+        "indicativo": "3469A",
+        "velmedia": 6.1,
+        "racha": 16.1,
+        "sol": 0.0,
+        "tmed": 15.6
+      },
+      {
+        "fecha": "2026-11-11",
+        "indicativo": "4452",
+        "velmedia": 3.6,
+        "racha": 12.5,
+        "sol": 0.0,
+        "tmed": 17.2
+      },
+      {
+        "fecha": "2026-11-11",
+        "indicativo": "4589X",
+        "velmedia": 9.7,
+        "racha": 23.6,
+        "sol": null,
+        "tmed": 17.2
+      },
+      {
+        "fecha": "2026-11-11",
+        "indicativo": "5783",
+        "velmedia": 7.2,
+        "racha": 20.6,
+        "sol": 0.0,
+        "tmed": 18.6
+      },
+      {
+        "fecha": "2026-11-11",
+        "indicativo": "6001",
+        "velmedia": 5.8,
+        "racha": 18.3,
+        "sol": null,
+        "tmed": 19.4
+      },
+      {
+        "fecha": "2026-11-11",
+        "indicativo": "7228",
+        "velmedia": 1.1,
+        "racha": 4.2,
+        "sol": 0.8,
+        "tmed": 18.0
+      },
+      {
+        "fecha": "2026-11-11",
+        "indicativo": "9031C",
+        "velmedia": 1.7,
+        "racha": 10.6,
+        "sol": null,
+        "tmed": 12.8
+      },
+      {
+        "fecha": "2026-11-11",
+        "indicativo": "9299X",
+        "velmedia": 2.2,
+        "racha": 10.3,
+        "sol": null,
+        "tmed": 15.8
+      },
+      {
+        "fecha": "2026-11-11",
+        "indicativo": "9434",
+        "velmedia": 2.2,
+        "racha": 8.1,
+        "sol": 0.0,
+        "tmed": 15.6
+      },
+      {
+        "fecha": "2026-11-12",
+        "indicativo": "3013",
+        "velmedia": 4.2,
+        "racha": 13.1,
+        "sol": 1.2,
+        "tmed": 11.3
+      },
+      {
+        "fecha": "2026-11-12",
+        "indicativo": "3469A",
+        "velmedia": 3.9,
+        "racha": 12.8,
+        "sol": 3.6,
+        "tmed": 16.2
+      },
+      {
+        "fecha": "2026-11-12",
+        "indicativo": "4452",
+        "velmedia": 2.8,
+        "racha": 10.3,
+        "sol": 6.0,
+        "tmed": 18.2
+      },
+      {
+        "fecha": "2026-11-12",
+        "indicativo": "4589X",
+        "velmedia": 3.1,
+        "racha": 11.1,
+        "sol": null,
+        "tmed": 17.4
+      },
+      {
+        "fecha": "2026-11-12",
+        "indicativo": "5783",
+        "velmedia": 5.3,
+        "racha": 15.3,
+        "sol": 6.9,
+        "tmed": 19.9
+      },
+      {
+        "fecha": "2026-11-12",
+        "indicativo": "6001",
+        "velmedia": 6.7,
+        "racha": 15.6,
+        "sol": null,
+        "tmed": 19.2
+      },
+      {
+        "fecha": "2026-11-12",
+        "indicativo": "7228",
+        "velmedia": 4.2,
+        "racha": 16.1,
+        "sol": 9.1,
+        "tmed": 21.4
+      },
+      {
+        "fecha": "2026-11-12",
+        "indicativo": "9299X",
+        "velmedia": 4.7,
+        "racha": 16.4,
+        "sol": null,
+        "tmed": 16.6
+      },
+      {
+        "fecha": "2026-11-12",
+        "indicativo": "9434",
+        "velmedia": 6.4,
+        "racha": 16.4,
+        "sol": 5.2,
+        "tmed": 17.8
+      },
+      {
+        "fecha": "2026-11-13",
+        "indicativo": "3013",
+        "velmedia": 2.8,
+        "racha": 10.3,
+        "sol": 1.6,
+        "tmed": 11.2
+      },
+      {
+        "fecha": "2026-11-13",
+        "indicativo": "3469A",
+        "velmedia": 3.6,
+        "racha": 12.2,
+        "sol": 1.6,
+        "tmed": 15.6
+      },
+      {
+        "fecha": "2026-11-13",
+        "indicativo": "4452",
+        "velmedia": 2.2,
+        "racha": 10.0,
+        "sol": 6.0,
+        "tmed": 17.7
+      },
+      {
+        "fecha": "2026-11-13",
+        "indicativo": "4589X",
+        "velmedia": 1.9,
+        "racha": 9.2,
+        "sol": null,
+        "tmed": 17.2
+      },
+      {
+        "fecha": "2026-11-13",
+        "indicativo": "5783",
+        "velmedia": 4.7,
+        "racha": 11.7,
+        "sol": 5.7,
+        "tmed": 18.8
+      },
+      {
+        "fecha": "2026-11-13",
+        "indicativo": "6001",
+        "velmedia": 5.0,
+        "racha": 13.6,
+        "sol": null,
+        "tmed": 18.9
+      },
+      {
+        "fecha": "2026-11-13",
+        "indicativo": "7228",
+        "velmedia": 3.3,
+        "racha": 8.9,
+        "sol": 8.7,
+        "tmed": 20.4
+      },
+      {
+        "fecha": "2026-11-13",
+        "indicativo": "9031C",
+        "velmedia": 3.1,
+        "racha": 7.8,
+        "sol": null,
+        "tmed": 11.8
+      },
+      {
+        "fecha": "2026-11-13",
+        "indicativo": "9299X",
+        "velmedia": 0.8,
+        "racha": 6.1,
+        "sol": null,
+        "tmed": 14.1
+      },
+      {
+        "fecha": "2026-11-13",
+        "indicativo": "9434",
+        "velmedia": 3.1,
+        "racha": 11.4,
+        "sol": 5.1,
+        "tmed": 16.2
+      },
+      {
+        "fecha": "2026-11-14",
+        "indicativo": "3013",
+        "velmedia": 1.9,
+        "racha": 10.3,
+        "sol": 0.6,
+        "tmed": 9.4
+      },
+      {
+        "fecha": "2026-11-14",
+        "indicativo": "3469A",
+        "velmedia": 3.6,
+        "racha": 11.7,
+        "sol": 2.5,
+        "tmed": 15.6
+      },
+      {
+        "fecha": "2026-11-14",
+        "indicativo": "4452",
+        "velmedia": 2.5,
+        "racha": 8.9,
+        "sol": 5.3,
+        "tmed": 18.2
+      },
+      {
+        "fecha": "2026-11-14",
+        "indicativo": "4589X",
+        "velmedia": 3.9,
+        "racha": 10.3,
+        "sol": null,
+        "tmed": 17.2
+      },
+      {
+        "fecha": "2026-11-14",
+        "indicativo": "5783",
+        "velmedia": 3.9,
+        "racha": 10.3,
+        "sol": 5.5,
+        "tmed": 19.5
+      },
+      {
+        "fecha": "2026-11-14",
+        "indicativo": "6001",
+        "velmedia": 4.7,
+        "racha": 11.7,
+        "sol": null,
+        "tmed": 18.0
+      },
+      {
+        "fecha": "2026-11-14",
+        "indicativo": "7228",
+        "velmedia": 3.1,
+        "racha": 10.3,
+        "sol": 9.3,
+        "tmed": 18.6
+      },
+      {
+        "fecha": "2026-11-14",
+        "indicativo": "9031C",
+        "velmedia": 4.4,
+        "racha": 11.7,
+        "sol": null,
+        "tmed": 12.2
+      },
+      {
+        "fecha": "2026-11-14",
+        "indicativo": "9299X",
+        "velmedia": 2.5,
+        "racha": 10.3,
+        "sol": null,
+        "tmed": 15.0
+      },
+      {
+        "fecha": "2026-11-14",
+        "indicativo": "9434",
+        "velmedia": 2.5,
+        "racha": 11.1,
+        "sol": 1.0,
+        "tmed": 14.8
+      },
+      {
+        "fecha": "2026-11-15",
+        "indicativo": "3013",
+        "velmedia": 3.1,
+        "racha": 10.3,
+        "sol": 0.9,
+        "tmed": 8.4
+      },
+      {
+        "fecha": "2026-11-15",
+        "indicativo": "3469A",
+        "velmedia": 4.4,
+        "racha": 11.4,
+        "sol": 3.0,
+        "tmed": 15.8
+      },
+      {
+        "fecha": "2026-11-15",
+        "indicativo": "4452",
+        "velmedia": 2.5,
+        "racha": 8.3,
+        "sol": 2.7,
+        "tmed": 16.8
+      },
+      {
+        "fecha": "2026-11-15",
+        "indicativo": "4589X",
+        "velmedia": 1.7,
+        "racha": 5.3,
+        "sol": null,
+        "tmed": 15.6
+      },
+      {
+        "fecha": "2026-11-15",
+        "indicativo": "5783",
+        "velmedia": 1.1,
+        "racha": 5.8,
+        "sol": null,
+        "tmed": 16.0
+      },
+      {
+        "fecha": "2026-11-15",
+        "indicativo": "6001",
+        "velmedia": 3.1,
+        "racha": 8.3,
+        "sol": null,
+        "tmed": 17.2
+      },
+      {
+        "fecha": "2026-11-15",
+        "indicativo": "7228",
+        "velmedia": 1.4,
+        "racha": 6.1,
+        "sol": 4.7,
+        "tmed": 17.6
+      },
+      {
+        "fecha": "2026-11-15",
+        "indicativo": "9031C",
+        "velmedia": 6.7,
+        "racha": 15.3,
+        "sol": null,
+        "tmed": 11.4
+      },
+      {
+        "fecha": "2026-11-15",
+        "indicativo": "9299X",
+        "velmedia": 3.1,
+        "racha": 10.8,
+        "sol": null,
+        "tmed": 14.0
+      },
+      {
+        "fecha": "2026-11-15",
+        "indicativo": "9434",
+        "velmedia": 3.9,
+        "racha": 9.7,
+        "sol": 0.8,
+        "tmed": 15.6
+      },
+      {
+        "fecha": "2026-11-16",
+        "indicativo": "3013",
+        "velmedia": 2.5,
+        "racha": 10.6,
+        "sol": 0.0,
+        "tmed": 10.0
+      },
+      {
+        "fecha": "2026-11-16",
+        "indicativo": "3469A",
+        "velmedia": 3.9,
+        "racha": 11.1,
+        "sol": 1.3,
+        "tmed": 15.4
+      },
+      {
+        "fecha": "2026-11-16",
+        "indicativo": "4452",
+        "velmedia": 2.2,
+        "racha": 7.2,
+        "sol": 5.8,
+        "tmed": 16.6
+      },
+      {
+        "fecha": "2026-11-16",
+        "indicativo": "4589X",
+        "velmedia": 3.1,
+        "racha": 9.2,
+        "sol": null,
+        "tmed": 16.0
+      },
+      {
+        "fecha": "2026-11-16",
+        "indicativo": "5783",
+        "velmedia": 3.3,
+        "racha": 7.2,
+        "sol": 6.5,
+        "tmed": 15.4
+      },
+      {
+        "fecha": "2026-11-16",
+        "indicativo": "6001",
+        "velmedia": 3.1,
+        "racha": 6.7,
+        "sol": null,
+        "tmed": 15.8
+      },
+      {
+        "fecha": "2026-11-16",
+        "indicativo": "7228",
+        "velmedia": 1.7,
+        "racha": 6.1,
+        "sol": 9.2,
+        "tmed": 17.0
+      },
+      {
+        "fecha": "2026-11-16",
+        "indicativo": "9031C",
+        "velmedia": 5.3,
+        "racha": 18.9,
+        "sol": null,
+        "tmed": 12.6
+      },
+      {
+        "fecha": "2026-11-16",
+        "indicativo": "9299X",
+        "velmedia": 3.1,
+        "racha": 12.8,
+        "sol": null,
+        "tmed": 16.2
+      },
+      {
+        "fecha": "2026-11-16",
+        "indicativo": "9434",
+        "velmedia": 3.6,
+        "racha": 11.4,
+        "sol": 6.5,
+        "tmed": 15.4
+      },
+      {
+        "fecha": "2026-11-17",
+        "indicativo": "3013",
+        "velmedia": 4.7,
+        "racha": 15.8,
+        "sol": 0.0,
+        "tmed": 11.4
+      },
+      {
+        "fecha": "2026-11-17",
+        "indicativo": "3469A",
+        "velmedia": 5.0,
+        "racha": 16.9,
+        "sol": 0.6,
+        "tmed": 16.8
+      },
+      {
+        "fecha": "2026-11-17",
+        "indicativo": "4452",
+        "velmedia": 3.6,
+        "racha": 12.5,
+        "sol": 1.4,
+        "tmed": 18.9
+      },
+      {
+        "fecha": "2026-11-17",
+        "indicativo": "4589X",
+        "velmedia": 4.4,
+        "racha": 11.7,
+        "sol": null,
+        "tmed": 17.2
+      },
+      {
+        "fecha": "2026-11-17",
+        "indicativo": "5783",
+        "velmedia": 4.7,
+        "racha": 11.7,
+        "sol": 0.0,
+        "tmed": 16.1
+      },
+      {
+        "fecha": "2026-11-17",
+        "indicativo": "6001",
+        "velmedia": 5.8,
+        "racha": 12.8,
+        "sol": null,
+        "tmed": 16.3
+      },
+      {
+        "fecha": "2026-11-17",
+        "indicativo": "7228",
+        "velmedia": 2.2,
+        "racha": 5.6,
+        "sol": 2.6,
+        "tmed": 17.0
+      },
+      {
+        "fecha": "2026-11-17",
+        "indicativo": "9031C",
+        "velmedia": 9.4,
+        "racha": 22.2,
+        "sol": null,
+        "tmed": 14.0
+      },
+      {
+        "fecha": "2026-11-17",
+        "indicativo": "9299X",
+        "velmedia": 5.6,
+        "racha": 17.2,
+        "sol": null,
+        "tmed": 16.7
+      },
+      {
+        "fecha": "2026-11-17",
+        "indicativo": "9434",
+        "velmedia": 5.0,
+        "racha": 15.0,
+        "sol": 0.0,
+        "tmed": 17.8
+      },
+      {
+        "fecha": "2026-11-18",
+        "indicativo": "3013",
+        "velmedia": 4.4,
+        "racha": 17.2,
+        "sol": 2.8,
+        "tmed": 14.7
+      },
+      {
+        "fecha": "2026-11-18",
+        "indicativo": "3469A",
+        "velmedia": 4.4,
+        "racha": 17.8,
+        "sol": 0.0,
+        "tmed": 16.6
+      },
+      {
+        "fecha": "2026-11-18",
+        "indicativo": "4452",
+        "velmedia": 3.3,
+        "racha": 15.3,
+        "sol": 0.1,
+        "tmed": 17.9
+      },
+      {
+        "fecha": "2026-11-18",
+        "indicativo": "4589X",
+        "velmedia": 3.9,
+        "racha": 13.9,
+        "sol": null,
+        "tmed": 18.2
+      },
+      {
+        "fecha": "2026-11-18",
+        "indicativo": "5783",
+        "velmedia": 6.1,
+        "racha": 12.8,
+        "sol": 0.1,
+        "tmed": 20.8
+      },
+      {
+        "fecha": "2026-11-18",
+        "indicativo": "6001",
+        "velmedia": 6.7,
+        "racha": 12.8,
+        "sol": null,
+        "tmed": 20.6
+      },
+      {
+        "fecha": "2026-11-18",
+        "indicativo": "7228",
+        "velmedia": 4.2,
+        "racha": 13.9,
+        "sol": 8.8,
+        "tmed": 23.5
+      },
+      {
+        "fecha": "2026-11-18",
+        "indicativo": "9031C",
+        "velmedia": 8.1,
+        "racha": 19.2,
+        "sol": null,
+        "tmed": 14.3
+      },
+      {
+        "fecha": "2026-11-18",
+        "indicativo": "9299X",
+        "velmedia": 4.4,
+        "racha": 18.6,
+        "sol": null,
+        "tmed": 18.8
+      },
+      {
+        "fecha": "2026-11-18",
+        "indicativo": "9434",
+        "velmedia": 5.6,
+        "racha": 16.7,
+        "sol": 3.3,
+        "tmed": 20.0
+      },
+      {
+        "fecha": "2026-11-19",
+        "indicativo": "3013",
+        "velmedia": 3.9,
+        "racha": 15.6,
+        "sol": 3.3,
+        "tmed": 10.8
+      },
+      {
+        "fecha": "2026-11-19",
+        "indicativo": "3469A",
+        "velmedia": 4.2,
+        "racha": 11.9,
+        "sol": 8.1,
+        "tmed": 13.8
+      },
+      {
+        "fecha": "2026-11-19",
+        "indicativo": "4452",
+        "velmedia": 3.1,
+        "racha": 9.7,
+        "sol": 5.6,
+        "tmed": 14.9
+      },
+      {
+        "fecha": "2026-11-19",
+        "indicativo": "4589X",
+        "velmedia": 3.1,
+        "racha": 11.7,
+        "sol": null,
+        "tmed": 14.8
+      },
+      {
+        "fecha": "2026-11-19",
+        "indicativo": "5783",
+        "velmedia": 3.1,
+        "racha": 13.9,
+        "sol": 8.2,
+        "tmed": 15.8
+      },
+      {
+        "fecha": "2026-11-19",
+        "indicativo": "6001",
+        "velmedia": 5.0,
+        "racha": 14.7,
+        "sol": null,
+        "tmed": 16.8
+      },
+      {
+        "fecha": "2026-11-19",
+        "indicativo": "7228",
+        "velmedia": 4.4,
+        "racha": 14.4,
+        "sol": 9.7,
+        "tmed": 20.2
+      },
+      {
+        "fecha": "2026-11-19",
+        "indicativo": "9031C",
+        "velmedia": 8.3,
+        "racha": 18.1,
+        "sol": null,
+        "tmed": 9.6
+      },
+      {
+        "fecha": "2026-11-19",
+        "indicativo": "9299X",
+        "velmedia": 5.6,
+        "racha": 17.5,
+        "sol": null,
+        "tmed": 14.0
+      },
+      {
+        "fecha": "2026-11-19",
+        "indicativo": "9434",
+        "velmedia": 8.9,
+        "racha": 18.9,
+        "sol": 8.9,
+        "tmed": 16.6
+      },
+      {
+        "fecha": "2026-11-20",
+        "indicativo": "3013",
+        "velmedia": 1.7,
+        "racha": 7.5,
+        "sol": 3.7,
+        "tmed": 9.2
+      },
+      {
+        "fecha": "2026-11-20",
+        "indicativo": "3469A",
+        "velmedia": 2.8,
+        "racha": 7.2,
+        "sol": 1.7,
+        "tmed": 13.5
+      },
+      {
+        "fecha": "2026-11-20",
+        "indicativo": "4452",
+        "velmedia": 1.4,
+        "racha": 4.2,
+        "sol": 2.8,
+        "tmed": 13.5
+      },
+      {
+        "fecha": "2026-11-20",
+        "indicativo": "4589X",
+        "velmedia": 1.7,
+        "racha": 4.7,
+        "sol": null,
+        "tmed": 14.4
+      },
+      {
+        "fecha": "2026-11-20",
+        "indicativo": "5783",
+        "velmedia": 2.5,
+        "racha": 6.7,
+        "sol": 5.8,
+        "tmed": 14.6
+      },
+      {
+        "fecha": "2026-11-20",
+        "indicativo": "6001",
+        "velmedia": 3.9,
+        "racha": 11.4,
+        "sol": null,
+        "tmed": 15.4
+      },
+      {
+        "fecha": "2026-11-20",
+        "indicativo": "7228",
+        "velmedia": 1.7,
+        "racha": 6.7,
+        "sol": 5.5,
+        "tmed": 15.6
+      },
+      {
+        "fecha": "2026-11-20",
+        "indicativo": "8175",
+        "velmedia": 1.7,
+        "racha": 6.1,
+        "sol": 5.8,
+        "tmed": 11.2
+      },
+      {
+        "fecha": "2026-11-20",
+        "indicativo": "9031C",
+        "velmedia": 4.4,
+        "racha": 12.5,
+        "sol": null,
+        "tmed": 10.8
+      },
+      {
+        "fecha": "2026-11-20",
+        "indicativo": "9299X",
+        "velmedia": 2.8,
+        "racha": 11.4,
+        "sol": null,
+        "tmed": 13.0
+      },
+      {
+        "fecha": "2026-11-20",
+        "indicativo": "9434",
+        "velmedia": 3.6,
+        "racha": 13.9,
+        "sol": 4.9,
+        "tmed": 14.2
+      },
+      {
+        "fecha": "2026-11-21",
+        "indicativo": "3013",
+        "velmedia": 0.8,
+        "racha": 10.8,
+        "sol": 0.0,
+        "tmed": 8.4
+      },
+      {
+        "fecha": "2026-11-21",
+        "indicativo": "3469A",
+        "velmedia": 3.9,
+        "racha": 15.3,
+        "sol": 0.0,
+        "tmed": 14.1
+      },
+      {
+        "fecha": "2026-11-21",
+        "indicativo": "4452",
+        "velmedia": 2.5,
+        "racha": 13.3,
+        "sol": 2.0,
+        "tmed": 16.0
+      },
+      {
+        "fecha": "2026-11-21",
+        "indicativo": "4589X",
+        "velmedia": 3.1,
+        "racha": 8.3,
+        "sol": null,
+        "tmed": 15.2
+      },
+      {
+        "fecha": "2026-11-21",
+        "indicativo": "5783",
+        "velmedia": 2.2,
+        "racha": 9.2,
+        "sol": 9.2,
+        "tmed": 15.6
+      },
+      {
+        "fecha": "2026-11-21",
+        "indicativo": "6001",
+        "velmedia": 6.4,
+        "racha": 14.2,
+        "sol": null,
+        "tmed": 18.4
+      },
+      {
+        "fecha": "2026-11-21",
+        "indicativo": "7228",
+        "velmedia": 1.7,
+        "racha": 6.1,
+        "sol": 9.0,
+        "tmed": 15.4
+      },
+      {
+        "fecha": "2026-11-21",
+        "indicativo": "9031C",
+        "velmedia": 4.4,
+        "racha": 17.8,
+        "sol": null,
+        "tmed": 10.2
+      },
+      {
+        "fecha": "2026-11-21",
+        "indicativo": "9299X",
+        "velmedia": 0.6,
+        "racha": 11.4,
+        "sol": null,
+        "tmed": 12.3
+      },
+      {
+        "fecha": "2026-11-21",
+        "indicativo": "9434",
+        "velmedia": 2.5,
+        "racha": 6.1,
+        "sol": 0.0,
+        "tmed": 12.0
+      },
+      {
+        "fecha": "2026-11-22",
+        "indicativo": "3013",
+        "velmedia": 3.1,
+        "racha": 11.7,
+        "sol": 6.7,
+        "tmed": 5.6
+      },
+      {
+        "fecha": "2026-11-22",
+        "indicativo": "3469A",
+        "velmedia": 3.3,
+        "racha": 10.3,
+        "sol": 8.6,
+        "tmed": 11.5
+      },
+      {
+        "fecha": "2026-11-22",
+        "indicativo": "4452",
+        "velmedia": 1.7,
+        "racha": 7.5,
+        "sol": 7.1,
+        "tmed": 12.6
+      },
+      {
+        "fecha": "2026-11-22",
+        "indicativo": "4589X",
+        "velmedia": 3.3,
+        "racha": 9.2,
+        "sol": null,
+        "tmed": 13.4
+      },
+      {
+        "fecha": "2026-11-22",
+        "indicativo": "5783",
+        "velmedia": 2.8,
+        "racha": 7.2,
+        "sol": 9.2,
+        "tmed": 14.8
+      },
+      {
+        "fecha": "2026-11-22",
+        "indicativo": "6001",
+        "velmedia": 3.9,
+        "racha": 13.1,
+        "sol": null,
+        "tmed": 15.3
+      },
+      {
+        "fecha": "2026-11-22",
+        "indicativo": "7228",
+        "velmedia": 2.8,
+        "racha": 8.3,
+        "sol": 6.1,
+        "tmed": 16.8
+      },
+      {
+        "fecha": "2026-11-22",
+        "indicativo": "9031C",
+        "velmedia": 6.7,
+        "racha": 17.2,
+        "sol": null,
+        "tmed": 7.9
+      },
+      {
+        "fecha": "2026-11-22",
+        "indicativo": "9299X",
+        "velmedia": 3.6,
+        "racha": 15.0,
+        "sol": null,
+        "tmed": 11.4
+      },
+      {
+        "fecha": "2026-11-22",
+        "indicativo": "9434",
+        "velmedia": 6.7,
+        "racha": 18.6,
+        "sol": 9.2,
+        "tmed": 11.8
+      },
+      {
+        "fecha": "2026-11-23",
+        "indicativo": "3013",
+        "velmedia": 0.8,
+        "racha": 4.2,
+        "sol": 6.1,
+        "tmed": 4.7
+      },
+      {
+        "fecha": "2026-11-23",
+        "indicativo": "3469A",
+        "velmedia": 1.4,
+        "racha": 4.7,
+        "sol": 8.6,
+        "tmed": 10.0
+      },
+      {
+        "fecha": "2026-11-23",
+        "indicativo": "4452",
+        "velmedia": 1.4,
+        "racha": 6.9,
+        "sol": 7.2,
+        "tmed": 10.8
+      },
+      {
+        "fecha": "2026-11-23",
+        "indicativo": "4589X",
+        "velmedia": 2.2,
+        "racha": 7.5,
+        "sol": null,
+        "tmed": 13.8
+      },
+      {
+        "fecha": "2026-11-23",
+        "indicativo": "5783",
+        "velmedia": 2.5,
+        "racha": 10.3,
+        "sol": 9.5,
+        "tmed": 14.2
+      },
+      {
+        "fecha": "2026-11-23",
+        "indicativo": "6001",
+        "velmedia": 9.7,
+        "racha": 16.7,
+        "sol": null,
+        "tmed": 15.6
+      },
+      {
+        "fecha": "2026-11-23",
+        "indicativo": "7228",
+        "velmedia": 1.7,
+        "racha": 6.1,
+        "sol": 9.0,
+        "tmed": 14.1
+      },
+      {
+        "fecha": "2026-11-23",
+        "indicativo": "8175",
+        "velmedia": 1.7,
+        "racha": 6.4,
+        "sol": 7.9,
+        "tmed": 8.2
+      },
+      {
+        "fecha": "2026-11-23",
+        "indicativo": "9031C",
+        "velmedia": 0.8,
+        "racha": 4.4,
+        "sol": null,
+        "tmed": 5.9
+      },
+      {
+        "fecha": "2026-11-23",
+        "indicativo": "9299X",
+        "velmedia": 2.5,
+        "racha": 5.8,
+        "sol": null,
+        "tmed": 9.3
+      },
+      {
+        "fecha": "2026-11-23",
+        "indicativo": "9434",
+        "velmedia": 3.3,
+        "racha": 8.6,
+        "sol": 8.6,
+        "tmed": 10.4
+      },
+      {
+        "fecha": "2026-11-24",
+        "indicativo": "3013",
+        "velmedia": 2.5,
+        "racha": 10.8,
+        "sol": 0.2,
+        "tmed": 4.8
+      },
+      {
+        "fecha": "2026-11-24",
+        "indicativo": "3469A",
+        "velmedia": 4.7,
+        "racha": 10.0,
+        "sol": 0.1,
+        "tmed": 9.6
+      },
+      {
+        "fecha": "2026-11-24",
+        "indicativo": "4452",
+        "velmedia": 1.1,
+        "racha": 7.5,
+        "sol": 1.2,
+        "tmed": 12.2
+      },
+      {
+        "fecha": "2026-11-24",
+        "indicativo": "4589X",
+        "velmedia": 2.8,
+        "racha": 7.8,
+        "sol": null,
+        "tmed": 12.8
+      },
+      {
+        "fecha": "2026-11-24",
+        "indicativo": "5783",
+        "velmedia": 2.2,
+        "racha": 6.1,
+        "sol": 1.7,
+        "tmed": 14.2
+      },
+      {
+        "fecha": "2026-11-24",
+        "indicativo": "6001",
+        "velmedia": 5.3,
+        "racha": 15.3,
+        "sol": null,
+        "tmed": 17.6
+      },
+      {
+        "fecha": "2026-11-24",
+        "indicativo": "7228",
+        "velmedia": 1.9,
+        "racha": 4.7,
+        "sol": 5.6,
+        "tmed": 13.8
+      },
+      {
+        "fecha": "2026-11-24",
+        "indicativo": "8175",
+        "velmedia": 3.9,
+        "racha": 14.7,
+        "sol": 1.4,
+        "tmed": 11.6
+      },
+      {
+        "fecha": "2026-11-24",
+        "indicativo": "9031C",
+        "velmedia": 4.2,
+        "racha": 13.6,
+        "sol": null,
+        "tmed": 6.4
+      },
+      {
+        "fecha": "2026-11-24",
+        "indicativo": "9299X",
+        "velmedia": 1.7,
+        "racha": 13.6,
+        "sol": null,
+        "tmed": 7.6
+      },
+      {
+        "fecha": "2026-11-24",
+        "indicativo": "9434",
+        "velmedia": 2.8,
+        "racha": 11.7,
+        "sol": 0.0,
+        "tmed": 8.4
+      },
+      {
+        "fecha": "2026-11-25",
+        "indicativo": "3013",
+        "velmedia": 2.8,
+        "racha": 13.9,
+        "sol": 0.8,
+        "tmed": 4.2
+      },
+      {
+        "fecha": "2026-11-25",
+        "indicativo": "3469A",
+        "velmedia": 4.4,
+        "racha": 13.1,
+        "sol": 6.2,
+        "tmed": 10.4
+      },
+      {
+        "fecha": "2026-11-25",
+        "indicativo": "4452",
+        "velmedia": 2.8,
+        "racha": 10.0,
+        "sol": 5.4,
+        "tmed": 12.0
+      },
+      {
+        "fecha": "2026-11-25",
+        "indicativo": "4589X",
+        "velmedia": 2.5,
+        "racha": 9.4,
+        "sol": null,
+        "tmed": 11.8
+      },
+      {
+        "fecha": "2026-11-25",
+        "indicativo": "5783",
+        "velmedia": 1.7,
+        "racha": 10.3,
+        "sol": null,
+        "tmed": 13.0
+      },
+      {
+        "fecha": "2026-11-25",
+        "indicativo": "6001",
+        "velmedia": 4.7,
+        "racha": 11.7,
+        "sol": null,
+        "tmed": 14.8
+      },
+      {
+        "fecha": "2026-11-25",
+        "indicativo": "7228",
+        "velmedia": 3.9,
+        "racha": 16.1,
+        "sol": 4.0,
+        "tmed": 14.0
+      },
+      {
+        "fecha": "2026-11-25",
+        "indicativo": "8175",
+        "velmedia": 8.1,
+        "racha": 17.2,
+        "sol": 6.6,
+        "tmed": 8.9
+      },
+      {
+        "fecha": "2026-11-25",
+        "indicativo": "9031C",
+        "velmedia": 6.7,
+        "racha": 17.8,
+        "sol": null,
+        "tmed": 6.4
+      },
+      {
+        "fecha": "2026-11-25",
+        "indicativo": "9299X",
+        "velmedia": 3.6,
+        "racha": 15.3,
+        "sol": null,
+        "tmed": 9.2
+      },
+      {
+        "fecha": "2026-11-25",
+        "indicativo": "9434",
+        "velmedia": 3.6,
+        "racha": 18.1,
+        "sol": 2.0,
+        "tmed": 10.6
+      },
+      {
+        "fecha": "2026-11-26",
+        "indicativo": "3013",
+        "velmedia": 1.9,
+        "racha": 10.3,
+        "sol": 6.3,
+        "tmed": 3.6
+      },
+      {
+        "fecha": "2026-11-26",
+        "indicativo": "3469A",
+        "velmedia": 2.2,
+        "racha": 6.9,
+        "sol": 8.4,
+        "tmed": 9.8
+      },
+      {
+        "fecha": "2026-11-26",
+        "indicativo": "4589X",
+        "velmedia": 3.1,
+        "racha": 8.1,
+        "sol": null,
+        "tmed": 11.0
+      },
+      {
+        "fecha": "2026-11-26",
+        "indicativo": "5783",
+        "velmedia": 1.1,
+        "racha": 5.8,
+        "sol": 9.3,
+        "tmed": 11.6
+      },
+      {
+        "fecha": "2026-11-26",
+        "indicativo": "6001",
+        "velmedia": 5.3,
+        "racha": 10.8,
+        "sol": null,
+        "tmed": 13.2
+      },
+      {
+        "fecha": "2026-11-26",
+        "indicativo": "7228",
+        "velmedia": 3.1,
+        "racha": 10.3,
+        "sol": 9.2,
+        "tmed": 12.8
+      },
+      {
+        "fecha": "2026-11-26",
+        "indicativo": "8175",
+        "velmedia": 4.4,
+        "racha": 12.8,
+        "sol": 7.4,
+        "tmed": 6.0
+      },
+      {
+        "fecha": "2026-11-26",
+        "indicativo": "9031C",
+        "velmedia": 3.3,
+        "racha": 8.9,
+        "sol": null,
+        "tmed": 5.0
+      },
+      {
+        "fecha": "2026-11-26",
+        "indicativo": "9299X",
+        "velmedia": 3.3,
+        "racha": 11.1,
+        "sol": null,
+        "tmed": 9.0
+      },
+      {
+        "fecha": "2026-11-26",
+        "indicativo": "9434",
+        "velmedia": 5.0,
+        "racha": 12.5,
+        "sol": 3.2,
+        "tmed": 11.2
+      },
+      {
+        "fecha": "2026-11-27",
+        "indicativo": "3013",
+        "velmedia": 1.1,
+        "racha": 5.3,
+        "sol": 1.3,
+        "tmed": 2.9
+      },
+      {
+        "fecha": "2026-11-27",
+        "indicativo": "3469A",
+        "velmedia": 1.9,
+        "racha": 5.3,
+        "sol": 0.4,
+        "tmed": 12.6
+      },
+      {
+        "fecha": "2026-11-27",
+        "indicativo": "4452",
+        "velmedia": 0.8,
+        "racha": 4.2,
+        "sol": 2.1,
+        "tmed": 13.6
+      },
+      {
+        "fecha": "2026-11-27",
+        "indicativo": "4589X",
+        "velmedia": 1.1,
+        "racha": 4.7,
+        "sol": null,
+        "tmed": 13.2
+      },
+      {
+        "fecha": "2026-11-27",
+        "indicativo": "5783",
+        "velmedia": 1.9,
+        "racha": 7.2,
+        "sol": 4.4,
+        "tmed": 11.9
+      },
+      {
+        "fecha": "2026-11-27",
+        "indicativo": "6001",
+        "velmedia": 1.7,
+        "racha": 7.5,
+        "sol": null,
+        "tmed": 13.2
+      },
+      {
+        "fecha": "2026-11-27",
+        "indicativo": "7228",
+        "velmedia": 2.2,
+        "racha": 7.2,
+        "sol": 9.1,
+        "tmed": 12.0
+      },
+      {
+        "fecha": "2026-11-27",
+        "indicativo": "8175",
+        "velmedia": 2.2,
+        "racha": 8.3,
+        "sol": 7.8,
+        "tmed": 6.3
+      },
+      {
+        "fecha": "2026-11-27",
+        "indicativo": "9031C",
+        "velmedia": 2.8,
+        "racha": 6.7,
+        "sol": null,
+        "tmed": 7.6
+      },
+      {
+        "fecha": "2026-11-27",
+        "indicativo": "9299X",
+        "velmedia": 1.9,
+        "racha": 7.8,
+        "sol": null,
+        "tmed": 9.0
+      },
+      {
+        "fecha": "2026-11-27",
+        "indicativo": "9434",
+        "velmedia": 5.8,
+        "racha": 11.7,
+        "sol": 9.1,
+        "tmed": 10.5
+      },
+      {
+        "fecha": "2026-11-28",
+        "indicativo": "3013",
+        "velmedia": 0.8,
+        "racha": 5.3,
+        "sol": 5.5,
+        "tmed": 8.0
+      },
+      {
+        "fecha": "2026-11-28",
+        "indicativo": "3469A",
+        "velmedia": 1.7,
+        "racha": 4.4,
+        "sol": 3.7,
+        "tmed": 11.8
+      },
+      {
+        "fecha": "2026-11-28",
+        "indicativo": "4452",
+        "velmedia": 1.4,
+        "racha": 4.4,
+        "sol": 1.6,
+        "tmed": 12.3
+      },
+      {
+        "fecha": "2026-11-28",
+        "indicativo": "4589X",
+        "velmedia": 1.4,
+        "racha": 5.3,
+        "sol": null,
+        "tmed": 14.2
+      },
+      {
+        "fecha": "2026-11-28",
+        "indicativo": "5783",
+        "velmedia": 2.5,
+        "racha": 7.8,
+        "sol": 8.8,
+        "tmed": 13.3
+      },
+      {
+        "fecha": "2026-11-28",
+        "indicativo": "6001",
+        "velmedia": 6.7,
+        "racha": 13.6,
+        "sol": null,
+        "tmed": 16.0
+      },
+      {
+        "fecha": "2026-11-28",
+        "indicativo": "7228",
+        "velmedia": 1.7,
+        "racha": 5.6,
+        "sol": 9.1,
+        "tmed": 12.3
+      },
+      {
+        "fecha": "2026-11-28",
+        "indicativo": "8175",
+        "velmedia": 1.4,
+        "racha": 4.2,
+        "sol": 3.5,
+        "tmed": 6.6
+      },
+      {
+        "fecha": "2026-11-28",
+        "indicativo": "9031C",
+        "velmedia": 3.3,
+        "racha": 9.2,
+        "sol": null,
+        "tmed": 8.0
+      },
+      {
+        "fecha": "2026-11-28",
+        "indicativo": "9299X",
+        "velmedia": 1.4,
+        "racha": 6.4,
+        "sol": null,
+        "tmed": 8.6
+      },
+      {
+        "fecha": "2026-11-28",
+        "indicativo": "9434",
+        "velmedia": 1.9,
+        "racha": 9.4,
+        "sol": 8.8,
+        "tmed": 10.0
+      }
+    ]
+  },
   "avisos": [
+    "El backfill de AEMET no terminó en 10 minutos; se continúa sin esperar más",
+    "Paso capture_aemet_forecast: parcial",
     "Paso download_aemet_data: parcial",
     "Generación eólica de 4 días tomada del servicio de tiempo real de REE (REData sin datos)"
   ]
