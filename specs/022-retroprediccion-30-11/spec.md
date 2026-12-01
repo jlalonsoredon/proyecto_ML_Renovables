@@ -1,6 +1,6 @@
 # Spec 022 — Retropredicción marcada del 30/11/2026
 
-Estado: propuesta aprobada por el autor (01/12/2026: «Retropredicción marcada»).
+Estado: implementada y publicada (01/12/2026). Aprobada por el autor: «Retropredicción marcada».
 
 ## Contexto
 
