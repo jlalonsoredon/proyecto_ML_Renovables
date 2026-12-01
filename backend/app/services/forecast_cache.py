@@ -49,6 +49,10 @@ BACKFILL_TIMEOUT_S = 600
 ARCHIVO_DIAS = 21
 ARCHIVO_MAX_AEMET = 600
 ARCHIVO_MAX_REE = 60
+# Spec 023: observaciones diarias de AEMET que el snapshot conserva (ventana del backfill).
+OBSERVACIONES_DIAS = 35
+OBSERVACIONES_MAX = 600
+OBSERVACIONES_CAMPOS = ("velmedia", "racha", "sol", "tmed")
 
 # Fragmentos que delatan una gráfica construida sin datos reales (V10).
 MARCAS_DATOS_NO_REALES = (
@@ -470,6 +474,100 @@ def restore_forecast_archive(snapshot_anterior, hoy: date) -> int:
     return restauradas
 
 
+def _observation_window(hoy: date) -> tuple[date, date]:
+    ayer = hoy - timedelta(days=1)
+    return ayer - timedelta(days=OBSERVACIONES_DIAS - 1), ayer
+
+
+def _observation_archive_rows(hoy: date) -> dict:
+    """Observaciones diarias de AEMET de la ventana del backfill (spec 023, D-23-2)."""
+    desde, hasta = _observation_window(hoy)
+    with db_ree._get_conn() as conn:
+        filas = conn.execute(
+            f"""SELECT fecha, indicativo, {', '.join(OBSERVACIONES_CAMPOS)}
+                FROM aemet_diario WHERE fecha >= ? AND fecha <= ?
+                ORDER BY fecha, indicativo""",
+            (desde.isoformat(), hasta.isoformat()),
+        ).fetchall()
+    return {"aemet": [
+        {"fecha": fila[0], "indicativo": fila[1],
+         **{campo: fila[2 + i] for i, campo in enumerate(OBSERVACIONES_CAMPOS)}}
+        for fila in filas
+    ]}
+
+
+def _valid_observation_row(fila, desde: date, hasta: date) -> bool:
+    if not isinstance(fila, dict):
+        return False
+    fecha = _as_date(fila.get("fecha"))
+    if fecha is None or not (desde <= fecha <= hasta):
+        return False
+    if fila.get("indicativo") not in (*db_ree.ESTACIONES_EOLICAS, *db_ree.ESTACIONES_SOLARES):
+        return False
+    return all(
+        fila.get(campo) is None
+        or (not isinstance(fila.get(campo), bool) and _finite(fila.get(campo)))
+        for campo in OBSERVACIONES_CAMPOS
+    )
+
+
+def restore_observation_archive(snapshot_anterior, hoy: date) -> int:
+    """Repone las observaciones de AEMET del snapshot anterior (spec 023, D-23-3).
+
+    Solo filas de la ventana, de estaciones conocidas y con valores finitos o
+    nulos. `save_aemet_diario` no pisa filas existentes: devuelve las nuevas.
+    """
+    if not isinstance(snapshot_anterior, dict):
+        return 0
+    archivo = snapshot_anterior.get("archivo_observaciones")
+    filas = archivo.get("aemet") if isinstance(archivo, dict) else None
+    if not isinstance(filas, list):
+        return 0
+    desde, hasta = _observation_window(hoy)
+    validas = [
+        {"fecha": _as_date(fila["fecha"]).isoformat(), "indicativo": fila["indicativo"],
+         **{campo: fila.get(campo) for campo in OBSERVACIONES_CAMPOS}}
+        for fila in filas if _valid_observation_row(fila, desde, hasta)
+    ]
+    if not validas:
+        return 0
+    with db_ree._get_conn() as conn:
+        antes = conn.execute("SELECT COUNT(*) FROM aemet_diario").fetchone()[0]
+    db_ree.save_aemet_diario(validas)
+    with db_ree._get_conn() as conn:
+        despues = conn.execute("SELECT COUNT(*) FROM aemet_diario").fetchone()[0]
+    return despues - antes
+
+
+def _validate_observation_archive(archivo, hoy: date) -> list[str]:
+    """V14 (spec 023): estructura del archivo de observaciones de AEMET."""
+    if not isinstance(archivo, dict):
+        return ["V14: archivo_observaciones no es un objeto"]
+    filas = archivo.get("aemet")
+    if not isinstance(filas, list):
+        return ["V14: archivo_observaciones.aemet no es una lista"]
+    problemas = []
+    if len(filas) > OBSERVACIONES_MAX:
+        problemas.append(f"V14: archivo_observaciones.aemet supera {OBSERVACIONES_MAX} filas")
+    desde, hasta = _observation_window(hoy)
+    for posicion, fila in enumerate(filas):
+        if not isinstance(fila, dict):
+            problemas.append(f"V14: archivo_observaciones.aemet[{posicion}] no es un objeto")
+            continue
+        fecha = _as_date(fila.get("fecha"))
+        if fecha is None or not (desde <= fecha <= hasta):
+            problemas.append(f"V14: archivo_observaciones.aemet[{posicion}].fecha fuera de rango")
+        if not str(fila.get("indicativo") or "").strip():
+            problemas.append(f"V14: archivo_observaciones.aemet[{posicion}] sin indicativo")
+        for campo in OBSERVACIONES_CAMPOS:
+            valor = fila.get(campo)
+            if valor is not None and (isinstance(valor, bool) or not _finite(valor)):
+                problemas.append(
+                    f"V14: archivo_observaciones.aemet[{posicion}].{campo} no es finito"
+                )
+    return problemas
+
+
 def _validate_forecast_archive(archivo, hoy: date) -> list[str]:
     if not isinstance(archivo, dict):
         return ["V13: archivo_previsiones no es un objeto"]
@@ -539,6 +637,7 @@ def build_snapshot(hoy: date, ahora: datetime | None = None, avisos=None) -> dic
         "historico": historico,
         "grafico": grafico,
         "archivo_previsiones": _forecast_archive_rows(hoy),
+        "archivo_observaciones": _observation_archive_rows(hoy),
         "avisos": list(avisos or []),
     }
 
@@ -733,6 +832,12 @@ def validate_snapshot(snapshot, hoy: date) -> list[str]:
             _validate_forecast_archive(snapshot.get("archivo_previsiones"), hoy)
         )
 
+    # V14 (spec 023): también opcional, por los snapshots anteriores.
+    if "archivo_observaciones" in snapshot:
+        problemas.extend(
+            _validate_observation_archive(snapshot.get("archivo_observaciones"), hoy)
+        )
+
     return problemas
 
 
@@ -866,6 +971,7 @@ def refresh(force: bool = False, hoy: date | None = None,
         )
         restauradas_predicciones = 0
         restauradas_previsiones = 0
+        restauradas_observaciones = 0
         if fuente:
             try:
                 restauradas_predicciones = restore_predictions(fuente, hoy)
@@ -891,7 +997,21 @@ def refresh(force: bool = False, hoy: date | None = None,
                     "No se pudieron restaurar las previsiones AEMET/REE: %s",
                     redact_secrets(error),
                 )
-        restauradas = restauradas_predicciones + restauradas_previsiones
+            try:
+                restauradas_observaciones = restore_observation_archive(fuente, hoy)
+                if restauradas_observaciones:
+                    logger.info(
+                        "%d observaciones AEMET restauradas; se recalcula el snapshot",
+                        restauradas_observaciones,
+                    )
+            except Exception as error:
+                logger.warning(
+                    "No se pudieron restaurar las observaciones AEMET: %s",
+                    redact_secrets(error),
+                )
+        restauradas = (
+            restauradas_predicciones + restauradas_previsiones + restauradas_observaciones
+        )
 
         if puede_reutilizar(_cache, objetivo, force, restauradas):
             logger.info("Snapshot ya generado para %s (run_id=%s)", objetivo, _cache["run_id"])

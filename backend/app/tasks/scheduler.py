@@ -166,7 +166,18 @@ class SchedulerService:
             return
 
         logger.info(f"Backfill AEMET: {len(pendientes)} días pendientes")
-        for fecha in pendientes:
+        # Spec 023: primero los días recientes (gráfica y medias móviles del modelo)
+        # y sin repetir los que la restauración del snapshot ya ha repuesto.
+        estaciones = set(ESTACIONES_OBSERVACION)
+        for fecha in sorted(pendientes, reverse=True):
+            with _get_conn() as conn:
+                presentes = {
+                    row[0] for row in conn.execute(
+                        "SELECT indicativo FROM aemet_diario WHERE fecha = ?", (fecha,)
+                    ).fetchall()
+                }
+            if estaciones.issubset(presentes):
+                continue
             try:
                 records = download_aemet_diario(fecha)
                 if records:

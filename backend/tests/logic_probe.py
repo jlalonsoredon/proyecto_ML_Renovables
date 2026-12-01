@@ -866,6 +866,103 @@ def _ejecutar(request):
         emisiones = {row["fecha_objetivo"]: row for row in rows}
         return {"actualizadas": actualizadas, "emisiones": emisiones}
 
+    if accion == "aemet_backfill_order":
+        # Spec 023 (D-23-1): orden descendente y salto de días completados entretanto.
+        from app.services import aemet_client, db_ree
+        from app.tasks import scheduler as scheduler_module
+
+        os.environ["DB_PATH"] = request["db_path"]
+        db_ree.DB_PATH = request["db_path"]
+        db_ree.init_db()
+        estaciones = aemet_client.ESTACIONES_OBSERVACION
+
+        def filas(fecha):
+            return [{"fecha": fecha, "indicativo": e, "velmedia": 3.0, "racha": 8.0} for e in estaciones]
+
+        for fecha in request.get("completos", []):
+            db_ree.save_aemet_diario(filas(fecha))
+        llamadas = []
+        repuestos = list(request.get("repuestos_durante", []))
+
+        def descargar(fecha, *args, **kwargs):
+            llamadas.append(fecha)
+            # La restauración del snapshot repone otros días mientras se descarga.
+            while repuestos:
+                db_ree.save_aemet_diario(filas(repuestos.pop()))
+            return filas(fecha)
+
+        original_descarga = aemet_client.download_aemet_diario
+        original_sleep = scheduler_module.time.sleep
+        aemet_client.download_aemet_diario = descargar
+        scheduler_module.time.sleep = lambda segundos: None
+        try:
+            scheduler_module.SchedulerService().backfill_aemet_diario(
+                days=request["dias"], hoy=date.fromisoformat(request["hoy"]),
+            )
+        finally:
+            aemet_client.download_aemet_diario = original_descarga
+            scheduler_module.time.sleep = original_sleep
+        return llamadas
+
+    if accion == "observation_archive":
+        # Spec 023 (D-23-2, D-23-3): archivo de observaciones y restauración.
+        from app.services import db_ree, forecast_cache
+
+        hoy = date.fromisoformat(request["hoy"])
+        os.environ["DB_PATH"] = request["db_origen"]
+        db_ree.DB_PATH = request["db_origen"]
+        db_ree.init_db()
+        db_ree.save_aemet_diario(request["filas"])
+        archivo = forecast_cache._observation_archive_rows(hoy)
+        viento_origen = db_ree.get_wind_observations(hoy, days=35)
+        solar_origen = db_ree.get_solar_observations(hoy, days=35)
+
+        db_ree.DB_PATH = request["db_destino"]
+        os.environ["DB_PATH"] = request["db_destino"]
+        db_ree.init_db()
+        snapshot = {"archivo_observaciones": {"aemet": archivo["aemet"] + request.get("filas_malas", [])}}
+        primera = forecast_cache.restore_observation_archive(snapshot, hoy)
+        segunda = forecast_cache.restore_observation_archive(snapshot, hoy)
+        return {
+            "archivo": archivo,
+            "primera": primera,
+            "segunda": segunda,
+            "viento_igual": db_ree.get_wind_observations(hoy, days=35) == viento_origen,
+            "solar_igual": db_ree.get_solar_observations(hoy, days=35) == solar_origen,
+            "sin_snapshot": forecast_cache.restore_observation_archive({}, hoy),
+        }
+
+    if accion == "validate_observation_archive":
+        from app.services import forecast_cache
+
+        hoy = date.fromisoformat(request["hoy"])
+        resultado = {
+            "problemas": [
+                forecast_cache._validate_observation_archive(bloque, hoy)
+                for bloque in request["bloques"]
+            ],
+        }
+        if request.get("snapshot_path"):
+            snapshot = json.loads(Path(request["snapshot_path"]).read_text(encoding="utf-8"))
+            emision = date.fromisoformat(snapshot["fecha_emision"])
+            snapshot.pop("archivo_observaciones", None)
+            resultado["sin_bloque"] = forecast_cache.validate_snapshot(snapshot, emision)
+            snapshot["archivo_observaciones"] = {"aemet": "no es una lista"}
+            resultado["bloque_malo"] = forecast_cache.validate_snapshot(snapshot, emision)
+        return resultado
+
+    if accion == "historico_solar":
+        # Spec 023 (D-23-5): sol y tmed observados en el histórico.
+        from app.api import charts
+        from app.services import db_ree
+
+        os.environ["DB_PATH"] = request["db_path"]
+        db_ree.DB_PATH = request["db_path"]
+        db_ree.init_db()
+        db_ree.save_aemet_diario(request["filas"])
+        historico = charts.build_historico(request["dias"], date.fromisoformat(request["hoy"]))
+        return {row["fecha"]: row["aemet"] for row in historico}
+
     if accion == "forecast_archive_restore":
         if not request.get("db_path"):
             raise ValueError("db_path es obligatorio para restaurar previsiones")

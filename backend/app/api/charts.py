@@ -392,7 +392,10 @@ def build_historico(dias: int, hoy, emisiones=None, avisos=None) -> List[dict]:
         resultado.append({
             "fecha": fecha,
             "eolica": round(float(valor), 2) if valor is not None else None,
-            "aemet": _aemet_history_day(viento.get(fecha), prevision.get(fecha)),
+            "aemet": _aemet_history_day(
+                {**(viento.get(fecha) or {}), **(solar.get(fecha) or {})},
+                prevision.get(fecha),
+            ),
             "prediccion": _prediction_summary(ultimas.get(fecha)),
         })
     return resultado
