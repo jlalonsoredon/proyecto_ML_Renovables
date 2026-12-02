@@ -8,6 +8,30 @@ from ..services.redaction import redact_secrets
 
 logger = logging.getLogger(__name__)
 MADRID = ZoneInfo("Europe/Madrid")
+# Spec 026: días durante los que se reintenta un día al que le falta alguna estación.
+# AEMET publica con 2-4 días de retraso y alguna estación llega más tarde (la 4452
+# del 26/11 apareció seis días después); pasado el plazo, la ausencia es definitiva.
+REINTENTO_DIAS = 7
+
+
+def pending_backfill_days(por_fecha, estaciones, inicio: date, fin: date, hoy: date,
+                          reintento_dias: int = REINTENTO_DIAS) -> list:
+    """Días pendientes del backfill, del más reciente al más antiguo (spec 026, D-26-1).
+
+    Pendiente es un día sin ninguna fila (en toda la ventana) o un día al que le
+    falta alguna estación y tiene como mucho `reintento_dias` días de antigüedad.
+    Devuelve pares (fecha ISO, estaciones que faltan, en el orden de `estaciones`).
+    """
+    pendientes = []
+    dia = fin
+    while dia >= inicio:
+        fecha = dia.isoformat()
+        presentes = por_fecha.get(fecha, set())
+        faltan = [estacion for estacion in estaciones if estacion not in presentes]
+        if faltan and (not presentes or (hoy - dia).days <= reintento_dias):
+            pendientes.append((fecha, faltan))
+        dia -= timedelta(days=1)
+    return pendientes
 
 
 class SchedulerService:
@@ -142,11 +166,6 @@ class SchedulerService:
         hoy = hoy or datetime.now(MADRID).date()
         fin = hoy - timedelta(days=1)
         inicio = fin - timedelta(days=days - 1)
-        esperadas = {
-            (inicio + timedelta(days=offset)).isoformat()
-            for offset in range((fin - inicio).days + 1)
-        }
-        cubiertas = set()
         with _get_conn() as conn:
             rows = conn.execute(
                 """SELECT fecha, indicativo FROM aemet_diario
@@ -156,10 +175,9 @@ class SchedulerService:
         por_fecha = {}
         for row in rows:
             por_fecha.setdefault(row[0], set()).add(row[1])
-        pendientes = [
-            fecha for fecha in sorted(esperadas)
-            if not set(ESTACIONES_OBSERVACION).issubset(por_fecha.get(fecha, set()))
-        ]
+        pendientes = pending_backfill_days(
+            por_fecha, ESTACIONES_OBSERVACION, inicio, fin, hoy
+        )
 
         if not pendientes:
             logger.info("aemet_diario ya al día — sin backfill necesario")
@@ -168,18 +186,19 @@ class SchedulerService:
         logger.info(f"Backfill AEMET: {len(pendientes)} días pendientes")
         # Spec 023: primero los días recientes (gráfica y medias móviles del modelo)
         # y sin repetir los que la restauración del snapshot ya ha repuesto.
-        estaciones = set(ESTACIONES_OBSERVACION)
-        for fecha in sorted(pendientes, reverse=True):
+        # Spec 026: solo se piden las estaciones que siguen faltando.
+        for fecha, faltan in pendientes:
             with _get_conn() as conn:
                 presentes = {
                     row[0] for row in conn.execute(
                         "SELECT indicativo FROM aemet_diario WHERE fecha = ?", (fecha,)
                     ).fetchall()
                 }
-            if estaciones.issubset(presentes):
+            faltan = [estacion for estacion in faltan if estacion not in presentes]
+            if not faltan:
                 continue
             try:
-                records = download_aemet_diario(fecha)
+                records = download_aemet_diario(fecha, estaciones=faltan)
                 if records:
                     save_aemet_diario(records)
                     logger.info(f"Backfill AEMET {fecha}: {len(records)} registros")

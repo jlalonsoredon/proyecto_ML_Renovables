@@ -172,11 +172,14 @@ def get_aggregated_forecast() -> Optional[Dict]:
     }
 
 
-def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep) -> list:
+def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep,
+                          estaciones=None) -> list:
     """
     Descarga observaciones de las seis estaciones eólicas y cinco solares.
     Usa la API histórica de AEMET (dos pasos: meta-URL → datos).
+    Con `estaciones`, solo pide esas (spec 026: el backfill pide las que faltan).
     """
+    estaciones = list(ESTACIONES_OBSERVACION if estaciones is None else estaciones)
     if not AEMET_API_KEY:
         logger.warning("AEMET_API_KEY no configurada — omitiendo descarga histórica")
         return []
@@ -185,7 +188,7 @@ def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep) -> l
     fecha_fin_iso = f"{fecha}T23:59:59UTC"
     resultados = []
 
-    for station_id in ESTACIONES_OBSERVACION:
+    for station_id in estaciones:
         url = (
             f"{AEMET_BASE_URL}/valores/climatologicos/diarios/datos"
             f"/fechaini/{fecha_ini_iso}"
@@ -302,6 +305,6 @@ def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep) -> l
 
     logger.info(
         f"download_aemet_diario({fecha}): {len(resultados)} registros "
-        f"de {len(ESTACIONES_OBSERVACION)} estaciones"
+        f"de {len(estaciones)} estaciones"
     )
     return resultados

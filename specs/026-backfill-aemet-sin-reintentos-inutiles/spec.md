@@ -1,6 +1,6 @@
 # Spec 026 — Backfill de AEMET sin reintentos inútiles
 
-Estado: propuesta (02/12/2026), pendiente de aprobación.
+Estado: implementada (02/12/2026); aprobada por el autor («Sí, impleméntala»). Pendiente CA-7 en producción.
 
 ## Contexto
 

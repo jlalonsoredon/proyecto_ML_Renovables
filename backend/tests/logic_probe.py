@@ -951,6 +951,86 @@ def _ejecutar(request):
             resultado["bloque_malo"] = forecast_cache.validate_snapshot(snapshot, emision)
         return resultado
 
+    if accion == "pending_backfill_days":
+        # Spec 026 (D-26-1, D-26-3): regla pura de días pendientes.
+        from app.tasks import scheduler as scheduler_module
+        from app.services import aemet_client
+
+        pendientes = scheduler_module.pending_backfill_days(
+            {fecha: set(ids) for fecha, ids in request["por_fecha"].items()},
+            aemet_client.ESTACIONES_OBSERVACION,
+            date.fromisoformat(request["inicio"]),
+            date.fromisoformat(request["fin"]),
+            date.fromisoformat(request["hoy"]),
+            request["reintento_dias"],
+        )
+        return [[fecha, list(faltan)] for fecha, faltan in pendientes]
+
+    if accion == "aemet_backfill_estaciones":
+        # Spec 026 (D-26-2): el backfill pide solo las estaciones que faltan.
+        from app.services import aemet_client, db_ree
+        from app.tasks import scheduler as scheduler_module
+
+        os.environ["DB_PATH"] = request["db_path"]
+        db_ree.DB_PATH = request["db_path"]
+        db_ree.init_db()
+        for fecha, ids in request["filas"].items():
+            db_ree.save_aemet_diario([
+                {"fecha": fecha, "indicativo": e, "velmedia": 3.0, "racha": 8.0} for e in ids
+            ])
+        llamadas = []
+
+        def descargar(fecha, estaciones=None, *args, **kwargs):
+            pedidas = list(estaciones) if estaciones is not None else list(aemet_client.ESTACIONES_OBSERVACION)
+            llamadas.append([fecha, pedidas])
+            return [{"fecha": fecha, "indicativo": e, "velmedia": 3.0, "racha": 8.0} for e in pedidas]
+
+        original_descarga = aemet_client.download_aemet_diario
+        original_sleep = scheduler_module.time.sleep
+        aemet_client.download_aemet_diario = descargar
+        scheduler_module.time.sleep = lambda segundos: None
+        try:
+            scheduler_module.SchedulerService().backfill_aemet_diario(
+                days=request["dias"], hoy=date.fromisoformat(request["hoy"])
+            )
+        finally:
+            aemet_client.download_aemet_diario = original_descarga
+            scheduler_module.time.sleep = original_sleep
+        return llamadas
+
+    if accion == "aemet_download_estaciones":
+        # Spec 026 (D-26-2): descarga de AEMET con lista de estaciones opcional.
+        from app.services import aemet_client
+
+        pedidas = []
+
+        class _Respuesta:
+            def __init__(self, cuerpo):
+                self.status_code = 200
+                self._cuerpo = cuerpo
+
+            def json(self):
+                return self._cuerpo
+
+        class _Sesion:
+            def get(self, url, **kwargs):
+                if "/estacion/" in url:
+                    estacion = url.rsplit("/", 1)[-1]
+                    pedidas.append(estacion)
+                    return _Respuesta({"datos": f"https://datos.test/{estacion}"})
+                estacion = url.rsplit("/", 1)[-1]
+                return _Respuesta([{
+                    "fecha": request["fecha"], "indicativo": estacion,
+                    "velmedia": "3,0", "racha": "8,0",
+                }])
+
+        aemet_client.AEMET_API_KEY = "clave-de-prueba"
+        argumentos = {"session": _Sesion(), "sleeper": lambda segundos: None}
+        if "estaciones" in request:
+            argumentos["estaciones"] = request["estaciones"]
+        filas = aemet_client.download_aemet_diario(request["fecha"], **argumentos)
+        return {"pedidas": pedidas, "filas": len(filas)}
+
     if accion == "dump_seed":
         # Spec 024 (D-24-5): arranque desde el volcado versionado.
         import logging
