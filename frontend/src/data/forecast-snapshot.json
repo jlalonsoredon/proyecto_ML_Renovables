@@ -1,39 +1,39 @@
 {
   "schema_version": 1,
-  "version": "2026-12-04T102839Z",
-  "fecha_generacion": "2026-12-04T11:28:39+01:00",
-  "fecha_objetivo": "2026-12-05",
-  "fecha_emision": "2026-12-04",
-  "fecha_observacion": "2026-12-03",
+  "version": "2026-12-05T062830Z",
+  "fecha_generacion": "2026-12-05T07:28:30+01:00",
+  "fecha_objetivo": "2026-12-06",
+  "fecha_emision": "2026-12-05",
+  "fecha_observacion": "2026-12-04",
   "prediccion": {
-    "fecha": "2026-12-05",
-    "prediccionMWh": 71595.0,
+    "fecha": "2026-12-06",
+    "prediccionMWh": 59418.0,
     "modelo": "Linear Regression",
     "features": {
-      "velmedia": 2.132857142857143,
-      "racha": 7.420571428571428
+      "velmedia": 4.0677142857142865,
+      "racha": 7.539571428571429
     },
     "n_variables": 19,
     "vector_entrada": {
-      "velmedia": 2.132857142857143,
-      "racha": 7.420571428571428,
+      "velmedia": 4.0677142857142865,
+      "racha": 7.539571428571429,
       "mes": 12.0,
-      "dia_semana": 5.0,
-      "dia_año": 339.0,
-      "eolica_lag1": 42720.3,
-      "eolica_lag2": 59278.4,
-      "eolica_lag3": 55948.5,
-      "eolica_lag7": 143174.8,
-      "vel_ma3": 1.9675714285714285,
-      "vel_ma7": 1.5650952380952383,
-      "vel_ma14": 2.4292142857142855,
-      "racha_ma3": 6.060428571428571,
-      "racha_ma7": 5.510585034013606,
-      "racha_ma14": 7.896244897959185,
-      "eolica_ma7": 71407.65714285715,
-      "sol_lag1": 6.8046900841075075,
-      "tmed_lag1": 11.35,
-      "eolica_prev": 65483.3
+      "dia_semana": 6.0,
+      "dia_año": 340.0,
+      "eolica_lag1": 42169.2,
+      "eolica_lag2": 42720.3,
+      "eolica_lag3": 59278.4,
+      "eolica_lag7": 81945.4,
+      "vel_ma3": 2.662095238095238,
+      "vel_ma7": 2.011108843537415,
+      "vel_ma14": 2.4567448979591835,
+      "racha_ma3": 6.607047619047619,
+      "racha_ma7": 5.853748299319727,
+      "racha_ma14": 7.532826530612247,
+      "eolica_ma7": 56978.28571428572,
+      "sol_lag1": 8.156833333333333,
+      "tmed_lag1": 9.349999999999998,
+      "eolica_prev": 57801.01666666666
     },
     "origenes": {
       "velmedia": "prevision",
@@ -54,36 +54,12 @@
       "eolica_ma7": "observacion",
       "sol_lag1": "estimada",
       "tmed_lag1": "prevision",
-      "eolica_prev": "prevision"
+      "eolica_prev": "estimada"
     },
-    "fecha_emision": "2026-12-04",
-    "emitida_en": "2026-12-04T11:30:56.045949+01:00"
+    "fecha_emision": "2026-12-05",
+    "emitida_en": "2026-12-05T07:33:02.285739+01:00"
   },
   "historico": [
-    {
-      "fecha": "2026-10-21",
-      "eolica": 159311.9,
-      "aemet": {
-        "velmedia": 2.92,
-        "racha": 9.32,
-        "sol": 8.4,
-        "tmed": 16.58,
-        "origen": {
-          "velmedia": "observacion",
-          "racha": "observacion",
-          "sol": "observacion",
-          "tmed": "observacion"
-        }
-      },
-      "prediccion": {
-        "mwh": null,
-        "gwh": null,
-        "fecha_emision": null,
-        "emitida_en": null,
-        "modelo": null,
-        "n_variables": null
-      }
-    },
     {
       "fecha": "2026-10-22",
       "eolica": 119248.9,
@@ -1048,15 +1024,15 @@
       "fecha": "2026-12-01",
       "eolica": 55948.5,
       "aemet": {
-        "velmedia": 0.79,
-        "racha": 3.65,
-        "sol": null,
-        "tmed": null,
+        "velmedia": 1.38,
+        "racha": 4.7,
+        "sol": 4.64,
+        "tmed": 9.54,
         "origen": {
-          "velmedia": "prevision",
-          "racha": "prevision",
-          "sol": null,
-          "tmed": null
+          "velmedia": "observacion",
+          "racha": "observacion",
+          "sol": "observacion",
+          "tmed": "observacion"
         }
       },
       "prediccion": {
@@ -1118,7 +1094,7 @@
     },
     {
       "fecha": "2026-12-04",
-      "eolica": null,
+      "eolica": 42169.2,
       "aemet": {
         "velmedia": 1.93,
         "racha": 5.3,
@@ -1139,11 +1115,34 @@
         "modelo": "Linear Regression",
         "n_variables": 19
       }
+    },
+    {
+      "fecha": "2026-12-05",
+      "eolica": null,
+      "aemet": {
+        "velmedia": 1.98,
+        "racha": 6.98,
+        "sol": null,
+        "tmed": null,
+        "origen": {
+          "velmedia": "prevision",
+          "racha": "prevision",
+          "sol": null,
+          "tmed": null
+        }
+      },
+      "prediccion": {
+        "mwh": 71595.15,
+        "gwh": 71.6,
+        "fecha_emision": "2026-12-04",
+        "emitida_en": "2026-12-04T11:30:56.045949+01:00",
+        "modelo": "Linear Regression",
+        "n_variables": 19
+      }
     }
   ],
   "grafico": {
     "fechas_hist": [
-      "2026-11-04",
       "2026-11-05",
       "2026-11-06",
       "2026-11-07",
@@ -1172,10 +1171,10 @@
       "2026-11-30",
       "2026-12-01",
       "2026-12-02",
-      "2026-12-03"
+      "2026-12-03",
+      "2026-12-04"
     ],
     "real_gwh": [
-      79.87,
       34.82,
       25.2,
       56.63,
@@ -1204,10 +1203,10 @@
       49.03,
       55.95,
       59.28,
-      42.72
+      42.72,
+      42.17
     ],
     "pred_gwh": [
-      null,
       null,
       null,
       null,
@@ -1236,74 +1235,74 @@
       50.38,
       62.03,
       76.13,
-      57.11
+      57.11,
+      45.3
     ],
     "vel_norm": [
-      -0.761,
-      -0.585,
-      -0.93,
-      -0.508,
-      0.642,
-      0.619,
-      0.673,
-      0.696,
-      1.141,
-      -0.362,
-      0.22,
-      0.266,
-      0.174,
-      2.138,
-      1.77,
-      1.716,
+      -0.604,
+      -0.956,
+      -0.526,
+      0.646,
+      0.623,
+      0.677,
+      0.701,
+      1.154,
       -0.378,
-      -0.102,
-      0.711,
-      -0.186,
-      0.159,
-      1.179,
-      0.274,
-      -1.068,
-      -0.531,
-      -1.39,
-      -0.93,
-      -1.843,
-      -1.766,
-      -1.037
+      0.216,
+      0.263,
+      0.169,
+      2.17,
+      1.795,
+      1.74,
+      -0.393,
+      -0.112,
+      0.716,
+      -0.198,
+      0.154,
+      1.193,
+      0.271,
+      -1.097,
+      -0.55,
+      -1.425,
+      -0.956,
+      -1.425,
+      -1.808,
+      -1.065,
+      -0.995
     ],
     "racha_norm": [
-      -0.704,
-      -0.598,
-      -1.051,
-      -0.655,
-      0.211,
-      1.16,
-      0.734,
-      1.247,
-      1.052,
-      -0.229,
-      0.167,
-      -0.066,
-      0.379,
-      1.546,
-      1.654,
-      1.711,
-      -0.357,
-      0.612,
-      0.813,
-      -0.745,
-      0.647,
-      1.079,
-      0.023,
-      -0.956,
-      -0.791,
-      -1.22,
-      -0.97,
-      -1.79,
-      -1.605,
-      -1.298
+      -0.583,
+      -1.034,
+      -0.64,
+      0.221,
+      1.165,
+      0.742,
+      1.251,
+      1.057,
+      -0.216,
+      0.178,
+      -0.054,
+      0.388,
+      1.548,
+      1.656,
+      1.713,
+      -0.343,
+      0.62,
+      0.82,
+      -0.729,
+      0.655,
+      1.084,
+      0.035,
+      -0.939,
+      -0.775,
+      -1.201,
+      -0.953,
+      -1.484,
+      -1.584,
+      -1.279,
+      -1.322
     ],
     "vel_ms": [
-      2.2,
       2.43,
       1.98,
       2.53,
@@ -1330,12 +1329,12 @@
       2.5,
       1.38,
       1.98,
-      0.79,
+      1.38,
       0.89,
-      1.84
+      1.84,
+      1.93
     ],
     "racha_ms": [
-      7.65,
       8.04,
       6.37,
       7.83,
@@ -1362,9 +1361,10 @@
       7.33,
       5.75,
       6.67,
-      3.65,
+      4.7,
       4.33,
-      5.46
+      5.46,
+      5.3
     ],
     "vel_origen": [
       "observacion",
@@ -1431,37 +1431,37 @@
       "prevision"
     ],
     "manana": {
-      "fecha": "2026-12-05",
-      "pred_gwh": 71.6,
+      "fecha": "2026-12-06",
+      "pred_gwh": 59.42,
       "es_fallback": false,
       "estado": "disponible",
-      "vel_norm": -0.813,
-      "racha_norm": -0.766,
-      "velmedia": 2.1,
-      "racha": 7.4,
-      "prediccion_mwh": 71595.15298900867,
+      "vel_norm": 0.675,
+      "racha_norm": -0.718,
+      "velmedia": 4.1,
+      "racha": 7.5,
+      "prediccion_mwh": 59418.29402688044,
       "modelo": "Linear Regression",
       "n_variables": 19,
       "vector_entrada": {
-        "velmedia": 2.132857142857143,
-        "racha": 7.420571428571428,
+        "velmedia": 4.0677142857142865,
+        "racha": 7.539571428571429,
         "mes": 12.0,
-        "dia_semana": 5.0,
-        "dia_año": 339.0,
-        "eolica_lag1": 42720.3,
-        "eolica_lag2": 59278.4,
-        "eolica_lag3": 55948.5,
-        "eolica_lag7": 143174.8,
-        "vel_ma3": 1.9675714285714285,
-        "vel_ma7": 1.5650952380952383,
-        "vel_ma14": 2.4292142857142855,
-        "racha_ma3": 6.060428571428571,
-        "racha_ma7": 5.510585034013606,
-        "racha_ma14": 7.896244897959185,
-        "eolica_ma7": 71407.65714285715,
-        "sol_lag1": 6.8046900841075075,
-        "tmed_lag1": 11.35,
-        "eolica_prev": 65483.3
+        "dia_semana": 6.0,
+        "dia_año": 340.0,
+        "eolica_lag1": 42169.2,
+        "eolica_lag2": 42720.3,
+        "eolica_lag3": 59278.4,
+        "eolica_lag7": 81945.4,
+        "vel_ma3": 2.662095238095238,
+        "vel_ma7": 2.011108843537415,
+        "vel_ma14": 2.4567448979591835,
+        "racha_ma3": 6.607047619047619,
+        "racha_ma7": 5.853748299319727,
+        "racha_ma14": 7.532826530612247,
+        "eolica_ma7": 56978.28571428572,
+        "sol_lag1": 8.156833333333333,
+        "tmed_lag1": 9.349999999999998,
+        "eolica_prev": 57801.01666666666
       },
       "origenes": {
         "velmedia": "prevision",
@@ -1482,10 +1482,10 @@
         "eolica_ma7": "observacion",
         "sol_lag1": "estimada",
         "tmed_lag1": "prevision",
-        "eolica_prev": "prevision"
+        "eolica_prev": "estimada"
       },
-      "fecha_emision": "2026-12-04",
-      "emitida_en": "2026-12-04T11:30:56.045949+01:00"
+      "fecha_emision": "2026-12-05",
+      "emitida_en": "2026-12-05T07:33:02.285739+01:00"
     },
     "predicciones_propias": [
       {
@@ -2881,8 +2881,8 @@
           "tmed_lag1": "prevision",
           "eolica_prev": "prevision"
         },
-        "real_mwh": null,
-        "error_mwh": null
+        "real_mwh": 42169.2,
+        "error_mwh": -3126.1229040406324
       },
       {
         "fecha_objetivo": "2026-12-05",
@@ -2935,6 +2935,58 @@
         },
         "real_mwh": null,
         "error_mwh": null
+      },
+      {
+        "fecha_objetivo": "2026-12-06",
+        "fecha_emision": "2026-12-05",
+        "emitida_en": "2026-12-05T07:33:02.285739+01:00",
+        "prediccion_mwh": 59418.29402688044,
+        "modelo": "Linear Regression",
+        "n_variables": 19,
+        "vector_entrada": {
+          "velmedia": 4.0677142857142865,
+          "racha": 7.539571428571429,
+          "mes": 12.0,
+          "dia_semana": 6.0,
+          "dia_año": 340.0,
+          "eolica_lag1": 42169.2,
+          "eolica_lag2": 42720.3,
+          "eolica_lag3": 59278.4,
+          "eolica_lag7": 81945.4,
+          "vel_ma3": 2.662095238095238,
+          "vel_ma7": 2.011108843537415,
+          "vel_ma14": 2.4567448979591835,
+          "racha_ma3": 6.607047619047619,
+          "racha_ma7": 5.853748299319727,
+          "racha_ma14": 7.532826530612247,
+          "eolica_ma7": 56978.28571428572,
+          "sol_lag1": 8.156833333333333,
+          "tmed_lag1": 9.349999999999998,
+          "eolica_prev": 57801.01666666666
+        },
+        "origenes": {
+          "velmedia": "prevision",
+          "racha": "prevision",
+          "mes": "observacion",
+          "dia_semana": "observacion",
+          "dia_año": "observacion",
+          "eolica_lag1": "observacion",
+          "eolica_lag2": "observacion",
+          "eolica_lag3": "observacion",
+          "eolica_lag7": "observacion",
+          "vel_ma3": "prevision",
+          "vel_ma7": "mixta",
+          "vel_ma14": "mixta",
+          "racha_ma3": "prevision",
+          "racha_ma7": "mixta",
+          "racha_ma14": "mixta",
+          "eolica_ma7": "observacion",
+          "sol_lag1": "estimada",
+          "tmed_lag1": "prevision",
+          "eolica_prev": "estimada"
+        },
+        "real_mwh": null,
+        "error_mwh": null
       }
     ],
     "avisos": [
@@ -2943,204 +2995,6 @@
   },
   "archivo_previsiones": {
     "aemet": [
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "Borja (Zaragoza)",
-        "uso": "eolica",
-        "elaborado": "2026-11-14T12:43:08+00:00",
-        "capturado_en": "2026-11-14T19:02:52.393259+00:00",
-        "viento_ms": 2.778,
-        "racha_ms": 10.278,
-        "tmed": 15.875,
-        "sol": 0.7575
-      },
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "Borja (Zaragoza)",
-        "uso": "eolica",
-        "elaborado": "2026-11-14T18:05:11+00:00",
-        "capturado_en": "2026-11-14T19:19:02.375220+00:00",
-        "viento_ms": 1.389,
-        "racha_ms": 7.778,
-        "tmed": 15.0,
-        "sol": null
-      },
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "Briviesca (Burgos)",
-        "uso": "eolica",
-        "elaborado": "2026-11-14T12:43:08+00:00",
-        "capturado_en": "2026-11-14T19:19:02.375220+00:00",
-        "viento_ms": 4.861,
-        "racha_ms": 9.722,
-        "tmed": 10.5,
-        "sol": 0.44999999999999996
-      },
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "Chiprana (Zaragoza)",
-        "uso": "solar",
-        "elaborado": "2026-11-14T12:43:08+00:00",
-        "capturado_en": "2026-11-14T19:02:52.393259+00:00",
-        "viento_ms": 1.736,
-        "racha_ms": 11.111,
-        "tmed": 16.5625,
-        "sol": 2.14
-      },
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "Chiprana (Zaragoza)",
-        "uso": "solar",
-        "elaborado": "2026-11-14T18:05:11+00:00",
-        "capturado_en": "2026-11-14T19:19:02.375220+00:00",
-        "viento_ms": 1.042,
-        "racha_ms": 13.056,
-        "tmed": 16.0,
-        "sol": null
-      },
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "Don Rodrigo (Sevilla)",
-        "uso": "solar",
-        "elaborado": "2026-11-14T12:43:08+00:00",
-        "capturado_en": "2026-11-14T19:19:02.375220+00:00",
-        "viento_ms": 2.778,
-        "racha_ms": 9.444,
-        "tmed": 18.0,
-        "sol": 3.385
-      },
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "El Andévalo (Huelva)",
-        "uso": "eolica",
-        "elaborado": "2026-11-14T12:43:08+00:00",
-        "capturado_en": "2026-11-14T19:19:02.375220+00:00",
-        "viento_ms": 1.736,
-        "racha_ms": 8.333,
-        "tmed": 17.5,
-        "sol": 6.879166666666667
-      },
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "Francisco Pizarro (Cáceres)",
-        "uso": "solar",
-        "elaborado": "2026-11-14T12:43:08+00:00",
-        "capturado_en": "2026-11-14T19:02:52.393259+00:00",
-        "viento_ms": 3.819,
-        "racha_ms": 11.111,
-        "tmed": 13.375,
-        "sol": 1.6333333333333326
-      },
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "Francisco Pizarro (Cáceres)",
-        "uso": "solar",
-        "elaborado": "2026-11-14T18:05:11+00:00",
-        "capturado_en": "2026-11-14T19:19:02.375220+00:00",
-        "viento_ms": 2.778,
-        "racha_ms": 10.0,
-        "tmed": 13.5,
-        "sol": null
-      },
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "Gecama (Cuenca)",
-        "uso": "eolica",
-        "elaborado": "2026-11-14T12:43:08+00:00",
-        "capturado_en": "2026-11-14T19:19:02.375220+00:00",
-        "viento_ms": 4.514,
-        "racha_ms": 10.417,
-        "tmed": 10.5,
-        "sol": 0.08
-      },
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "Gecama (Cuenca)",
-        "uso": "eolica",
-        "elaborado": "2026-11-14T18:05:11+00:00",
-        "capturado_en": "2026-11-14T19:11:41.813700+00:00",
-        "viento_ms": 3.472,
-        "racha_ms": 10.0,
-        "tmed": 10.5,
-        "sol": null
-      },
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "La Muela (Zaragoza)",
-        "uso": "eolica",
-        "elaborado": "2026-11-14T12:43:08+00:00",
-        "capturado_en": "2026-11-14T19:19:02.375220+00:00",
-        "viento_ms": 2.778,
-        "racha_ms": 8.333,
-        "tmed": 13.5,
-        "sol": 0.48999999999999994
-      },
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "Maranchón (Guadalaj.)",
-        "uso": "eolica",
-        "elaborado": "2026-11-14T12:43:08+00:00",
-        "capturado_en": "2026-11-14T19:02:52.393259+00:00",
-        "viento_ms": 3.125,
-        "racha_ms": 9.444,
-        "tmed": 9.9375,
-        "sol": 0.10799999999999983
-      },
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "Maranchón (Guadalaj.)",
-        "uso": "eolica",
-        "elaborado": "2026-11-14T18:05:11+00:00",
-        "capturado_en": "2026-11-14T19:19:02.375220+00:00",
-        "viento_ms": 2.431,
-        "racha_ms": 10.0,
-        "tmed": 10.0,
-        "sol": null
-      },
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "Mula (Murcia)",
-        "uso": "solar",
-        "elaborado": "2026-11-14T12:43:08+00:00",
-        "capturado_en": "2026-11-14T19:02:52.393259+00:00",
-        "viento_ms": 4.167,
-        "racha_ms": 9.722,
-        "tmed": 19.1875,
-        "sol": 8.186666666666667
-      },
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "Mula (Murcia)",
-        "uso": "solar",
-        "elaborado": "2026-11-14T18:05:11+00:00",
-        "capturado_en": "2026-11-14T19:19:02.375220+00:00",
-        "viento_ms": 3.125,
-        "racha_ms": 9.722,
-        "tmed": 18.0,
-        "sol": null
-      },
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "Núñez de Balboa (Badajoz)",
-        "uso": "solar",
-        "elaborado": "2026-11-14T12:43:08+00:00",
-        "capturado_en": "2026-11-14T19:19:02.375220+00:00",
-        "viento_ms": 3.819,
-        "racha_ms": 10.278,
-        "tmed": 14.4375,
-        "sol": 1.2841666666666653
-      },
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "Tarifa (Cádiz)",
-        "uso": "eolica",
-        "elaborado": "2026-11-14T12:43:08+00:00",
-        "capturado_en": "2026-11-14T19:19:02.375220+00:00",
-        "viento_ms": 2.431,
-        "racha_ms": 9.722,
-        "tmed": 18.0,
-        "sol": 4.818333333333334
-      },
       {
         "objetivo": "2026-11-15",
         "ubicacion": "Borja (Zaragoza)",
@@ -6753,8 +6607,8 @@
         "objetivo": "2026-12-04",
         "ubicacion": "Borja (Zaragoza)",
         "uso": "eolica",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-04T08:03:09+00:00",
+        "capturado_en": "2026-12-04T10:29:02.626983+00:00",
         "viento_ms": 0.694,
         "racha_ms": 3.611,
         "tmed": 7.6875,
@@ -6762,10 +6616,21 @@
       },
       {
         "objetivo": "2026-12-04",
+        "ubicacion": "Borja (Zaragoza)",
+        "uso": "eolica",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 0.347,
+        "racha_ms": 1.944,
+        "tmed": 7.5,
+        "sol": null
+      },
+      {
+        "objetivo": "2026-12-04",
         "ubicacion": "Briviesca (Burgos)",
         "uso": "eolica",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-04T08:03:09+00:00",
+        "capturado_en": "2026-12-04T10:29:02.626983+00:00",
         "viento_ms": 1.389,
         "racha_ms": 4.167,
         "tmed": 3.25,
@@ -6773,10 +6638,21 @@
       },
       {
         "objetivo": "2026-12-04",
+        "ubicacion": "Briviesca (Burgos)",
+        "uso": "eolica",
+        "elaborado": "2026-12-05T05:59:09",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 0.347,
+        "racha_ms": 2.222,
+        "tmed": 3.5,
+        "sol": null
+      },
+      {
+        "objetivo": "2026-12-04",
         "ubicacion": "Chiprana (Zaragoza)",
         "uso": "solar",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-04T08:03:09+00:00",
+        "capturado_en": "2026-12-04T10:29:02.626983+00:00",
         "viento_ms": 0.347,
         "racha_ms": 2.5,
         "tmed": 10.0,
@@ -6784,10 +6660,21 @@
       },
       {
         "objetivo": "2026-12-04",
+        "ubicacion": "Chiprana (Zaragoza)",
+        "uso": "solar",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 0.0,
+        "racha_ms": 1.667,
+        "tmed": 9.0,
+        "sol": null
+      },
+      {
+        "objetivo": "2026-12-04",
         "ubicacion": "Don Rodrigo (Sevilla)",
         "uso": "solar",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-04T08:03:09+00:00",
+        "capturado_en": "2026-12-04T10:29:02.626983+00:00",
         "viento_ms": 2.431,
         "racha_ms": 6.667,
         "tmed": 14.875,
@@ -6795,10 +6682,21 @@
       },
       {
         "objetivo": "2026-12-04",
+        "ubicacion": "Don Rodrigo (Sevilla)",
+        "uso": "solar",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 0.694,
+        "racha_ms": 3.611,
+        "tmed": 14.0,
+        "sol": null
+      },
+      {
+        "objetivo": "2026-12-04",
         "ubicacion": "El Andévalo (Huelva)",
         "uso": "eolica",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-04T08:03:09+00:00",
+        "capturado_en": "2026-12-04T10:29:02.626983+00:00",
         "viento_ms": 1.736,
         "racha_ms": 5.278,
         "tmed": 14.75,
@@ -6806,10 +6704,21 @@
       },
       {
         "objetivo": "2026-12-04",
+        "ubicacion": "El Andévalo (Huelva)",
+        "uso": "eolica",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 0.694,
+        "racha_ms": 3.056,
+        "tmed": 14.0,
+        "sol": null
+      },
+      {
+        "objetivo": "2026-12-04",
         "ubicacion": "Francisco Pizarro (Cáceres)",
         "uso": "solar",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-04T08:03:09+00:00",
+        "capturado_en": "2026-12-04T10:29:02.626983+00:00",
         "viento_ms": 2.431,
         "racha_ms": 6.389,
         "tmed": 8.0625,
@@ -6819,8 +6728,8 @@
         "objetivo": "2026-12-04",
         "ubicacion": "Gecama (Cuenca)",
         "uso": "eolica",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-04T08:03:09+00:00",
+        "capturado_en": "2026-12-04T10:29:02.626983+00:00",
         "viento_ms": 2.778,
         "racha_ms": 6.667,
         "tmed": 8.3125,
@@ -6828,10 +6737,21 @@
       },
       {
         "objetivo": "2026-12-04",
+        "ubicacion": "Gecama (Cuenca)",
+        "uso": "eolica",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 1.389,
+        "racha_ms": 4.444,
+        "tmed": 8.5,
+        "sol": null
+      },
+      {
+        "objetivo": "2026-12-04",
         "ubicacion": "La Muela (Zaragoza)",
         "uso": "eolica",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-04T08:03:09+00:00",
+        "capturado_en": "2026-12-04T10:29:02.626983+00:00",
         "viento_ms": 1.042,
         "racha_ms": 3.333,
         "tmed": 6.3125,
@@ -6839,10 +6759,21 @@
       },
       {
         "objetivo": "2026-12-04",
+        "ubicacion": "La Muela (Zaragoza)",
+        "uso": "eolica",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 0.347,
+        "racha_ms": 3.056,
+        "tmed": 6.0,
+        "sol": null
+      },
+      {
+        "objetivo": "2026-12-04",
         "ubicacion": "Maranchón (Guadalaj.)",
         "uso": "eolica",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-04T08:03:09+00:00",
+        "capturado_en": "2026-12-04T10:29:02.626983+00:00",
         "viento_ms": 0.0,
         "racha_ms": 3.611,
         "tmed": 5.625,
@@ -6850,10 +6781,21 @@
       },
       {
         "objetivo": "2026-12-04",
+        "ubicacion": "Maranchón (Guadalaj.)",
+        "uso": "eolica",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 0.0,
+        "racha_ms": 1.944,
+        "tmed": 4.5,
+        "sol": null
+      },
+      {
+        "objetivo": "2026-12-04",
         "ubicacion": "Mula (Murcia)",
         "uso": "solar",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-04T08:03:09+00:00",
+        "capturado_en": "2026-12-04T10:29:02.626983+00:00",
         "viento_ms": 2.083,
         "racha_ms": 5.833,
         "tmed": 12.875,
@@ -6861,10 +6803,21 @@
       },
       {
         "objetivo": "2026-12-04",
+        "ubicacion": "Mula (Murcia)",
+        "uso": "solar",
+        "elaborado": "2026-12-05T05:59:09",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 1.389,
+        "racha_ms": 3.333,
+        "tmed": 13.0,
+        "sol": null
+      },
+      {
+        "objetivo": "2026-12-04",
         "ubicacion": "Núñez de Balboa (Badajoz)",
         "uso": "solar",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-04T08:03:09+00:00",
+        "capturado_en": "2026-12-04T10:29:02.626983+00:00",
         "viento_ms": 1.736,
         "racha_ms": 5.278,
         "tmed": 10.9375,
@@ -6872,56 +6825,78 @@
       },
       {
         "objetivo": "2026-12-04",
+        "ubicacion": "Núñez de Balboa (Badajoz)",
+        "uso": "solar",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 1.042,
+        "racha_ms": 2.778,
+        "tmed": 10.5,
+        "sol": null
+      },
+      {
+        "objetivo": "2026-12-04",
         "ubicacion": "Tarifa (Cádiz)",
         "uso": "eolica",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-04T08:03:09+00:00",
+        "capturado_en": "2026-12-04T10:29:02.626983+00:00",
         "viento_ms": 5.903,
         "racha_ms": 10.417,
         "tmed": 17.25,
         "sol": 1.998333333333334
       },
       {
+        "objetivo": "2026-12-04",
+        "ubicacion": "Tarifa (Cádiz)",
+        "uso": "eolica",
+        "elaborado": "2026-12-05T05:59:09",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 2.431,
+        "racha_ms": 9.167,
+        "tmed": 17.0,
+        "sol": null
+      },
+      {
         "objetivo": "2026-12-05",
         "ubicacion": "Borja (Zaragoza)",
         "uso": "eolica",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
-        "viento_ms": 4.167,
-        "racha_ms": 10.0,
-        "tmed": 7.791666666666667,
-        "sol": 7.2666666666666675
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 3.819,
+        "racha_ms": 9.444,
+        "tmed": 7.5,
+        "sol": 8.266666666666666
       },
       {
         "objetivo": "2026-12-05",
         "ubicacion": "Briviesca (Burgos)",
         "uso": "eolica",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
-        "viento_ms": 1.736,
-        "racha_ms": 6.944,
-        "tmed": 4.625,
-        "sol": 0.47650000000000015
+        "elaborado": "2026-12-05T05:59:09",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 1.042,
+        "racha_ms": 7.222,
+        "tmed": 4.291666666666667,
+        "sol": 0.7425000000000002
       },
       {
         "objetivo": "2026-12-05",
         "ubicacion": "Chiprana (Zaragoza)",
         "uso": "solar",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
-        "viento_ms": 2.431,
-        "racha_ms": 5.278,
-        "tmed": 7.75,
-        "sol": 4.866666666666665
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 2.083,
+        "racha_ms": 5.0,
+        "tmed": 7.333333333333333,
+        "sol": 5.216666666666666
       },
       {
         "objetivo": "2026-12-05",
         "ubicacion": "Don Rodrigo (Sevilla)",
         "uso": "solar",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
         "viento_ms": 1.042,
-        "racha_ms": 5.833,
+        "racha_ms": 4.444,
         "tmed": 12.375,
         "sol": 9.133333333333333
       },
@@ -6929,19 +6904,19 @@
         "objetivo": "2026-12-05",
         "ubicacion": "El Andévalo (Huelva)",
         "uso": "eolica",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
         "viento_ms": 1.736,
-        "racha_ms": 5.556,
-        "tmed": 12.791666666666666,
-        "sol": 9.048333333333334
+        "racha_ms": 4.444,
+        "tmed": 12.875,
+        "sol": 8.598333333333334
       },
       {
         "objetivo": "2026-12-05",
         "ubicacion": "Francisco Pizarro (Cáceres)",
         "uso": "solar",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-04T08:03:09+00:00",
+        "capturado_en": "2026-12-04T10:29:02.626983+00:00",
         "viento_ms": 1.042,
         "racha_ms": 3.333,
         "tmed": 7.125,
@@ -6951,77 +6926,202 @@
         "objetivo": "2026-12-05",
         "ubicacion": "Gecama (Cuenca)",
         "uso": "eolica",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
-        "viento_ms": 1.042,
-        "racha_ms": 6.389,
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 1.389,
+        "racha_ms": 5.833,
         "tmed": 5.75,
-        "sol": 7.028666666666665
+        "sol": 7.435
       },
       {
         "objetivo": "2026-12-05",
         "ubicacion": "La Muela (Zaragoza)",
         "uso": "eolica",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
         "viento_ms": 2.083,
-        "racha_ms": 9.722,
-        "tmed": 7.458333333333333,
+        "racha_ms": 8.889,
+        "tmed": 7.625,
         "sol": 8.378333333333332
       },
       {
         "objetivo": "2026-12-05",
         "ubicacion": "Maranchón (Guadalaj.)",
         "uso": "eolica",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
         "viento_ms": 0.347,
         "racha_ms": 3.611,
         "tmed": 3.5416666666666665,
-        "sol": 5.928333333333334
+        "sol": 7.067333333333334
       },
       {
         "objetivo": "2026-12-05",
         "ubicacion": "Mula (Murcia)",
         "uso": "solar",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
+        "elaborado": "2026-12-05T05:59:09",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
         "viento_ms": 2.083,
-        "racha_ms": 5.278,
-        "tmed": 10.791666666666666,
-        "sol": 8.651666666666666
+        "racha_ms": 5.0,
+        "tmed": 10.875,
+        "sol": 8.651666666666667
       },
       {
         "objetivo": "2026-12-05",
         "ubicacion": "Núñez de Balboa (Badajoz)",
         "uso": "solar",
-        "elaborado": "2026-12-04T09:03:09",
-        "capturado_en": "2026-12-04T11:29:02.626983+01:00",
-        "viento_ms": 1.389,
-        "racha_ms": 5.556,
-        "tmed": 8.833333333333334,
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 2.083,
+        "racha_ms": 5.833,
+        "tmed": 9.041666666666666,
         "sol": 8.648333333333333
       },
       {
         "objetivo": "2026-12-05",
         "ubicacion": "Tarifa (Cádiz)",
         "uso": "eolica",
+        "elaborado": "2026-12-05T05:59:09",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 3.472,
+        "racha_ms": 9.444,
+        "tmed": 15.958333333333334,
+        "sol": 4.804166666666667
+      },
+      {
+        "objetivo": "2026-12-06",
+        "ubicacion": "Borja (Zaragoza)",
+        "uso": "eolica",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 3.472,
+        "racha_ms": 6.944,
+        "tmed": 7.578947368421052,
+        "sol": 9.025833333333333
+      },
+      {
+        "objetivo": "2026-12-06",
+        "ubicacion": "Briviesca (Burgos)",
+        "uso": "eolica",
+        "elaborado": "2026-12-05T05:59:09",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 5.556,
+        "racha_ms": 9.722,
+        "tmed": 4.578947368421052,
+        "sol": 4.02
+      },
+      {
+        "objetivo": "2026-12-06",
+        "ubicacion": "Chiprana (Zaragoza)",
+        "uso": "solar",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 2.778,
+        "racha_ms": 5.278,
+        "tmed": 7.631578947368421,
+        "sol": 8.202499999999999
+      },
+      {
+        "objetivo": "2026-12-06",
+        "ubicacion": "Don Rodrigo (Sevilla)",
+        "uso": "solar",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 2.083,
+        "racha_ms": 5.556,
+        "tmed": 11.263157894736842,
+        "sol": 9.530026613395362
+      },
+      {
+        "objetivo": "2026-12-06",
+        "ubicacion": "El Andévalo (Huelva)",
+        "uso": "eolica",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 2.778,
+        "racha_ms": 3.611,
+        "tmed": 11.473684210526315,
+        "sol": 8.416666666666668
+      },
+      {
+        "objetivo": "2026-12-06",
+        "ubicacion": "Francisco Pizarro (Cáceres)",
+        "uso": "solar",
         "elaborado": "2026-12-04T09:03:09",
         "capturado_en": "2026-12-04T11:29:02.626983+01:00",
-        "viento_ms": 3.819,
-        "racha_ms": 9.722,
-        "tmed": 15.833333333333334,
-        "sol": 4.176000000000001
+        "viento_ms": 5.556,
+        "racha_ms": 3.333,
+        "tmed": 8.0,
+        "sol": 9.303211214418383
+      },
+      {
+        "objetivo": "2026-12-06",
+        "ubicacion": "Gecama (Cuenca)",
+        "uso": "eolica",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 5.556,
+        "racha_ms": 8.889,
+        "tmed": 3.8421052631578947,
+        "sol": 1.9500000000000004
+      },
+      {
+        "objetivo": "2026-12-06",
+        "ubicacion": "La Muela (Zaragoza)",
+        "uso": "eolica",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 4.167,
+        "racha_ms": 6.667,
+        "tmed": 7.421052631578948,
+        "sol": 6.9925
+      },
+      {
+        "objetivo": "2026-12-06",
+        "ubicacion": "Maranchón (Guadalaj.)",
+        "uso": "eolica",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 4.167,
+        "racha_ms": 9.444,
+        "tmed": 3.3684210526315788,
+        "sol": 4.456833333333333
+      },
+      {
+        "objetivo": "2026-12-06",
+        "ubicacion": "Mula (Murcia)",
+        "uso": "solar",
+        "elaborado": "2026-12-05T05:59:09",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 2.778,
+        "racha_ms": 5.278,
+        "tmed": 9.052631578947368,
+        "sol": 0.11999999999999998
+      },
+      {
+        "objetivo": "2026-12-06",
+        "ubicacion": "Núñez de Balboa (Badajoz)",
+        "uso": "solar",
+        "elaborado": "2026-12-05T06:19:10",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 2.778,
+        "racha_ms": 7.5,
+        "tmed": 6.315789473684211,
+        "sol": 9.412910264234363
+      },
+      {
+        "objetivo": "2026-12-06",
+        "ubicacion": "Tarifa (Cádiz)",
+        "uso": "eolica",
+        "elaborado": "2026-12-05T05:59:09",
+        "capturado_en": "2026-12-05T07:30:13.193968+01:00",
+        "viento_ms": 2.778,
+        "racha_ms": 7.5,
+        "tmed": 13.789473684210526,
+        "sol": 2.9949999999999997
       }
     ],
     "ree": [
-      {
-        "objetivo": "2026-11-14",
-        "ubicacion": "peninsula",
-        "elaborado": "2026-11-13T09:50:30+00:00",
-        "capturado_en": "2026-11-13T15:59:28.921642+00:00",
-        "eolica_mwh": 217144.5
-      },
       {
         "objetivo": "2026-11-15",
         "ubicacion": "peninsula",
@@ -7158,102 +7258,14 @@
       {
         "objetivo": "2026-12-05",
         "ubicacion": "peninsula",
-        "elaborado": "2026-12-04T10:50:28+01:00",
-        "capturado_en": "2026-12-04T11:30:45.378738+01:00",
+        "elaborado": "2026-12-04T09:50:28+00:00",
+        "capturado_en": "2026-12-04T10:30:45.378738+00:00",
         "eolica_mwh": 65483.3
       }
     ]
   },
   "archivo_observaciones": {
     "aemet": [
-      {
-        "fecha": "2026-10-30",
-        "indicativo": "3013",
-        "velmedia": 0.8,
-        "racha": 3.9,
-        "sol": 6.2,
-        "tmed": 11.6
-      },
-      {
-        "fecha": "2026-10-30",
-        "indicativo": "3469A",
-        "velmedia": 1.1,
-        "racha": 3.9,
-        "sol": 2.5,
-        "tmed": 16.3
-      },
-      {
-        "fecha": "2026-10-30",
-        "indicativo": "4452",
-        "velmedia": 1.4,
-        "racha": 4.4,
-        "sol": 5.1,
-        "tmed": 17.4
-      },
-      {
-        "fecha": "2026-10-30",
-        "indicativo": "4589X",
-        "velmedia": 1.7,
-        "racha": 5.8,
-        "sol": null,
-        "tmed": 22.2
-      },
-      {
-        "fecha": "2026-10-30",
-        "indicativo": "5783",
-        "velmedia": 2.2,
-        "racha": 7.8,
-        "sol": 6.6,
-        "tmed": 22.0
-      },
-      {
-        "fecha": "2026-10-30",
-        "indicativo": "6001",
-        "velmedia": 9.4,
-        "racha": 16.4,
-        "sol": null,
-        "tmed": 21.0
-      },
-      {
-        "fecha": "2026-10-30",
-        "indicativo": "7228",
-        "velmedia": 0.8,
-        "racha": 7.8,
-        "sol": 8.0,
-        "tmed": 19.2
-      },
-      {
-        "fecha": "2026-10-30",
-        "indicativo": "8175",
-        "velmedia": 1.4,
-        "racha": 5.0,
-        "sol": 7.6,
-        "tmed": 15.4
-      },
-      {
-        "fecha": "2026-10-30",
-        "indicativo": "9031C",
-        "velmedia": 2.2,
-        "racha": 6.4,
-        "sol": null,
-        "tmed": 13.4
-      },
-      {
-        "fecha": "2026-10-30",
-        "indicativo": "9299X",
-        "velmedia": 1.1,
-        "racha": 3.9,
-        "sol": null,
-        "tmed": 14.6
-      },
-      {
-        "fecha": "2026-10-30",
-        "indicativo": "9434",
-        "velmedia": 1.7,
-        "racha": 5.3,
-        "sol": 10.1,
-        "tmed": 16.4
-      },
       {
         "fecha": "2026-10-31",
         "indicativo": "3013",
@@ -9901,10 +9913,92 @@
         "racha": 6.4,
         "sol": 8.7,
         "tmed": 9.8
+      },
+      {
+        "fecha": "2026-12-01",
+        "indicativo": "3013",
+        "velmedia": 1.4,
+        "racha": 5.8,
+        "sol": 5.8,
+        "tmed": 4.4
+      },
+      {
+        "fecha": "2026-12-01",
+        "indicativo": "3469A",
+        "velmedia": 1.1,
+        "racha": 5.0,
+        "sol": 0.3,
+        "tmed": 8.0
+      },
+      {
+        "fecha": "2026-12-01",
+        "indicativo": "4452",
+        "velmedia": 1.4,
+        "racha": 5.0,
+        "sol": 5.5,
+        "tmed": 10.3
+      },
+      {
+        "fecha": "2026-12-01",
+        "indicativo": "4589X",
+        "velmedia": 1.1,
+        "racha": 3.9,
+        "sol": null,
+        "tmed": 13.0
+      },
+      {
+        "fecha": "2026-12-01",
+        "indicativo": "5783",
+        "velmedia": 1.9,
+        "racha": 6.7,
+        "sol": 9.3,
+        "tmed": 12.2
+      },
+      {
+        "fecha": "2026-12-01",
+        "indicativo": "7228",
+        "velmedia": 1.1,
+        "racha": 5.3,
+        "sol": 5.5,
+        "tmed": 11.4
+      },
+      {
+        "fecha": "2026-12-01",
+        "indicativo": "8175",
+        "velmedia": 1.1,
+        "racha": 4.4,
+        "sol": 3.7,
+        "tmed": 7.8
+      },
+      {
+        "fecha": "2026-12-01",
+        "indicativo": "9031C",
+        "velmedia": 1.9,
+        "racha": 5.8,
+        "sol": null,
+        "tmed": 3.9
+      },
+      {
+        "fecha": "2026-12-01",
+        "indicativo": "9299X",
+        "velmedia": 1.4,
+        "racha": 3.6,
+        "sol": null,
+        "tmed": 5.0
+      },
+      {
+        "fecha": "2026-12-01",
+        "indicativo": "9434",
+        "velmedia": 1.4,
+        "racha": 4.7,
+        "sol": 2.6,
+        "tmed": 5.8
       }
     ]
   },
   "avisos": [
+    "Paso capture_aemet_forecast: parcial",
+    "Paso capture_ree_forecast: fallo",
     "Paso download_aemet_data: parcial"
   ]
 }
