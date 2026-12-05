@@ -171,15 +171,21 @@ class PredictionService:
     def refresh_prediction(self, hoy=None) -> dict:
         return self.build_prediction(hoy)
 
-    def reconcile_reals(self, hoy=None) -> int:
+    def reconcile_reals(self, hoy=None, revisar_dias: int = 0) -> int:
         hoy_local = _as_date(hoy or self.clock())
         generation = self.data_store.get_generation_series(hoy=hoy_local)
         if not generation:
             return 0
         # Spec 021: un día de calma recibe su real como cualquier otro.
+        targets = {
+            _as_date(prediction["fecha_objetivo"])
+            for prediction in self.data_store.predictions_without_real(hoy_local)
+        }
+        # Spec 027 (D-27-3): los últimos días pueden traer un real revisado por REE.
+        ayer = hoy_local - timedelta(days=1)
+        targets |= {ayer - timedelta(days=offset) for offset in range(max(0, int(revisar_dias)))}
         updates = 0
-        for prediction in self.data_store.predictions_without_real(hoy_local):
-            target = _as_date(prediction["fecha_objetivo"])
+        for target in sorted(targets):
             real = generation.get(target)
             if target > hoy_local or real is None:
                 continue

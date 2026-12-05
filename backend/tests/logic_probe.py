@@ -197,8 +197,10 @@ def _ejecutar(request):
         ejecuciones = []
         for paso in request["ejecuciones"]:
             session = Session(paso.get("redata", {}), paso.get("tiempo_real", {}))
+            opciones = {"revisar_dias": request["revisar_dias"]} if "revisar_dias" in request else {}
             ree_client.ensure_recent_data(
                 days=request["dias"], hoy=hoy, session=session, sleeper=lambda segundos: None,
+                **opciones,
             )
             with db_ree._get_conn() as conn:
                 filas = conn.execute(
@@ -865,6 +867,40 @@ def _ejecutar(request):
         )
         emisiones = {row["fecha_objetivo"]: row for row in rows}
         return {"actualizadas": actualizadas, "emisiones": emisiones}
+
+    if accion == "reconcile_revision":
+        # Spec 027 (D-27-3): el real de las predicciones sigue las revisiones de REE.
+        from datetime import timedelta
+        import pandas as pd
+        from app.services import db_ree
+        from app.services.prediction_service import PredictionService
+
+        os.environ["DB_PATH"] = request["db_path"]
+        db_ree.DB_PATH = request["db_path"]
+        db_ree.init_db()
+        db_ree.save_generation_data(pd.DataFrame([
+            {"datetime": f"{dia}T00:00:00+01:00", "tecnologia": "Eólica", "tipo": "Renovable",
+             "valor_MWh": valor, "porcentaje": 0.5}
+            for dia, valor in request["generacion"].items()
+        ]))
+        for objetivo, prediccion, real in request["predicciones"]:
+            db_ree.save_own_prediction({
+                "fecha_objetivo": objetivo,
+                "fecha_emision": (date.fromisoformat(objetivo) - timedelta(days=1)).isoformat(),
+                "emitida_en": f"{objetivo}T00:00:00Z",
+                "prediccion_mwh": prediccion,
+                "modelo": "Linear Regression", "n_variables": 19,
+                "vector_entrada": {}, "origenes": {},
+            })
+            if real is not None:
+                db_ree.update_own_prediction_real(objetivo, real)
+        service = PredictionService(data_store=db_ree, clock=lambda: date.fromisoformat(request["hoy"]))
+        actualizadas = service.reconcile_reals(request["hoy"], revisar_dias=request["revisar_dias"])
+        filas = db_ree.get_own_predictions(desde="2000-01-01", hasta="2100-01-01")
+        return {
+            "actualizadas": actualizadas,
+            "reales": {fila["fecha_objetivo"]: [fila["real_mwh"], fila["error_mwh"]] for fila in filas},
+        }
 
     if accion == "aemet_backfill_order":
         # Spec 023 (D-23-1): orden descendente y salto de días completados entretanto.

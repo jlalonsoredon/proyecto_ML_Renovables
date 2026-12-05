@@ -552,11 +552,12 @@ def update_own_prediction_real(fecha_objetivo, real_mwh, conn=None) -> int:
         cursor = connection.execute(
             """UPDATE prediccion_propia
                SET real_mwh = ?, error_mwh = ? - prediccion_mwh
-               WHERE fecha_objetivo = ?""",
+               WHERE fecha_objetivo = ? AND (real_mwh IS NULL OR real_mwh != ?)""",
             (
                 float(real_mwh),
                 float(real_mwh),
                 _as_date(fecha_objetivo).isoformat(),
+                float(real_mwh),
             ),
         )
     return cursor.rowcount

@@ -212,10 +212,10 @@ class SchedulerService:
         return {"estado": "ok", "dias_pendientes": len(pendientes)}
 
     def download_ree_data(self, hoy: date | None = None):
-        from ..services.ree_client import ensure_recent_data
+        from ..services.ree_client import REVISION_DIAS, ensure_recent_data
 
         logger.info("Descargando datos de generación de REE...")
-        updated, msg = ensure_recent_data(days=30, hoy=hoy)
+        updated, msg = ensure_recent_data(days=30, hoy=hoy, revisar_dias=REVISION_DIAS)
         if updated:
             logger.info(f"Datos REE actualizados: {msg}")
         else:
@@ -243,7 +243,9 @@ class SchedulerService:
     def reconcile_own_predictions(self, hoy: date | None = None):
         from ..services.prediction_service import prediction_service
 
-        actualizadas = prediction_service.reconcile_reals(hoy)
+        from ..services.ree_client import REVISION_DIAS
+
+        actualizadas = prediction_service.reconcile_reals(hoy, revisar_dias=REVISION_DIAS)
         logger.info("Predicciones propias actualizadas con real: %d emisiones", actualizadas)
         return {"estado": "ok", "emisiones_actualizadas": actualizadas}
 

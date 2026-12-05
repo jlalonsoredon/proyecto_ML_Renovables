@@ -30,6 +30,7 @@ REALTIME_URL = (
 
 DAYS_PER_REQUEST = 30   # la API REE soporta rangos amplios con time_trunc=day
 SLEEP_BETWEEN   = 1.0   # segundos entre peticiones consecutivas
+REVISION_DIAS   = 4     # últimos días que REE puede revisar tras publicarlos (spec 027)
 MADRID = ZoneInfo("Europe/Madrid")
 
 
@@ -200,11 +201,13 @@ def fetch_generation(fecha_inicio: str, fecha_fin: str, session=requests) -> pd.
 
 
 def ensure_recent_data(days: int = 30, hoy=None, session=requests,
-                       sleeper=time.sleep) -> Tuple[bool, str]:
+                       sleeper=time.sleep, revisar_dias: int = 0) -> Tuple[bool, str]:
     """
     Garantiza que la BD tenga datos de los últimos `days` días.
     - Si la BD está al día (< 2 días de retraso) no hace nada.
     - Si hay datos más antiguos, descarga solo los que faltan (incremental).
+    - Con `revisar_dias`, vuelve a pedir esos últimos días aunque estén, porque
+      REE los revisa después de publicarlos (spec 027, D-27-1).
     Devuelve (actualizado: bool, mensaje: str).
     """
     hoy = hoy or datetime.now(MADRID).date()
@@ -226,21 +229,27 @@ def ensure_recent_data(days: int = 30, hoy=None, session=requests,
         if diagnostico["ultimo"] not in faltantes:
             faltantes.append(diagnostico["ultimo"])
             faltantes.sort()
-    rangos = _missing_ranges(faltantes)
+    # Días oficiales que se vuelven a pedir por si REE los ha revisado (D-27-1).
+    revision = {
+        ayer - timedelta(days=offset) for offset in range(max(0, int(revisar_dias)))
+    } & {_local_date(dia) for dia in presentes}
+    revision -= set(faltantes)
+    rangos = _missing_ranges(sorted(set(faltantes) | revision))
     if not rangos:
         logger.info("REE data al día en la ventana reciente")
         return False, "al_dia"
 
     total_guardados = 0
     logger.info(
-        "Descargando REE para %d días ausentes en %d rango(s) (%s → %s)",
+        "Descargando REE para %d días ausentes y %d en revisión en %d rango(s) (%s → %s)",
         len(faltantes),
+        len(revision),
         len(rangos),
-        faltantes[0].isoformat(),
-        faltantes[-1].isoformat(),
+        rangos[0][0].isoformat(),
+        rangos[-1][1].isoformat(),
     )
-    # El dato oficial sustituye al del respaldo (D-20-5).
-    reemplazar = incompletos | respaldo
+    # El dato oficial sustituye al del respaldo (D-20-5) y al de antes de la revisión (D-27-1).
+    reemplazar = incompletos | respaldo | revision
     devueltos = set()
     for inicio_rango, fin_rango in rangos:
         t_ini = inicio_rango.isoformat()
@@ -271,7 +280,7 @@ def ensure_recent_data(days: int = 30, hoy=None, session=requests,
     if del_respaldo:
         logger.info("REE: eólica de %d día(s) tomada del servicio de tiempo real", del_respaldo)
 
-    msg = f"faltaban {len(faltantes)} días; guardados {total_guardados} registros"
+    msg = f"faltaban {len(faltantes)} días; {len(revision)} en revisión; guardados {total_guardados} registros"
     if del_respaldo:
         msg += f"; {del_respaldo} día(s) de eólica del respaldo de tiempo real"
     return True, msg
