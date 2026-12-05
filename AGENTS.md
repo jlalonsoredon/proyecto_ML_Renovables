@@ -7,7 +7,7 @@ Proyecto de captación y análisis de datos de **REE** y **AEMET** (fuentes ofic
 - **Datos y modelo:** Python 3.11 + Jupyter. Notebook principal `src/notebooks/main.ipynb` (81 celdas).
 - **Backend:** FastAPI + APScheduler, Python 3.11.9 (`backend/runtime.txt`), desplegado en **Render** (`render.yaml`).
 - **Frontend:** Astro 5 + Tailwind 3 + Chart.js + Leaflet, TypeScript, Node 20.11.0, desplegado en **Vercel** (`frontend/vercel.json`).
-- **Persistencia:** SQLite (`backend/data/ree_generacion.db`, local y fuera de git), reconstruida desde el volcado `backend/data/volcado/*.sql`.
+- **Persistencia:** SQLite (`backend/data/ree_generacion.db`).
 - **Modelo:** `joblib` en `modelos/lr_eolica.joblib`.
 
 ```
@@ -22,8 +22,7 @@ Proyecto de captación y análisis de datos de **REE** y **AEMET** (fuentes ofic
 │   ├── app/api/               # prediction.py, charts.py
 │   ├── app/services/          # ree_client, aemet_client, db_ree, model_loader
 │   ├── app/tasks/scheduler.py # tarea diaria (sin reentrenamiento)
-│   ├── data/volcado/*.sql     # volcado versionado de la BD (fuente de verdad)
-│   ├── data/ree_generacion.db # BD local del backend (DB_PATH), fuera de git
+│   ├── data/ree_generacion.db # BD usada por el backend (DB_PATH)
 │   ├── modelos/               # copia del modelo
 │   ├── run_scheduler.py       # scheduler en proceso aparte
 │   └── requirements.txt
@@ -113,7 +112,7 @@ jupyter notebook src/notebooks/main.ipynb
 - **Modelo estático:** el scheduler diario descarga datos y predice, pero **no reentrena**. El `.joblib` está duplicado en 4 rutas; actualizar la copia que apunta `MODEL_PATH`.
 - **AEMET:** viento en **km/h** → convertir a m/s. API de dos pasos (meta-URL → datos) y con rate limit (429).
 - **REE:** `estructura-generacion` con `geo_limit=peninsular&geo_ids=8741` da **diario**. Con `geo_limit=ccaa` **solo** funciona `time_trunc=month`/`year`; `day` devuelve 500/502 y la API ancla a meses naturales.
-- **Datos:** la fuente de verdad es el volcado SQL `backend/data/volcado/*.sql` (spec 024), que el workflow diario actualiza. El backend lo carga al arrancar y el notebook reconstruye `src/data/ree_generacion.db` desde él si no existe. Las `.db` ya no están en git (T-24-11, 05/12): se generan desde el volcado y `.gitignore` excluye `*.db`. No editar el volcado a mano: lo genera `db_dump.py`.
+- **Datos:** la fuente de verdad es el volcado SQL `backend/data/volcado/*.sql` (spec 024), que el workflow diario actualiza. El backend lo carga al arrancar y el notebook reconstruye `src/data/ree_generacion.db` desde él si no existe. Las `.db` binarias siguen versionadas por decisión del autor (T-24-11 descartada el 05/12); no quitarlas de git. La de `backend` es la base sobre la que se carga el volcado. No editar el volcado a mano: lo genera `db_dump.py`.
 - **CORS:** `allow_origins=["*"]` con credenciales; no asumir seguridad.
 - **Frontend:** `astro.config.mjs` conserva el `site` del template y `cron.js` tiene la URL de Render hardcodeada.
 

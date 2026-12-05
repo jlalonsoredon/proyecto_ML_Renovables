@@ -29,7 +29,3 @@ EOF
 # IDE
 .vscode/
 EOF
-# BD SQLite locales (spec 024, T-24-11): la fuente de verdad es backend/data/volcado/*.sql
-*.db
-*.db-wal
-*.db-shm

@@ -1,6 +1,6 @@
 # Spec 024 — La base de datos en git como volcado SQL
 
-Estado: implementada y verificada (01/12/2026), T-24-11 (retirar las `.db` binarias) hecha el 05/12/2026. Aprobada por el autor («Sí, impleméntala»), sin `parte_json` (P-1) y con los cambios locales de la BD de `src` en el volcado inicial (P-2). Idea del autor: «seguir actualizando cada día la BD de backend […] así Render solo pide un día a AEMET y REE».
+Estado: implementada y verificada (01/12/2026), salvo T-24-11 (retirar las `.db` binarias), descartada el 05/12/2026: el autor quiere conservar las `.db` en git. Aprobada por el autor («Sí, impleméntala»), sin `parte_json` (P-1) y con los cambios locales de la BD de `src` en el volcado inicial (P-2). Idea del autor: «seguir actualizando cada día la BD de backend […] así Render solo pide un día a AEMET y REE».
 
 ## Contexto
 
@@ -66,7 +66,7 @@ Tamaño de un volcado de la BD de `src` (01/12):
 - **D-24-7 — El notebook usa el mismo volcado.**
   - Una celda al principio de `main.ipynb` reconstruye `src/data/ree_generacion.db` desde `backend/data/volcado/` con `load_dump` si la BD local no existe. Las descargas del notebook siguen yendo a su BD local.
   - El volcado solo lo escribe el workflow: es la fuente de verdad.
-- **D-24-8 — Retirada de las `.db` binarias de git (última fase y con aprobación expresa).**
+- **D-24-8 — Retirada de las `.db` binarias de git (última fase y con aprobación expresa).** *Descartada el 05/12/2026 (ver T-24-11): las `.db` siguen en git junto al volcado.*
   - Cuando CA-8 esté verificada, se quitan de git `backend/data/ree_generacion.db` y `src/data/ree_generacion.db`. Se añaden a `.gitignore` y se generan desde el volcado.
   - Antes se guarda copia. El historial de git conserva las versiones antiguas.
   - *Pregunta abierta P-2*: la `.db` de `src` tiene hoy cambios locales sin confirmar con más filas que la versionada. Se incorporan al volcado inicial (D-24-4) antes de retirarla.
