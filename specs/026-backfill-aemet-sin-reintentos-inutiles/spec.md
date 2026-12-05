@@ -1,6 +1,6 @@
 # Spec 026 — Backfill de AEMET sin reintentos inútiles
 
-Estado: implementada (02/12/2026); aprobada por el autor («Sí, impleméntala»). Pendiente CA-7 en producción.
+Estado: implementada y cerrada (05/12/2026). CA-7 cumplida en el backfill (4 días por arranque, ~105 s); dos de las tres ejecuciones de las 07:27 bajaron de 4 min (#89 194 s, #95 197 s) y la #100 tardó 343 s por el arranque en frío de Render (~70 s) y dos esperas por 429 de AEMET fuera del backfill.
 
 ## Contexto
 
