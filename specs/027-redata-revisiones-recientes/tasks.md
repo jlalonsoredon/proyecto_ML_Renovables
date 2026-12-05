@@ -14,5 +14,7 @@ Pruebas primero (constitución, «Tests como puerta»).
   - `revisar_dias` en `PredictionService.reconcile_reals`, y en `update_own_prediction_real` contar solo las filas que cambian.
   - El scheduler pasa `REVISION_DIAS`.
 - [x] **T-27-5 — Verificación local** (CA-5). Backend 68/69 (solo falla el hash del modelo, preexistente), frontend 77/77. Sin cambios en el frontend, así que no hace falta el build. Las pruebas fallaron primero por `revisar_dias` desconocido.
-- [ ] **T-27-6 — Producción** (CA-6).
-- [ ] **T-27-7 — Cierre.** `MEMORY.md`.
+- [x] **T-27-6 — Producción** (CA-6).
+  - #101 (05/12, reejecutada): el volcado trae el 03/12 con **43.797 MWh** (antes 42.720), el valor de REData.
+  - La primera tentativa de la #101 dio HTTP 502 porque coincidió con el cambio de instancia de un despliegue de Render; no es un fallo del código.
+- [x] **T-27-7 — Cierre.** `MEMORY.md`.

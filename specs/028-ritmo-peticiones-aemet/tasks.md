@@ -11,4 +11,13 @@ Pruebas primero (constitución, «Tests como puerta»).
   - `src/pipeline`: los 14 errores de `test_aemet_forecast` (`TestCaptura`) ya estaban antes del cambio; el resto, en verde.
   - Las pruebas fallaron primero con huecos de 0,55 s y 0,65 s entre peticiones.
 - [ ] **T-28-6 — Producción** (CA-4).
+  - Primera observación, 05/12, #101 reejecutada, con la instancia recién desplegada:
+    - «Pedir el snapshot» tardó 169 s, frente a los 194-343 s de las ejecuciones de las 07:27.
+    - Los registros confirman el ritmo: una petición cada 1,5 s.
+    - Hubo **un** 429 en la captura (10:23:45), justo después de un HTTP 500 de AEMET (Mula), frente a 2-3 antes.
+    - Los dos 429 de las 10:20:57 y 10:21:00 coinciden con el solape de dos instancias durante el despliegue, que comparten clave.
+  - Pendiente: revisar las ejecuciones de las 07:27 y las 11:27 del 06/12.
+  - Si siguen apareciendo 429, siguientes pasos posibles:
+    - subir `INTERVALO_AEMET` a 2 s;
+    - evitar que `download_aemet_data(ayer)` vuelva a pedir las 11 estaciones que el backfill acaba de pedir (en la #101 fueron 11 peticiones redundantes).
 - [ ] **T-28-7 — Cierre.** `MEMORY.md`.

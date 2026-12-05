@@ -1,6 +1,6 @@
 # Spec 027 — Revisiones de REData en los últimos días
 
-Estado: en curso (05/12/2026). Pedida por el autor («realiza el resto de tareas»), a partir del análisis del 05/12.
+Estado: implementada y verificada en producción (05/12/2026). Pedida por el autor («realiza el resto de tareas»), a partir del análisis del 05/12.
 
 ## Contexto
 
