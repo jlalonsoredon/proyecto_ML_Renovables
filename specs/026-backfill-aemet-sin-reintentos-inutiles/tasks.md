@@ -14,4 +14,5 @@ Pruebas primero (constitución, «Tests como puerta»): cada prueba falla por la
   - Repetir la medición del backfill con la BD del volcado (CA-5).
   - Hecho: backend 64/65 (solo falla el hash del modelo, preexistente), frontend 77/77, build sin errores. Medición real: **4 días, 4 llamadas, 158 s** (antes 14 llamadas y 456 s); el 26/11 pidió solo la `4452` (1,5 s). Casi todo el tiempo son dos esperas de 60 s por el 429.
 - [ ] **T-26-6 — Producción.** Desplegar y revisar la duración de la primera ejecución programada tras un arranque en frío (CA-7).
+  - 05/12: sin fallos de la #83 a la #100. «Pedir el snapshot» bajó de 553-714 s (02/12) a 194-283 s desde el 03/12. Ejecuciones de las 07:27 (tras la noche sin tráfico): #89 194 s y #95 197 s cumplen; **#100 (05/12) 343 s no cumple** (causa sin confirmar: sin acceso a los registros de Render).
 - [ ] **T-26-7 — Cierre.** `MEMORY.md`.
