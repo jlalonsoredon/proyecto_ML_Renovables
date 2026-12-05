@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 import requests
 
 from . import forecast_db
+from .aemet_client import esperar_turno
 from .forecast_logic import (
     HORIZONTE_DIAS,
     UBICACIONES,
@@ -53,6 +54,7 @@ def _pedir_json(url: str, clave: str, sesion=requests):
     """
     for intento in range(INTENTOS):
         try:
+            esperar_turno()  # spec 028: ritmo común para no provocar el 429
             respuesta = sesion.get(url, params={"api_key": clave}, timeout=TIEMPO_ESPERA)
         except requests.exceptions.Timeout:
             if intento + 1 < INTENTOS:

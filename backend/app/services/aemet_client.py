@@ -3,6 +3,7 @@ import logging
 from typing import Optional, List, Dict
 from datetime import datetime, timedelta
 import os
+import threading
 import time
 import numpy as np
 
@@ -25,6 +26,31 @@ ESTACIONES_EOLICAS = [
 ]
 ESTACIONES_SOLARES = ["3469A", "4452", "7228", "5783", "9434"]
 ESTACIONES_OBSERVACION = list(dict.fromkeys(ESTACIONES_EOLICAS + ESTACIONES_SOLARES))
+
+
+# Spec 028: AEMET corta con 429 por encima de unas 40-50 peticiones por minuto.
+INTERVALO_AEMET = 1.5   # segundos mínimos entre el inicio de dos peticiones
+_ultima_peticion = None
+_cerrojo_ritmo = threading.Lock()
+
+
+def esperar_turno(reloj=None, dormir=None) -> None:
+    """Espera lo necesario para no pedir a AEMET más rápido que INTERVALO_AEMET.
+
+    Común a todos los clientes de AEMET del proceso (previsión, observaciones y
+    backfill, que va en otro hilo).
+    """
+    global _ultima_peticion
+    reloj = reloj or time.monotonic
+    dormir = dormir or time.sleep
+    with _cerrojo_ritmo:
+        ahora = reloj()
+        if _ultima_peticion is not None:
+            espera = _ultima_peticion + INTERVALO_AEMET - ahora
+            if espera > 0:
+                dormir(espera)
+                ahora += espera
+        _ultima_peticion = ahora
 
 
 def _parse_aemet_float(valor):
@@ -200,6 +226,7 @@ def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep,
         r1 = None
         for attempt in range(2):
             try:
+                esperar_turno(dormir=sleeper)
                 r1 = session.get(url, params={"api_key": AEMET_API_KEY},
                                  headers=HEADERS, timeout=15)
                 break
@@ -225,6 +252,7 @@ def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep,
             logger.warning("AEMET rate limit (429) — esperando 60s")
             sleeper(60)
             try:
+                esperar_turno(dormir=sleeper)
                 r1 = session.get(url, params={"api_key": AEMET_API_KEY},
                                  headers=HEADERS, timeout=15)
             except Exception as e:
@@ -260,6 +288,7 @@ def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep,
         # Paso 2: descargar registros
         sleeper(0.5)
         try:
+            esperar_turno(dormir=sleeper)
             r2 = session.get(datos_url, headers=HEADERS, timeout=15)
         except requests.exceptions.RequestException as e:
             logger.error(

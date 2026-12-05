@@ -1067,6 +1067,70 @@ def _ejecutar(request):
         filas = aemet_client.download_aemet_diario(request["fecha"], **argumentos)
         return {"pedidas": pedidas, "filas": len(filas)}
 
+    if accion == "aemet_ritmo":
+        # Spec 028 (D-28-1): intervalo mínimo entre peticiones con un reloj falso.
+        from app.services import aemet_client
+
+        aemet_client._ultima_peticion = None
+        reloj = {"t": 0.0}
+        esperas = []
+
+        def dormir(segundos):
+            esperas.append(round(segundos, 6))
+            reloj["t"] += segundos
+
+        for hueco in request["huecos"]:
+            reloj["t"] += hueco
+            aemet_client.esperar_turno(reloj=lambda: reloj["t"], dormir=dormir)
+        return esperas
+
+    if accion == "aemet_ritmo_clientes":
+        # Spec 028 (CA-2): los dos clientes respetan el ritmo en cada petición.
+        import types
+        from app.services import aemet_client, aemet_forecast
+        from app.services.forecast_logic import UBICACIONES
+
+        reloj = {"t": 1000.0}
+        instantes = []
+
+        def dormir(segundos):
+            reloj["t"] += segundos
+
+        falso = types.SimpleNamespace(monotonic=lambda: reloj["t"], sleep=dormir)
+        aemet_client.time = falso
+        aemet_forecast.time = falso
+        aemet_client._ultima_peticion = None
+
+        class _Respuesta:
+            status_code = 200
+
+            def __init__(self, cuerpo):
+                self._cuerpo = cuerpo
+
+            def json(self):
+                return self._cuerpo
+
+        class _Sesion:
+            def get(self, url, **kwargs):
+                instantes.append(reloj["t"])
+                reloj["t"] += 0.05  # latencia simulada
+                if "/opendata/api/" in url:
+                    return _Respuesta({"datos": "https://datos.test/x"})
+                if request["cliente"] == "diario":
+                    return _Respuesta([{"fecha": "2026-12-01", "indicativo": "4452", "velmedia": "3,0"}])
+                return _Respuesta([{"prediccion": {"dia": []}}])
+
+        if request["cliente"] == "diario":
+            aemet_client.AEMET_API_KEY = "clave-de-prueba"
+            aemet_client.download_aemet_diario(
+                "2026-12-01", session=_Sesion(), sleeper=dormir, estaciones=["4452", "7228", "9434"],
+            )
+        else:
+            for ubicacion in UBICACIONES[:2]:
+                aemet_forecast.descargar_partes(ubicacion, "clave-de-prueba", _Sesion())
+        huecos = [round(b - a, 6) for a, b in zip(instantes, instantes[1:])]
+        return {"peticiones": len(instantes), "hueco_minimo": min(huecos)}
+
     if accion == "dump_seed":
         # Spec 024 (D-24-5): arranque desde el volcado versionado.
         import logging
