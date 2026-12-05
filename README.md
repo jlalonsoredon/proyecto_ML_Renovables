@@ -23,7 +23,8 @@ proyecto_ML_Renovables/
 │   ├── app/main.py            # FastAPI y scheduler
 │   ├── app/api/               # endpoints de predicción y gráficas
 │   ├── app/services/          # clientes de REE y AEMET, base de datos y carga del modelo
-│   ├── data/ree_generacion.db # base de datos que usa el backend
+│   ├── data/volcado/*.sql     # volcado versionado de la BD (fuente de verdad)
+│   ├── data/ree_generacion.db # BD local del backend, generada desde el volcado (fuera de git)
 │   ├── modelos/lr_eolica.joblib
 │   └── requirements.txt
 ├── frontend/                  # interfaz web (Astro, Tailwind, Chart.js, Leaflet)
