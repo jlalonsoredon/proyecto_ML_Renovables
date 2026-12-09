@@ -3,7 +3,9 @@
 Memoria del proyecto entre sesiones; mantenerla en torno a 50 líneas.
 
 ## Estado actual
-- **10/12: spec 030 propuesta** (`specs/030-aemet-menos-peticiones-y-corte/`), pendiente de aprobación.
+- **10/12: spec 030 implementada** (`specs/030-aemet-menos-peticiones-y-corte/`, commit `7c8fdb3`).
+  - **Primera prueba en producción:** la #129 terminó bien en 28 s con AEMET aún inaccesible desde Render: pausa tras 3 errores de red y predicción publicada con la previsión archivada.
+  - **Pendiente:** confirmar a las 07:27 del 10/12 si el bloqueo Render → AEMET persiste.
   - **Origen:** las #127 y #128 (09/12, 18:59 y 23:30) dieron 502 tras unos 16 minutos.
     - Desde Render ninguna petición a AEMET conectaba (`Errno 101 Network is unreachable`, unos 15 s cada una).
     - Render apagó la instancia a los 15 minutos con la petición a medias.

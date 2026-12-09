@@ -20,4 +20,15 @@ Pruebas primero (constitución, «Tests como puerta»).
     - CA-1 de la spec 023 (`aemet_observaciones.test.mjs`): «hoy» se desplaza 2 días y conserva su intención;
     - CA-3 de la spec 026 (`aemet_backfill_reintentos.test.mjs`): ya no espera el 30/11 ni el 01/12.
 - [ ] **T-30-6 — Producción** (CA-7).
+  - #129 (09/12 23:42 UTC, manual con «force», tras desplegar `7c8fdb3`): **correcta en 28 s** y snapshot publicado para el 11/12 (114.163 MWh).
+  - AEMET seguía sin ser accesible desde Render (`Network is unreachable`), mientras desde fuera respondía con normalidad:
+    - 3 errores de red en 45 s y pausa a las 23:43:17;
+    - el backfill, que empezó por el 07/12 (`hoy − 3`), y la captura se omitieron sin tocar la red.
+  - Avisos de la #129:
+    - `Paso capture_aemet_forecast: fallo`;
+    - `Paso capture_ree_forecast: fallo` (REData también caído);
+    - `Paso download_aemet_data: parcial`;
+    - respaldo de tiempo real de REE durante 5 días.
+    La predicción usa la última previsión archivada.
+  - Pendiente: ver si el bloqueo de Render → AEMET persiste en la ejecución de las 07:27 del 10/12. Si persiste, el corte evita los 502, pero el modelo trabaja con previsiones cada vez más antiguas.
 - [ ] **T-30-7 — Cierre.** `MEMORY.md`.
