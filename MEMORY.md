@@ -3,6 +3,14 @@
 Memoria del proyecto entre sesiones; mantenerla en torno a 50 líneas.
 
 ## Estado actual
+- **10/12: spec 030 propuesta** (`specs/030-aemet-menos-peticiones-y-corte/`), pendiente de aprobación.
+  - **Origen:** las #127 y #128 (09/12, 18:59 y 23:30) dieron 502 tras unos 16 minutos.
+    - Desde Render ninguna petición a AEMET conectaba (`Errno 101 Network is unreachable`, unos 15 s cada una).
+    - Render apagó la instancia a los 15 minutos con la petición a medias.
+    - Ese día ya hubo 14 esperas por 429, 10 seguidas a las 11:29 UTC. Un bloqueo de la IP de Render es plausible pero no está demostrado.
+    - La clave no era el problema: el fallo es de conexión y las ejecuciones de la mañana usaron la misma clave.
+  - **Medición:** AEMET publica el día D a los 3 o 4 días, nunca antes.
+  - **Propuesta:** no pedir observaciones posteriores a `hoy − 3` y cortar AEMET 30 minutos tras 3 fallos seguidos (de red o 429).
 - **05/12: T-24-11 y specs 027, 028 y 029.**
   - **T-24-11 descartada:** las `.db` siguen en git. Se retiraron en `3ae5455` y se restauraron en `f7313a0`, con la restauración preparada por otra sesión, porque el autor quiere conservarlas. No volver a quitarlas ni añadir `*.db` al `.gitignore`. Mientras estuvieron fuera, Render arrancó sin binario y cargó la BD desde el volcado sin problemas (10:11 y 10:15).
   - **Spec 027:** la tarea diaria vuelve a pedir a REData los 4 últimos días (`REVISION_DIAS`, solo desde el scheduler, no desde `/api/historical`) y actualiza el `real_mwh` revisado de `prediccion_propia`. Verificada en la #101: el 03/12 pasó de 42.720 a 43.797 MWh.
