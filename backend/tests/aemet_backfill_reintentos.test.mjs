@@ -76,9 +76,8 @@ test("CA-3: el backfill solo pide las estaciones que faltan y no repite los inco
       "2026-11-25": TODAS, "2026-11-26": sin("4452"), "2026-11-27": TODAS, "2026-11-28": TODAS,
     },
   });
+  // Spec 030: la ventana termina en hoy − 3, así que ya no se piden el 30/11 ni el 01/12.
   assert.deepEqual(llamadas, [
-    ["2026-12-01", TODAS],
-    ["2026-11-30", TODAS],
     ["2026-11-29", TODAS],
     ["2026-11-26", ["4452"]],
   ]);

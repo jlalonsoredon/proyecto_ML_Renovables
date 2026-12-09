@@ -49,8 +49,9 @@ test("CA-1: el backfill descarga del día más reciente al más antiguo y salta 
   const llamadas = probe({
     action: "aemet_backfill_order",
     db_path: resolve(dir, "b.db"),
-    hoy: "2026-12-01",
-    dias: 5,
+    // Spec 030: la ventana termina en hoy − 3 (aquí 26-30/11).
+    hoy: "2026-12-03",
+    dias: 7,
     completos: ["2026-11-28"],
     repuestos_durante: ["2026-11-27"],
   });

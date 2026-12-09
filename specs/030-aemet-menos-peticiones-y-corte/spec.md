@@ -1,6 +1,6 @@
 # Spec 030 — AEMET: no pedir días sin publicar y cortar cuando no responde
 
-Estado: propuesta (10/12/2026), pendiente de aprobación. El autor pidió los puntos 1 y 2 del análisis del 09/12: «Sí, prepara la spec con los puntos 1 y 2».
+Estado: implementada (10/12/2026), pendiente de verificar en producción. Aprobada por el autor («Sí, impleméntala»). El autor pidió los puntos 1 y 2 del análisis del 09/12: «Sí, prepara la spec con los puntos 1 y 2».
 
 ## Contexto
 

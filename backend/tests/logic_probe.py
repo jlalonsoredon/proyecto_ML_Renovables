@@ -1034,6 +1034,103 @@ def _ejecutar(request):
             scheduler_module.time.sleep = original_sleep
         return llamadas
 
+    if accion == "download_aemet_data_dia":
+        # Spec 030 (D-30-1): la tarea diaria pide hoy − 3 y solo lo que falta.
+        from app.services import aemet_client, db_ree
+        from app.tasks import scheduler as scheduler_module
+
+        os.environ["DB_PATH"] = request["db_path"]
+        db_ree.DB_PATH = request["db_path"]
+        db_ree.init_db()
+        for fecha, ids in request["filas"].items():
+            db_ree.save_aemet_diario([
+                {"fecha": fecha, "indicativo": e, "velmedia": 3.0, "racha": 8.0} for e in ids
+            ])
+        llamadas = []
+
+        def descargar(fecha, estaciones=None, *args, **kwargs):
+            pedidas = list(estaciones) if estaciones is not None else list(aemet_client.ESTACIONES_OBSERVACION)
+            llamadas.append([fecha, pedidas])
+            return [{"fecha": fecha, "indicativo": e, "velmedia": 3.0, "racha": 8.0} for e in pedidas]
+
+        original = aemet_client.download_aemet_diario
+        aemet_client.download_aemet_diario = descargar
+        try:
+            resultado = scheduler_module.SchedulerService().download_aemet_data(
+                hoy=date.fromisoformat(request["hoy"])
+            )
+        finally:
+            aemet_client.download_aemet_diario = original
+        return {"llamadas": llamadas, "estado": resultado["estado"], "fecha": resultado["fecha"]}
+
+    if accion == "aemet_corte":
+        # Spec 030 (D-30-2): corte de AEMET tras fallos seguidos, con reloj falso.
+        import types
+        import requests as requests_lib
+        from app.services import aemet_client, aemet_forecast
+        from app.services.forecast_logic import UBICACIONES
+
+        reloj = {"t": 1000.0}
+        esperas_largas = []
+
+        def dormir(segundos):
+            if segundos >= 60:
+                esperas_largas.append(segundos)
+            reloj["t"] += segundos
+
+        falso = types.SimpleNamespace(monotonic=lambda: reloj["t"], sleep=dormir)
+        aemet_client.time = falso
+        aemet_forecast.time = falso
+        aemet_client._ultima_peticion = None
+        aemet_client._fallos_seguidos = 0
+        aemet_client._pausa_hasta = None
+        aemet_client.AEMET_API_KEY = "clave-de-prueba"
+        respuestas = list(request["respuestas"])
+        peticiones = {"n": 0}
+
+        class _Respuesta:
+            def __init__(self, status, cuerpo):
+                self.status_code = status
+                self._cuerpo = cuerpo
+
+            def json(self):
+                return self._cuerpo
+
+        class _Sesion:
+            def get(self, url, **kwargs):
+                if "/opendata/api/" not in url:  # paso 2: datos
+                    if "/estacion/" in kwargs.get("_origen", "") or "diario" in url:
+                        return _Respuesta(200, [{"fecha": "2026-12-06", "indicativo": "4452", "velmedia": "3,0"}])
+                    return _Respuesta(200, [{"prediccion": {"dia": []}}])
+                peticiones["n"] += 1
+                reloj["t"] += 15 if (respuestas[0] if respuestas else "red") == "red" else 0.05
+                actual = respuestas.pop(0) if len(respuestas) > 1 else (respuestas[0] if respuestas else "red")
+                if actual == "red":
+                    raise requests_lib.exceptions.ConnectionError("Network is unreachable")
+                if actual == 429:
+                    return _Respuesta(429, {})
+                destino = "https://datos.test/diario" if "/estacion/" in url else "https://datos.test/prev"
+                return _Respuesta(200, {"datos": destino})
+
+        pasos = []
+        for paso in request["pasos"]:
+            antes, esperas_antes = peticiones["n"], len(esperas_largas)
+            if paso["op"] == "diario":
+                aemet_client.download_aemet_diario(
+                    "2026-12-06", session=_Sesion(), sleeper=dormir, estaciones=paso["estaciones"],
+                )
+            elif paso["op"] == "prevision":
+                for ubicacion in UBICACIONES[: paso["ubicaciones"]]:
+                    aemet_forecast.descargar_partes(ubicacion, "clave-de-prueba", _Sesion())
+            elif paso["op"] == "avanzar":
+                reloj["t"] += paso["min"] * 60
+            pasos.append({
+                "peticiones": peticiones["n"] - antes,
+                "esperas_60": len(esperas_largas) - esperas_antes,
+                "en_pausa": aemet_client.aemet_en_pausa(),
+            })
+        return pasos
+
     if accion == "aemet_download_estaciones":
         # Spec 026 (D-26-2): descarga de AEMET con lista de estaciones opcional.
         from app.services import aemet_client

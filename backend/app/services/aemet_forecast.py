@@ -18,7 +18,9 @@ from zoneinfo import ZoneInfo
 import requests
 
 from . import forecast_db
-from .aemet_client import esperar_turno
+from .aemet_client import (
+    aemet_en_pausa, esperar_turno, registrar_fallo_aemet, registrar_respuesta_aemet,
+)
 from .forecast_logic import (
     HORIZONTE_DIAS,
     UBICACIONES,
@@ -53,22 +55,31 @@ def _pedir_json(url: str, clave: str, sesion=requests):
     incidencia que se registra, no una excepción que tumba la captura.
     """
     for intento in range(INTENTOS):
+        # Spec 030: con AEMET en pausa no se toca la red.
+        if aemet_en_pausa():
+            return None, "AEMET en pausa tras fallos seguidos"
         try:
             esperar_turno()  # spec 028: ritmo común para no provocar el 429
             respuesta = sesion.get(url, params={"api_key": clave}, timeout=TIEMPO_ESPERA)
         except requests.exceptions.Timeout:
-            if intento + 1 < INTENTOS:
+            if not registrar_fallo_aemet() and intento + 1 < INTENTOS:
                 logger.warning(f"AEMET timeout — reintentando en {ESPERA_TRAS_ERROR}s")
                 time.sleep(ESPERA_TRAS_ERROR)
                 continue
             return None, "timeout"
         except requests.exceptions.RequestException as error:
+            registrar_fallo_aemet()
             return None, f"red: {redact_secrets(error, clave)}"
 
         if respuesta.status_code == 429:
+            # El 429 que abre la pausa, o el del último intento, no espera.
+            if registrar_fallo_aemet() or intento + 1 >= INTENTOS:
+                break
             logger.warning(f"AEMET límite de peticiones (429) — esperando {ESPERA_TRAS_LIMITE}s")
             time.sleep(ESPERA_TRAS_LIMITE)
             continue
+
+        registrar_respuesta_aemet()
 
         if respuesta.status_code != 200:
             return None, f"HTTP {respuesta.status_code}"

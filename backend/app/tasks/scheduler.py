@@ -12,6 +12,9 @@ MADRID = ZoneInfo("Europe/Madrid")
 # AEMET publica con 2-4 días de retraso y alguna estación llega más tarde (la 4452
 # del 26/11 apareció seis días después); pasado el plazo, la ausencia es definitiva.
 REINTENTO_DIAS = 7
+# Spec 030: AEMET publica las observaciones del día D a partir de D+3 (medido del
+# 27/11 al 05/12: 3 o 4 días). Pedir días más recientes solo da «sin URL de datos».
+RETRASO_PUBLICACION_DIAS = 3
 
 
 def pending_backfill_days(por_fecha, estaciones, inicio: date, fin: date, hoy: date,
@@ -160,12 +163,13 @@ class SchedulerService:
 
     def backfill_aemet_diario(self, days: int = 35, hoy: date | None = None):
         """Rellena faltantes estación/día de la ventana local, sin recapturar lo completo."""
-        from ..services.aemet_client import ESTACIONES_OBSERVACION, download_aemet_diario
+        from ..services import aemet_client
+        from ..services.aemet_client import ESTACIONES_OBSERVACION
         from ..services.db_ree import save_aemet_diario, _get_conn
 
         hoy = hoy or datetime.now(MADRID).date()
-        fin = hoy - timedelta(days=1)
-        inicio = fin - timedelta(days=days - 1)
+        fin = hoy - timedelta(days=RETRASO_PUBLICACION_DIAS)
+        inicio = hoy - timedelta(days=days)
         with _get_conn() as conn:
             rows = conn.execute(
                 """SELECT fecha, indicativo FROM aemet_diario
@@ -188,6 +192,9 @@ class SchedulerService:
         # y sin repetir los que la restauración del snapshot ya ha repuesto.
         # Spec 026: solo se piden las estaciones que siguen faltando.
         for fecha, faltan in pendientes:
+            if aemet_client.aemet_en_pausa():
+                logger.warning("Backfill AEMET interrumpido: AEMET en pausa tras fallos seguidos")
+                break
             with _get_conn() as conn:
                 presentes = {
                     row[0] for row in conn.execute(
@@ -198,7 +205,7 @@ class SchedulerService:
             if not faltan:
                 continue
             try:
-                records = download_aemet_diario(fecha, estaciones=faltan)
+                records = aemet_client.download_aemet_diario(fecha, estaciones=faltan)
                 if records:
                     save_aemet_diario(records)
                     logger.info(f"Backfill AEMET {fecha}: {len(records)} registros")
@@ -223,22 +230,31 @@ class SchedulerService:
         return {"estado": "ok", "actualizado": updated, "detalle": msg}
 
     def download_aemet_data(self, hoy: date | None = None):
-        from ..services.aemet_client import download_aemet_diario
-        from ..services.db_ree import save_aemet_diario
+        from ..services import aemet_client
+        from ..services.db_ree import save_aemet_diario, _get_conn
 
         hoy = hoy or datetime.now(MADRID).date()
-        ayer = (hoy - timedelta(days=1)).isoformat()
-        logger.info(f"Descargando mediciones AEMET históricas para {ayer}...")
-        records = download_aemet_diario(ayer)
+        # Spec 030 (D-30-1): el último día que AEMET puede tener publicado, y solo
+        # las estaciones que falten.
+        fecha = (hoy - timedelta(days=RETRASO_PUBLICACION_DIAS)).isoformat()
+        with _get_conn() as conn:
+            presentes = {
+                row[0] for row in conn.execute(
+                    "SELECT indicativo FROM aemet_diario WHERE fecha = ?", (fecha,)
+                ).fetchall()
+            }
+        faltan = [e for e in aemet_client.ESTACIONES_OBSERVACION if e not in presentes]
+        if not faltan:
+            logger.info(f"AEMET diario: {fecha} ya completo")
+            return {"estado": "ok", "fecha": fecha, "filas": 0}
+        logger.info(f"Descargando mediciones AEMET de {fecha} ({len(faltan)} estaciones)...")
+        records = aemet_client.download_aemet_diario(fecha, estaciones=faltan)
         if records:
             save_aemet_diario(records)
-            logger.info(f"AEMET diario: {len(records)} registros guardados para {ayer}")
-            return {"estado": "ok", "fecha": ayer, "filas": len(records)}
-        else:
-            logger.warning(
-                f"AEMET diario: ningún registro para {ayer}"
-            )
-            return {"estado": "parcial", "fecha": ayer, "filas": 0}
+            logger.info(f"AEMET diario: {len(records)} registros guardados para {fecha}")
+            return {"estado": "ok", "fecha": fecha, "filas": len(records)}
+        logger.warning(f"AEMET diario: ningún registro para {fecha}")
+        return {"estado": "parcial", "fecha": fecha, "filas": 0}
 
     def reconcile_own_predictions(self, hoy: date | None = None):
         from ..services.prediction_service import prediction_service

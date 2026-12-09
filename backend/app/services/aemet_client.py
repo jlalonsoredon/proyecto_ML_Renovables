@@ -53,6 +53,45 @@ def esperar_turno(reloj=None, dormir=None) -> None:
         _ultima_peticion = ahora
 
 
+# Spec 030: si AEMET falla varias veces seguidas (red o 429), se deja de pedir un
+# rato. Sin esto, un corte de red costaba ~15 s por petición y el refresco
+# superaba los 15 minutos que Render mantiene viva la instancia.
+FALLOS_PARA_CORTE = 3
+PAUSA_CORTE_MIN = 30
+_fallos_seguidos = 0
+_pausa_hasta = None
+
+
+def aemet_en_pausa(reloj=None) -> bool:
+    """True mientras dure la pausa abierta por fallos seguidos."""
+    reloj = reloj or time.monotonic
+    with _cerrojo_ritmo:
+        return _pausa_hasta is not None and reloj() < _pausa_hasta
+
+
+def registrar_fallo_aemet(reloj=None) -> bool:
+    """Cuenta un fallo (red o 429). Devuelve True si con él se abre la pausa."""
+    global _fallos_seguidos, _pausa_hasta
+    reloj = reloj or time.monotonic
+    with _cerrojo_ritmo:
+        _fallos_seguidos += 1
+        if _fallos_seguidos < FALLOS_PARA_CORTE:
+            return False
+        _pausa_hasta = reloj() + PAUSA_CORTE_MIN * 60
+        logger.warning(
+            "AEMET en pausa %d min tras %d fallos seguidos", PAUSA_CORTE_MIN, _fallos_seguidos
+        )
+        _fallos_seguidos = 0
+        return True
+
+
+def registrar_respuesta_aemet() -> None:
+    """Cualquier respuesta HTTP que no sea 429 reinicia el contador de fallos."""
+    global _fallos_seguidos
+    with _cerrojo_ritmo:
+        _fallos_seguidos = 0
+
+
 def _parse_aemet_float(valor):
     """Convierte un campo diario; conserva cero y trata Ip/Acum como ausente."""
     if valor is None:
@@ -215,6 +254,9 @@ def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep,
     resultados = []
 
     for station_id in estaciones:
+        if aemet_en_pausa():
+            logger.warning("AEMET en pausa: se omiten %s y las estaciones siguientes", station_id)
+            break
         url = (
             f"{AEMET_BASE_URL}/valores/climatologicos/diarios/datos"
             f"/fechaini/{fecha_ini_iso}"
@@ -231,12 +273,13 @@ def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep,
                                  headers=HEADERS, timeout=15)
                 break
             except requests.exceptions.Timeout:
-                if attempt == 0:
-                    logger.warning(f"AEMET timeout [{station_id}] — reintentando en 3s")
-                    sleeper(3)
-                else:
+                if registrar_fallo_aemet() or attempt == 1:
                     logger.error(f"AEMET timeout definitivo [{station_id}]")
+                    break
+                logger.warning(f"AEMET timeout [{station_id}] — reintentando en 3s")
+                sleeper(3)
             except requests.exceptions.RequestException as e:
+                registrar_fallo_aemet()
                 logger.error(
                     "AEMET error de red [%s]: %s",
                     station_id,
@@ -249,6 +292,8 @@ def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep,
             continue
 
         if r1.status_code == 429:
+            if registrar_fallo_aemet():
+                continue
             logger.warning("AEMET rate limit (429) — esperando 60s")
             sleeper(60)
             try:
@@ -256,6 +301,7 @@ def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep,
                 r1 = session.get(url, params={"api_key": AEMET_API_KEY},
                                  headers=HEADERS, timeout=15)
             except Exception as e:
+                registrar_fallo_aemet()
                 logger.error(
                     "AEMET fallo tras rate limit [%s]: %s",
                     station_id,
@@ -263,6 +309,13 @@ def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep,
                 )
                 sleeper(0.5)
                 continue
+            if r1.status_code == 429:
+                registrar_fallo_aemet()
+                logger.warning(f"AEMET [{station_id}] sigue en 429 tras la espera")
+                sleeper(0.5)
+                continue
+
+        registrar_respuesta_aemet()
 
         if r1.status_code != 200:
             logger.warning(f"AEMET [{station_id}] paso 1 HTTP {r1.status_code}")
@@ -291,6 +344,7 @@ def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep,
             esperar_turno(dormir=sleeper)
             r2 = session.get(datos_url, headers=HEADERS, timeout=15)
         except requests.exceptions.RequestException as e:
+            registrar_fallo_aemet()
             logger.error(
                 "AEMET [%s] error descargando datos: %s",
                 station_id,
