@@ -3,6 +3,11 @@
 Memoria del proyecto entre sesiones; mantenerla en torno a 50 líneas.
 
 ## Estado actual
+- **10/12: spec 031 propuesta** (`specs/031-aemet-captura-espaciada-y-403/`), pendiente de aprobación. Contenido:
+  - registrar las cabeceras `Server`/`X-Cache` y el cuerpo de las respuestas no 200 de AEMET;
+  - recapturar cada ubicación como mucho cada 6 h, según `capturado_en` del archivo, que sobrevive a los arranques en frío;
+  - opcional (D-31-4): que el 403 abra la pausa de la spec 030.
+  - Medido: AEMET no elabora a horas fijas (04:59-21:03 UTC), así que la regla no puede basarse en un horario.
 - **10/12: spec 030 implementada** (`specs/030-aemet-menos-peticiones-y-corte/`, commit `7c8fdb3`).
   - **Primera prueba en producción:** la #129 terminó bien en 28 s con AEMET aún inaccesible desde Render: pausa tras 3 errores de red y predicción publicada con la previsión archivada.
   - **Estado de AEMET desde Render el 10/12** (registros de Render):
