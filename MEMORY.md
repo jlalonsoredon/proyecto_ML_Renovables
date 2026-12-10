@@ -3,7 +3,10 @@
 Memoria del proyecto entre sesiones; mantenerla en torno a 50 líneas.
 
 ## Estado actual
-- **10/12: spec 031 propuesta** (`specs/031-aemet-captura-espaciada-y-403/`), pendiente de aprobación. Contenido:
+- **10/12: spec 031 implementada** con D-31-4 (69eb0f4 y 66e777a). Queda T-31-6: ver «0 pedidas» cuando vuelva a haber capturas buenas.
+  - **Causa del 403:** CloudFront `AccessDenied` en la URL firmada de datos (segundo paso). La meta-URL con la clave da 200 desde Render.
+  - La pausa ya se abre tras 3 respuestas 403 (#136, 35 s). Pero también corta las observaciones, que sí funcionan, durante 30 min.
+  - Contenido original de la propuesta:
   - registrar las cabeceras `Server`/`X-Cache` y el cuerpo de las respuestas no 200 de AEMET;
   - recapturar cada ubicación como mucho cada 6 h, según `capturado_en` del archivo, que sobrevive a los arranques en frío;
   - opcional (D-31-4): que el 403 abra la pausa de la spec 030.

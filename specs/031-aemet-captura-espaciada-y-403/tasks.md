@@ -14,5 +14,11 @@ Pruebas primero (constitución, «Tests como puerta»).
   - `capture_failed` para las capturas sin nada que pedir.
   - Aviso con cabeceras y cuerpo en los dos clientes; el 403 en `registrar_fallo_aemet`.
 - [x] **T-31-5 — Verificación local** (CA-5), el 10/12: backend 80/81 (solo el hash del modelo, previo), frontend 77/77, `src/pipeline` con los mismos 24 fallos previos. Las pruebas antiguas de captura recapturan a propósito y pasan `intervalo_h=0`.
-- [ ] **T-31-6 — Producción** (CA-6).
+- [ ] **T-31-6 — Producción** (CA-6). Parcial el 10/12:
+  - #135 (19:19 UTC) dio la causa del 403: llega en el **segundo paso**, la URL firmada de datos (`sh/predic/...?Expires&Signature`), con `server=CloudFront` y `<Code>AccessDenied</Code>`. El primer paso, con la clave, responde 200.
+  - Esa ejecución también reveló dos fallos, corregidos en 66e777a con su prueba:
+    - el 200 de la meta-URL reiniciaba el contador y la pausa no se abría;
+    - el aviso incluía la firma temporal de la URL.
+  - #136 (19:35 UTC): 3 respuestas 403, «AEMET en pausa 30 min tras 3 fallos seguidos», el resto omitido. La ejecución tardó 35 s, frente a 87-115 s antes.
+  - Pendiente: «0 pedidas» en una ejecución a menos de 6 h de una captura buena. No se puede ver mientras dure el 403, porque ninguna captura sale bien.
 - [ ] **T-31-7 — Cierre.** `MEMORY.md`.
