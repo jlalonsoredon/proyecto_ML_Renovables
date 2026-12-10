@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "version": "2026-12-10T050610Z",
-  "fecha_generacion": "2026-12-10T06:06:10+01:00",
+  "version": "2026-12-10T062815Z",
+  "fecha_generacion": "2026-12-10T07:28:15+01:00",
   "fecha_objetivo": "2026-12-11",
   "fecha_emision": "2026-12-10",
   "fecha_observacion": "2026-12-09",
@@ -57,7 +57,7 @@
       "eolica_prev": "estimada"
     },
     "fecha_emision": "2026-12-10",
-    "emitida_en": "2026-12-10T06:08:46.273366+01:00"
+    "emitida_en": "2026-12-10T07:29:24.822624+01:00"
   },
   "historico": [
     {
@@ -1485,7 +1485,7 @@
         "eolica_prev": "estimada"
       },
       "fecha_emision": "2026-12-10",
-      "emitida_en": "2026-12-10T06:08:46.273366+01:00"
+      "emitida_en": "2026-12-10T07:29:24.822624+01:00"
     },
     "predicciones_propias": [
       {
@@ -3199,7 +3199,7 @@
       {
         "fecha_objetivo": "2026-12-11",
         "fecha_emision": "2026-12-10",
-        "emitida_en": "2026-12-10T06:08:46.273366+01:00",
+        "emitida_en": "2026-12-10T07:29:24.822624+01:00",
         "prediccion_mwh": 114222.34626137232,
         "modelo": "Linear Regression",
         "n_variables": 19,
