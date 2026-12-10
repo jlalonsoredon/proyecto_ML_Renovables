@@ -152,6 +152,8 @@ class BaseCaptura(unittest.TestCase):
             "hoy": HOY,
             "descargador": self.descargador_ok,
             "conn": self.conn,
+            # Estas pruebas recapturan a propósito; el intervalo de la spec 031 va aparte.
+            "intervalo_h": 0,
         }
         argumentos.update(cambios)
         RelojFalso.hoy = argumentos["hoy"]

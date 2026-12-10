@@ -1,6 +1,6 @@
 # Spec 031 — Captura de la previsión espaciada y diagnóstico del 403 de AEMET
 
-Estado: propuesta (10/12/2026), pendiente de aprobación. El autor pidió el registro del 403 y el punto 1 del análisis: «Sí, prepara la spec con el 403 y el punto 1».
+Estado: implementada (10/12/2026), con D-31-4; pendiente de verificar en producción (T-31-6). El autor pidió el registro del 403 y el punto 1 del análisis: «Sí, prepara la spec con el 403 y el punto 1».
 
 ## Contexto
 

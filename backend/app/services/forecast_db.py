@@ -15,7 +15,7 @@ import logging
 import os
 import sqlite3
 from contextlib import contextmanager
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 logger = logging.getLogger(__name__)
 
@@ -304,6 +304,29 @@ def archived_days(conn=None, fuente: str = "aemet") -> set:
     return {_a_fecha(fila[0]) for fila in filas}
 
 
+def last_capture_by_location(conn=None, fuente: str = "aemet") -> dict:
+    """Último `capturado_en` de cada ubicación en el archivo (spec 031).
+
+    Se compara como instante y no como texto: hay capturas con desfase +00:00 y
+    +01:00. Un instante sin zona se toma como UTC.
+    """
+    with _conexion(conn) as conexion:
+        filas = conexion.execute(
+            f"SELECT DISTINCT ubicacion, capturado_en FROM {TABLA} WHERE fuente = ?",
+            (fuente,),
+        ).fetchall()
+    ultimas = {}
+    for ubicacion, capturado_en in filas:
+        instante = _a_instante(capturado_en)
+        if instante is None:
+            continue
+        if instante.tzinfo is None:
+            instante = instante.replace(tzinfo=timezone.utc)
+        if ubicacion not in ultimas or instante > ultimas[ubicacion]:
+            ultimas[ubicacion] = instante
+    return ultimas
+
+
 def _fila_de_archivo(registro) -> dict:
     (
         fuente, elaborado, objetivo, ubicacion, uso, viento_ms, racha_ms, tmax,
@@ -414,8 +437,15 @@ def last_capture(conn=None) -> dict | None:
 
 
 def capture_failed(resumen: dict | None) -> bool:
-    """Una captura sin ninguna ubicación es un fallo visible (CA-13.2)."""
-    return resumen is None or int(resumen.get("ubicaciones_ok") or 0) == 0
+    """Una captura sin ninguna ubicación es un fallo visible (CA-13.2).
+
+    Si todas estaban al día y no se pidió nada, no es un fallo (spec 031).
+    """
+    if resumen is None:
+        return True
+    if resumen.get("estado"):
+        return resumen["estado"] == "fallo"
+    return int(resumen.get("ubicaciones_ok") or 0) == 0
 
 
 def capture_summary(hoy, archivados, esperados) -> dict:

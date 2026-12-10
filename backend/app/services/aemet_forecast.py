@@ -19,7 +19,8 @@ import requests
 
 from . import forecast_db
 from .aemet_client import (
-    aemet_en_pausa, esperar_turno, registrar_fallo_aemet, registrar_respuesta_aemet,
+    aemet_en_pausa, describir_respuesta, esperar_turno, registrar_estado_aemet,
+    registrar_fallo_aemet,
 )
 from .forecast_logic import (
     HORIZONTE_DIAS,
@@ -42,6 +43,11 @@ ESPERA_TRAS_ERROR = 3
 INTENTOS = 2
 TIEMPO_ESPERA = 20
 MADRID = ZoneInfo("Europe/Madrid")
+
+# Spec 031 (D-31-2): una ubicación capturada hace menos de esto no se vuelve a
+# pedir. AEMET elabora a horas variables y recapturar en cada ejecución
+# multiplicaba las peticiones (y los 429 y 403).
+INTERVALO_CAPTURA_H = 6
 
 
 # ─────────────────────────────────────────────
@@ -79,9 +85,14 @@ def _pedir_json(url: str, clave: str, sesion=requests):
             time.sleep(ESPERA_TRAS_LIMITE)
             continue
 
-        registrar_respuesta_aemet()
+        registrar_estado_aemet(respuesta.status_code)
 
         if respuesta.status_code != 200:
+            logger.warning(
+                "AEMET %s: %s",
+                url.split("/opendata/")[-1],
+                describir_respuesta(respuesta, clave),
+            )
             return None, f"HTTP {respuesta.status_code}"
 
         try:
@@ -137,12 +148,25 @@ def descargar_partes(ubicacion: dict, clave: str, sesion=requests) -> dict:
 # Captura
 # ─────────────────────────────────────────────
 
+def locations_due(ultimas_capturas: dict, ubicaciones, ahora: datetime,
+                  intervalo_h: float = INTERVALO_CAPTURA_H) -> list:
+    """Ubicaciones sin captura o con la última hace `intervalo_h` horas o más."""
+    limite = timedelta(hours=intervalo_h)
+    return [
+        ubicacion for ubicacion in ubicaciones
+        if ultimas_capturas.get(ubicacion["clave"]) is None
+        or ahora - ultimas_capturas[ubicacion["clave"]] >= limite
+    ]
+
+
 def capture_forecast(hoy: date | None = None, descargador=None, conn=None,
-                     clave: str | None = None) -> dict:
+                     clave: str | None = None,
+                     intervalo_h: float = INTERVALO_CAPTURA_H) -> dict:
     """Captura completa y resumen de la ejecución (CA-13.1, CA-13.2).
 
     `descargador` permite sustituir la red en las pruebas; recibe la ubicación y
-    devuelve `{"diaria", "horaria", "errores"}`.
+    devuelve `{"diaria", "horaria", "errores"}`. Solo se piden las ubicaciones
+    que no se han capturado en las últimas `intervalo_h` horas (spec 031).
     """
     ahora = datetime.now(MADRID)
     hoy = hoy or ahora.date()
@@ -164,13 +188,16 @@ def capture_forecast(hoy: date | None = None, descargador=None, conn=None,
         hoy, forecast_db.archived_days(conn), horizonte=HORIZONTE_DIAS,
     ))
 
+    ultimas = forecast_db.last_capture_by_location(conn) if intervalo_h > 0 else {}
+    a_capturar = locations_due(ultimas, UBICACIONES, ahora, intervalo_h)
+
     guardadas = 0
     ubicaciones_ok = 0
     errores = []
     obtenidos = set()
     elaboraciones = set()
 
-    for ubicacion in UBICACIONES:
+    for ubicacion in a_capturar:
         try:
             partes = descargador(ubicacion) or {}
         except Exception as error:  # una ubicación no puede tumbar la captura
@@ -215,12 +242,14 @@ def capture_forecast(hoy: date | None = None, descargador=None, conn=None,
     esperados = forecast_db.expected_days(hoy, desde, horizonte=HORIZONTE_DIAS)
     cobertura = forecast_db.capture_summary(hoy, archivados, esperados)
 
-    estado = _estado(ubicaciones_ok, len(UBICACIONES))
+    estado = _estado(ubicaciones_ok, len(a_capturar))
     resumen = {
         "ejecutada_en": capturado_en,
         "hoy": hoy,
         "ubicaciones_ok": ubicaciones_ok,
-        "ubicaciones_error": len(UBICACIONES) - ubicaciones_ok,
+        "ubicaciones_error": len(a_capturar) - ubicaciones_ok,
+        "ubicaciones_pedidas": len(a_capturar),
+        "ubicaciones_omitidas": len(UBICACIONES) - len(a_capturar),
         "filas_guardadas": guardadas,
         "horizonte_dias": len({dia for dia in obtenidos if dia >= hoy}),
         "dias_sin_capturar": pendientes_de_hoy,
@@ -250,13 +279,21 @@ def capture_forecast(hoy: date | None = None, descargador=None, conn=None,
 
 
 def _estado(ubicaciones_ok: int, total: int) -> str:
+    if total == 0:
+        return "ok"  # spec 031: todas al día, no había nada que pedir
     if ubicaciones_ok == 0:
         return "fallo"
     return "ok" if ubicaciones_ok == total else "parcial"
 
 
 def _detalle(resumen: dict) -> str:
-    partes = [
+    partes = []
+    if resumen.get("ubicaciones_omitidas"):
+        partes.append(
+            f"{resumen['ubicaciones_omitidas']} ubicaciones al día, "
+            f"{resumen['ubicaciones_pedidas']} pedidas"
+        )
+    partes += [
         f"{resumen['ubicaciones_ok']} ubicaciones capturadas",
         f"{resumen['filas_guardadas']} filas guardadas",
     ]

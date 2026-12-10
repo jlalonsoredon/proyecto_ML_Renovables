@@ -6,7 +6,7 @@ import json
 import os
 import sqlite3
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 
@@ -408,6 +408,7 @@ def _ejecutar(request):
                     descargador=make_downloader("2026-11-02T15:45:08"),
                     conn=conn,
                     clave="fixture-aemet-key",
+                    intervalo_h=0,
                 )
                 count_first = conn.execute(
                     "SELECT COUNT(*) FROM prediccion_diaria WHERE fuente='aemet'"
@@ -417,6 +418,7 @@ def _ejecutar(request):
                     descargador=make_downloader("2026-11-02T15:45:08"),
                     conn=conn,
                     clave="fixture-aemet-key",
+                    intervalo_h=0,
                 )
                 count_same = conn.execute(
                     "SELECT COUNT(*) FROM prediccion_diaria WHERE fuente='aemet'"
@@ -426,6 +428,7 @@ def _ejecutar(request):
                     descargador=make_downloader("2026-11-02T21:10:00"),
                     conn=conn,
                     clave="fixture-aemet-key",
+                    intervalo_h=0,
                 )
                 count_new = conn.execute(
                     "SELECT COUNT(*) FROM prediccion_diaria WHERE fuente='aemet'"
@@ -438,6 +441,7 @@ def _ejecutar(request):
                     ),
                     conn=conn,
                     clave="fixture-aemet-key",
+                    intervalo_h=0,
                 )
                 count_partial = conn.execute(
                     "SELECT COUNT(*) FROM prediccion_diaria WHERE fuente='aemet'"
@@ -1063,6 +1067,142 @@ def _ejecutar(request):
             aemet_client.download_aemet_diario = original
         return {"llamadas": llamadas, "estado": resultado["estado"], "fecha": resultado["fecha"]}
 
+    if accion == "locations_due":
+        # Spec 031 (D-31-2): ubicaciones que toca recapturar.
+        from app.services import aemet_forecast
+
+        ultimas = {
+            clave: datetime.fromisoformat(valor) if valor else None
+            for clave, valor in request["ultimas"].items()
+        }
+        ubicaciones = [{"clave": clave} for clave in ultimas]
+        return [
+            ubicacion["clave"]
+            for ubicacion in aemet_forecast.locations_due(
+                ultimas, ubicaciones,
+                datetime.fromisoformat(request["ahora"]), request["intervalo_h"],
+            )
+        ]
+
+    if accion == "captura_espaciada":
+        # Spec 031 (D-31-2, D-31-3): la captura omite las ubicaciones recientes.
+        from datetime import timedelta
+        from app.services import aemet_forecast, db_ree, forecast_db
+        from app.services.forecast_logic import UBICACIONES
+
+        os.environ["DB_PATH"] = request["db_path"]
+        db_ree.DB_PATH = request["db_path"]
+        db_ree.init_db()
+        fixture_dir = BACKEND_DIR.parent / "src" / "pipeline" / "tests" / "fixtures"
+        diaria = json.loads((fixture_dir / "prediccion_diaria.json").read_text(encoding="utf-8"))
+        horaria = json.loads((fixture_dir / "prediccion_horaria.json").read_text(encoding="utf-8"))
+        reloj = {"ahora": datetime(2026, 11, 2, 7, 30, tzinfo=aemet_forecast.MADRID)}
+
+        class Clock:
+            @classmethod
+            def now(cls, tz=None):
+                return reloj["ahora"].astimezone(tz) if tz else reloj["ahora"]
+
+        real_datetime, real_sleep = aemet_forecast.datetime, aemet_forecast.time.sleep
+        aemet_forecast.datetime = Clock
+        aemet_forecast.time.sleep = lambda segundos: None
+        pedidas = []
+
+        def descargar(ubicacion):
+            pedidas.append(ubicacion["clave"])
+            return {"diaria": json.loads(json.dumps(diaria)),
+                    "horaria": json.loads(json.dumps(horaria)), "errores": []}
+
+        def capturar(conn):
+            pedidas.clear()
+            resumen = aemet_forecast.capture_forecast(
+                hoy=date(2026, 11, 2), descargador=descargar, conn=conn, clave="k",
+            )
+            return {
+                "pedidas": len(pedidas),
+                "pedidas_claves": sorted(pedidas),
+                "estado": resumen["estado"],
+                "fallo": forecast_db.capture_failed(resumen),
+                "detalle": resumen["detalle"],
+            }
+
+        try:
+            with db_ree._get_conn() as conn:
+                primera = capturar(conn)
+                reloj["ahora"] += timedelta(hours=4)
+                reciente = capturar(conn)
+                antiguas = sorted(u["clave"] for u in UBICACIONES[:2])
+                conn.executemany(
+                    "UPDATE prediccion_diaria SET capturado_en = ? WHERE ubicacion = ?",
+                    [("2026-11-02T00:30:00+01:00", clave) for clave in antiguas],
+                )
+                conn.commit()
+                resultado = capturar(conn)
+                resultado["esperadas"] = antiguas
+        finally:
+            aemet_forecast.datetime = real_datetime
+            aemet_forecast.time.sleep = real_sleep
+        return {"primera": primera, "reciente": reciente, "antiguas": resultado}
+
+    if accion == "aemet_respuesta_no_200":
+        # Spec 031 (D-31-1): el aviso de una respuesta no 200 dice quién responde.
+        import logging
+        import types
+        from app.services import aemet_client, aemet_forecast
+
+        falso = types.SimpleNamespace(monotonic=lambda: 0.0, sleep=lambda s: None)
+        aemet_client.time = falso
+        aemet_forecast.time = falso
+        aemet_client._ultima_peticion = None
+        aemet_client._fallos_seguidos = 0
+        aemet_client._pausa_hasta = None
+        aemet_client.AEMET_API_KEY = "clave-secreta"
+
+        class _Respuesta:
+            status_code = 403
+            headers = {"Server": "CloudFront", "X-Cache": "Error from cloudfront"}
+            text = (
+                "<HTML><HEAD>\n<TITLE>ERROR</TITLE></HEAD>\n<BODY>403 ERROR "
+                "api_key=clave-secreta request blocked</BODY></HTML>"
+            )
+
+            def json(self):
+                raise ValueError("no JSON")
+
+        class _Sesion:
+            def get(self, url, **kwargs):
+                return _Respuesta()
+
+        class _Captura(logging.Handler):
+            def __init__(self):
+                super().__init__()
+                self.lineas = []
+
+            def emit(self, record):
+                self.lineas.append(record.getMessage())
+
+        captura = _Captura()
+        registro = logging.getLogger("app.services")
+        registro.addHandler(captura)
+        registro.setLevel(logging.INFO)
+        try:
+            _, error = aemet_forecast._pedir_json(
+                "https://opendata.aemet.es/opendata/api/prediccion/x", "clave-secreta", _Sesion(),
+            )
+            lineas_prevision = list(captura.lineas)
+            captura.lineas.clear()
+            aemet_client.download_aemet_diario(
+                "2026-12-06", session=_Sesion(), sleeper=lambda s: None, estaciones=["4452"],
+            )
+            lineas_observacion = list(captura.lineas)
+        finally:
+            registro.removeHandler(captura)
+        return {
+            "error": error,
+            "lineas_prevision": lineas_prevision,
+            "lineas_observacion": lineas_observacion,
+        }
+
     if accion == "aemet_corte":
         # Spec 030 (D-30-2): corte de AEMET tras fallos seguidos, con reloj falso.
         import types
@@ -1109,6 +1249,8 @@ def _ejecutar(request):
                     raise requests_lib.exceptions.ConnectionError("Network is unreachable")
                 if actual == 429:
                     return _Respuesta(429, {})
+                if isinstance(actual, int) and actual != 200:
+                    return _Respuesta(actual, {})
                 destino = "https://datos.test/diario" if "/estacion/" in url else "https://datos.test/prev"
                 return _Respuesta(200, {"datos": destino})
 

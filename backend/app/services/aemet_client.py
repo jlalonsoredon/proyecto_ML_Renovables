@@ -86,10 +86,43 @@ def registrar_fallo_aemet(reloj=None) -> bool:
 
 
 def registrar_respuesta_aemet() -> None:
-    """Cualquier respuesta HTTP que no sea 429 reinicia el contador de fallos."""
+    """Cualquier respuesta HTTP que no sea 429 ni 403 reinicia el contador de fallos."""
     global _fallos_seguidos
     with _cerrojo_ritmo:
         _fallos_seguidos = 0
+
+
+# Spec 031 (D-31-4): el 403 que AEMET devuelve a una IP bloqueada cuenta como
+# fallo, igual que la red y el 429; repetir la petición no lo arregla.
+CODIGOS_DE_FALLO = (403,)
+
+
+def registrar_estado_aemet(codigo: int) -> bool:
+    """Cuenta una respuesta HTTP que no es 429. Devuelve True si abre la pausa."""
+    if codigo in CODIGOS_DE_FALLO:
+        return registrar_fallo_aemet()
+    registrar_respuesta_aemet()
+    return False
+
+
+def describir_respuesta(respuesta, *secretos) -> str:
+    """Código, servidor, caché y comienzo del cuerpo de una respuesta, en una línea.
+
+    Spec 031 (D-31-1): distingue un bloqueo de CloudFront de un error de AEMET.
+    """
+    cabeceras = getattr(respuesta, "headers", None) or {}
+    try:
+        cuerpo = getattr(respuesta, "text", "") or ""
+    except Exception:
+        cuerpo = ""
+    cuerpo = " ".join(str(cuerpo).split())[:200]
+    texto = (
+        f"HTTP {respuesta.status_code} (server={cabeceras.get('Server') or '?'}, "
+        f"x-cache={cabeceras.get('X-Cache') or '?'})"
+    )
+    if cuerpo:
+        texto += f": {cuerpo}"
+    return redact_secrets(texto, *secretos)
 
 
 def _parse_aemet_float(valor):
@@ -315,10 +348,12 @@ def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep,
                 sleeper(0.5)
                 continue
 
-        registrar_respuesta_aemet()
+        registrar_estado_aemet(r1.status_code)
 
         if r1.status_code != 200:
-            logger.warning(f"AEMET [{station_id}] paso 1 HTTP {r1.status_code}")
+            logger.warning(
+                "AEMET [%s] paso 1 %s", station_id, describir_respuesta(r1, AEMET_API_KEY)
+            )
             sleeper(0.5)
             continue
 
@@ -354,7 +389,9 @@ def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep,
             continue
 
         if r2.status_code != 200:
-            logger.warning(f"AEMET [{station_id}] paso 2 HTTP {r2.status_code}")
+            logger.warning(
+                "AEMET [%s] paso 2 %s", station_id, describir_respuesta(r2, AEMET_API_KEY)
+            )
             sleeper(0.5)
             continue
 
