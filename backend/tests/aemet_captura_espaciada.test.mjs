@@ -91,3 +91,13 @@ test("CA-4: tres 403 seguidos abren la pausa; un 404 no", () => {
   assert.equal(con404[0].peticiones, 4);
   assert.equal(con404[0].en_pausa, false);
 });
+
+test("CA-4: el 403 del segundo paso también abre la pausa, aunque el primero responda 200", () => {
+  const pasos = probe({
+    action: "aemet_corte", respuestas: [200], datos_status: 403,
+    pasos: [{ op: "prevision", ubicaciones: 2 }],
+  });
+  // 3 partes con la meta-URL en 200 y los datos en 403; el cuarto ya no se pide.
+  assert.equal(pasos[0].peticiones, 3);
+  assert.equal(pasos[0].en_pausa, true);
+});

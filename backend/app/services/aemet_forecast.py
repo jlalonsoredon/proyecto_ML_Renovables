@@ -54,11 +54,14 @@ INTERVALO_CAPTURA_H = 6
 # Descarga
 # ─────────────────────────────────────────────
 
-def _pedir_json(url: str, clave: str, sesion=requests):
+def _pedir_json(url: str, clave: str, sesion=requests, reinicia: bool = True):
     """Petición JSON con reintento en timeout y en el límite de peticiones.
 
     Devuelve (json, error). Nunca lanza: el fallo de una ubicación es una
     incidencia que se registra, no una excepción que tumba la captura.
+    Con `reinicia=False` (la meta-URL) un 200 no reinicia el contador de fallos:
+    el 403 de AEMET llega en el segundo paso y, si el primero lo reiniciara,
+    la pausa no se abriría nunca (spec 031).
     """
     for intento in range(INTENTOS):
         # Spec 030: con AEMET en pausa no se toca la red.
@@ -85,12 +88,14 @@ def _pedir_json(url: str, clave: str, sesion=requests):
             time.sleep(ESPERA_TRAS_LIMITE)
             continue
 
-        registrar_estado_aemet(respuesta.status_code)
+        if reinicia or respuesta.status_code != 200:
+            registrar_estado_aemet(respuesta.status_code)
 
         if respuesta.status_code != 200:
+            # Sin la consulta: en el segundo paso lleva la firma temporal.
             logger.warning(
                 "AEMET %s: %s",
-                url.split("/opendata/")[-1],
+                url.split("/opendata/")[-1].split("?")[0],
                 describir_respuesta(respuesta, clave),
             )
             return None, f"HTTP {respuesta.status_code}"
@@ -106,7 +111,7 @@ def _pedir_json(url: str, clave: str, sesion=requests):
 def descargar_parte(municipio: str, ruta: str, clave: str, sesion=requests):
     """Dos pasos de AEMET: la meta-URL y luego el parte. Devuelve (parte, error)."""
     url = f"{AEMET_BASE_URL}/prediccion/especifica/municipio/{ruta}/{municipio}"
-    meta, error = _pedir_json(url, clave, sesion)
+    meta, error = _pedir_json(url, clave, sesion, reinicia=False)
     if meta is None:
         return None, error
 

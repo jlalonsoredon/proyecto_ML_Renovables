@@ -1239,6 +1239,8 @@ def _ejecutar(request):
         class _Sesion:
             def get(self, url, **kwargs):
                 if "/opendata/api/" not in url:  # paso 2: datos
+                    if request.get("datos_status"):
+                        return _Respuesta(request["datos_status"], {})
                     if "/estacion/" in kwargs.get("_origen", "") or "diario" in url:
                         return _Respuesta(200, [{"fecha": "2026-12-06", "indicativo": "4452", "velmedia": "3,0"}])
                     return _Respuesta(200, [{"prediccion": {"dia": []}}])
