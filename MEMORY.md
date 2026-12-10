@@ -8,6 +8,7 @@ Memoria del proyecto entre sesiones; mantenerla en torno a 50 líneas.
   - La pausa ya se abre tras 3 respuestas 403 (#136, 35 s).
   - **D-31-7 (a6d9800):** la pausa por 403 es por canal (`prevision`/`observaciones`); la red y el 429 siguen usando la pausa común.
     - Verificado en #138 (19:56 UTC): «AEMET prevision en pausa…» y después las observaciones se piden con normalidad.
+  - **10/12 (5e977e9): el workflow solo tiene el cron de GitHub de las 12:17** (Europe/Madrid), como respaldo de cron-job.org (07:27 y 11:27). Se quitaron los de 05:17, 08:17 y 15:17 a petición del autor, para pedir menos a AEMET. La página Proceso indica las horas reales.
   - Contenido original de la propuesta:
   - registrar las cabeceras `Server`/`X-Cache` y el cuerpo de las respuestas no 200 de AEMET;
   - recapturar cada ubicación como mucho cada 6 h, según `capturado_en` del archivo, que sobrevive a los arranques en frío;
