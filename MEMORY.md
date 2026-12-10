@@ -5,7 +5,9 @@ Memoria del proyecto entre sesiones; mantenerla en torno a 50 líneas.
 ## Estado actual
 - **10/12: spec 031 implementada** con D-31-4 (69eb0f4 y 66e777a). Queda T-31-6: ver «0 pedidas» cuando vuelva a haber capturas buenas.
   - **Causa del 403:** CloudFront `AccessDenied` en la URL firmada de datos (segundo paso). La meta-URL con la clave da 200 desde Render.
-  - La pausa ya se abre tras 3 respuestas 403 (#136, 35 s). Pero también corta las observaciones, que sí funcionan, durante 30 min.
+  - La pausa ya se abre tras 3 respuestas 403 (#136, 35 s).
+  - **D-31-7 (a6d9800):** la pausa por 403 es por canal (`prevision`/`observaciones`); la red y el 429 siguen usando la pausa común.
+    - Verificado en #138 (19:56 UTC): «AEMET prevision en pausa…» y después las observaciones se piden con normalidad.
   - Contenido original de la propuesta:
   - registrar las cabeceras `Server`/`X-Cache` y el cuerpo de las respuestas no 200 de AEMET;
   - recapturar cada ubicación como mucho cada 6 h, según `capturado_en` del archivo, que sobrevive a los arranques en frío;
