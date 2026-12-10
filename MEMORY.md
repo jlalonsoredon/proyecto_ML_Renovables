@@ -5,7 +5,14 @@ Memoria del proyecto entre sesiones; mantenerla en torno a 50 líneas.
 ## Estado actual
 - **10/12: spec 030 implementada** (`specs/030-aemet-menos-peticiones-y-corte/`, commit `7c8fdb3`).
   - **Primera prueba en producción:** la #129 terminó bien en 28 s con AEMET aún inaccesible desde Render: pausa tras 3 errores de red y predicción publicada con la previsión archivada.
-  - **Pendiente:** confirmar a las 07:27 del 10/12 si el bloqueo Render → AEMET persiste.
+  - **Estado de AEMET desde Render el 10/12** (registros de Render):
+    - Vuelve a conectar desde las 06:31 UTC. El corte de red duró de las ~18:00 del 09/12 a las ~06:30 del 10/12.
+    - **Observaciones (`valores/climatologicos`): funcionan.** La #134 (18:53 UTC) descargó 10 registros del 07/12.
+    - **Previsión (`prediccion/especifica/municipio`): HTTP 403 en las 24 peticiones** de la #133 (10:28 UTC) y de la #134 (18:54 UTC).
+    - Desde fuera, esos mismos endpoints responden con normalidad (401 con clave falsa).
+    - Conclusión: la clave vale y Render está bloqueado solo para la previsión. Parece un bloqueo de WAF por IP o ruta, tras los 429 del 09/12.
+    - Los 403 no abren la pausa de la spec 030; cuestan unos 70 s por ejecución.
+    - La predicción usa la última previsión archivada, del 09/12 por la mañana.
   - **Origen:** las #127 y #128 (09/12, 18:59 y 23:30) dieron 502 tras unos 16 minutos.
     - Desde Render ninguna petición a AEMET conectaba (`Errno 101 Network is unreachable`, unos 15 s cada una).
     - Render apagó la instancia a los 15 minutos con la petición a medias.
