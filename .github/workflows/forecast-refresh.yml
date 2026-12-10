@@ -2,18 +2,16 @@ name: Actualizar previsión
 
 # Genera el snapshot diario en el backend y lo publica como commit (spec 010).
 # La hora va en Europe/Madrid para no tener que corregir el cambio de hora.
+# Los disparos principales llegan desde cron-job.org (workflow_dispatch) a las
+# 07:27 y 11:27. El cron de GitHub va con horas de retraso y queda solo como red
+# de seguridad: desde el 10/12 se quitaron los de 05:17, 08:17 y 15:17 para
+# pedir menos a AEMET (spec 031).
 on:
   schedule:
-    - cron: "17 5 * * *"
-      timezone: "Europe/Madrid"
-    # Reintento: la guardia lo detiene si el snapshot ya es el de mañana y está limpio.
-    - cron: "17 8 * * *"
-      timezone: "Europe/Madrid"
     # Spec 019: REE publica la previsión eólica del día siguiente hacia las 10:50.
-    # Estas ejecuciones recalculan la predicción con ella si la de la mañana es provisional.
+    # Recalcula la predicción con ella si la de la mañana es provisional; la
+    # guardia lo detiene si el snapshot ya es el de mañana y está limpio.
     - cron: "17 12 * * *"
-      timezone: "Europe/Madrid"
-    - cron: "17 15 * * *"
       timezone: "Europe/Madrid"
   workflow_dispatch:
     inputs:
