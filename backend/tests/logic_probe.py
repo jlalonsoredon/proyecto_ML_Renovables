@@ -1144,6 +1144,63 @@ def _ejecutar(request):
             aemet_forecast.time.sleep = real_sleep
         return {"primera": primera, "reciente": reciente, "antiguas": resultado}
 
+    if accion == "captura_con_pausa":
+        # Spec 031 (D-31-8): la captura deja de recorrer ubicaciones al abrirse la pausa.
+        import types
+        from app.services import aemet_client, aemet_forecast, db_ree
+        from app.services.forecast_logic import UBICACIONES
+
+        os.environ["DB_PATH"] = request["db_path"]
+        db_ree.DB_PATH = request["db_path"]
+        db_ree.init_db()
+        reloj = {"t": 1000.0}
+        falso = types.SimpleNamespace(
+            monotonic=lambda: reloj["t"],
+            sleep=lambda s: reloj.__setitem__("t", reloj["t"] + s),
+        )
+        aemet_client.time = falso
+        aemet_forecast.time = falso
+        aemet_client._ultima_peticion = None
+        aemet_client._fallos_seguidos = 0
+        aemet_client._pausa_hasta = None
+        aemet_client._403_seguidos.clear()
+        aemet_client._pausa_403_hasta.clear()
+        red = {"n": 0}
+
+        class _Respuesta:
+            def __init__(self, status, cuerpo):
+                self.status_code = status
+                self._cuerpo = cuerpo
+
+            def json(self):
+                return self._cuerpo
+
+        class _Sesion:
+            def get(self, url, **kwargs):
+                red["n"] += 1
+                if "/opendata/api/" in url:
+                    return _Respuesta(200, {"datos": "https://datos.test/prev"})
+                return _Respuesta(403, {})
+
+        llamadas = []
+
+        def descargar(ubicacion):
+            llamadas.append(ubicacion["clave"])
+            return aemet_forecast.descargar_partes(ubicacion, "k", _Sesion())
+
+        with db_ree._get_conn() as conn:
+            resumen = aemet_forecast.capture_forecast(
+                hoy=date(2026, 11, 2), descargador=descargar, conn=conn, clave="k",
+            )
+        return {
+            "llamadas": llamadas,
+            "peticiones_red": red["n"],
+            "estado": resumen["estado"],
+            "sin_pedir": resumen.get("sin_pedir_por_pausa"),
+            "detalle": resumen["detalle"],
+            "segunda": UBICACIONES[1]["clave"],
+        }
+
     if accion == "aemet_respuesta_no_200":
         # Spec 031 (D-31-1): el aviso de una respuesta no 200 dice quién responde.
         import logging

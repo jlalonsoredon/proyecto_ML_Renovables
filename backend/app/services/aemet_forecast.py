@@ -201,8 +201,22 @@ def capture_forecast(hoy: date | None = None, descargador=None, conn=None,
     errores = []
     obtenidos = set()
     elaboraciones = set()
+    sin_pedir_por_pausa = 0
+    pausa_tras = None
+    anterior = None
 
-    for ubicacion in a_capturar:
+    for posicion, ubicacion in enumerate(a_capturar):
+        # Spec 031 (D-31-8): con la previsión en pausa no se recorre el resto;
+        # cada ubicación solo acumularía errores sin tocar la red.
+        if aemet_en_pausa(canal="prevision"):
+            sin_pedir_por_pausa = len(a_capturar) - posicion
+            pausa_tras = anterior
+            logger.warning(
+                "AEMET en pausa: se omiten %s y las %d ubicaciones siguientes",
+                ubicacion["clave"], sin_pedir_por_pausa - 1,
+            )
+            break
+        anterior = ubicacion["clave"]
         try:
             partes = descargador(ubicacion) or {}
         except Exception as error:  # una ubicación no puede tumbar la captura
@@ -255,6 +269,8 @@ def capture_forecast(hoy: date | None = None, descargador=None, conn=None,
         "ubicaciones_error": len(a_capturar) - ubicaciones_ok,
         "ubicaciones_pedidas": len(a_capturar),
         "ubicaciones_omitidas": len(UBICACIONES) - len(a_capturar),
+        "sin_pedir_por_pausa": sin_pedir_por_pausa,
+        "pausa_tras": pausa_tras,
         "filas_guardadas": guardadas,
         "horizonte_dias": len({dia for dia in obtenidos if dia >= hoy}),
         "dias_sin_capturar": pendientes_de_hoy,
@@ -293,6 +309,11 @@ def _estado(ubicaciones_ok: int, total: int) -> str:
 
 def _detalle(resumen: dict) -> str:
     partes = []
+    if resumen.get("sin_pedir_por_pausa"):
+        tras = f" tras {resumen['pausa_tras']}" if resumen.get("pausa_tras") else ""
+        partes.append(
+            f"pausa{tras}: {resumen['sin_pedir_por_pausa']} ubicaciones sin pedir"
+        )
     if resumen.get("ubicaciones_omitidas"):
         partes.append(
             f"{resumen['ubicaciones_omitidas']} ubicaciones al día, "

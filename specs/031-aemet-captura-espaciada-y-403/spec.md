@@ -52,6 +52,10 @@ Todo apunta a un bloqueo por exceso de peticiones de la IP de Render, solo en la
   - El 403 cuenta en un contador por canal (`prevision`, `observaciones`) y abre una pausa de 30 min solo en ese canal.
   - La red y el 429 siguen abriendo la pausa común de la spec 030: si falla la conexión, falla para todo AEMET.
   - **CA-7:** tras 3 respuestas 403 de la previsión, la descarga de observaciones sigue pidiendo y su canal no queda en pausa.
+- **D-31-8 — Al abrirse la pausa, la captura deja de recorrer ubicaciones** (añadida el 10/12 a petición del autor: «Sí, córtalo»).
+  - Antes, tras la pausa, las ubicaciones restantes no tocaban la red pero sumaban errores: el resumen decía «24 errores» y parecía que se habían pedido las 12.
+  - Ahora el bucle se corta y el resumen empieza con «pausa tras X: N ubicaciones sin pedir». Siguen contando como no capturadas para el estado.
+  - **CA-8:** con la meta-URL en 200 y los datos en 403, solo se recorren 2 ubicaciones (6 peticiones de red) y el resumen declara 10 sin pedir.
 - **D-31-5 — Sin cambios** en los disparos del workflow, el modelo, el esquema, el contrato de la API, el volcado ni el frontend.
   - Los disparos programados de GitHub se quedan: son la red de seguridad si cron-job.org falla y, con D-31-2, apenas piden nada a AEMET.
 - **D-31-6 — Solo en el backend**, como las specs 026 a 030: el notebook no captura la previsión.
