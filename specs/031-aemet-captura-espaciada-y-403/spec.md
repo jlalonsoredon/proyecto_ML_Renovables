@@ -47,6 +47,11 @@ Todo apunta a un bloqueo por exceso de peticiones de la IP de Render, solo en la
   - Mientras dure el bloqueo, 3 respuestas 403 seguidas abren la pausa de 30 minutos, igual que la red y el 429.
   - Así no se siguen haciendo 24 peticiones rechazadas por ejecución, que además pueden alargar el bloqueo.
   - Es una ampliación de la spec 030, no del punto 1. Se incluye porque reduce peticiones mientras el bloqueo dure; si el autor prefiere no incluirla, se quita sin afectar al resto.
+- **D-31-7 — La pausa por 403 es de su canal** (añadida el 10/12 a petición del autor: «Sí, sepárala»).
+  - En producción el 403 solo afecta a la previsión, pero la pausa común de D-31-4 cortaba también las observaciones, que funcionan.
+  - El 403 cuenta en un contador por canal (`prevision`, `observaciones`) y abre una pausa de 30 min solo en ese canal.
+  - La red y el 429 siguen abriendo la pausa común de la spec 030: si falla la conexión, falla para todo AEMET.
+  - **CA-7:** tras 3 respuestas 403 de la previsión, la descarga de observaciones sigue pidiendo y su canal no queda en pausa.
 - **D-31-5 — Sin cambios** en los disparos del workflow, el modelo, el esquema, el contrato de la API, el volcado ni el frontend.
   - Los disparos programados de GitHub se quedan: son la red de seguridad si cron-job.org falla y, con D-31-2, apenas piden nada a AEMET.
 - **D-31-6 — Solo en el backend**, como las specs 026 a 030: el notebook no captura la previsión.

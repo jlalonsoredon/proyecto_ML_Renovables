@@ -1156,6 +1156,8 @@ def _ejecutar(request):
         aemet_client._ultima_peticion = None
         aemet_client._fallos_seguidos = 0
         aemet_client._pausa_hasta = None
+        aemet_client._403_seguidos.clear()
+        aemet_client._pausa_403_hasta.clear()
         aemet_client.AEMET_API_KEY = "clave-secreta"
 
         class _Respuesta:
@@ -1224,6 +1226,8 @@ def _ejecutar(request):
         aemet_client._ultima_peticion = None
         aemet_client._fallos_seguidos = 0
         aemet_client._pausa_hasta = None
+        aemet_client._403_seguidos.clear()
+        aemet_client._pausa_403_hasta.clear()
         aemet_client.AEMET_API_KEY = "clave-de-prueba"
         respuestas = list(request["respuestas"])
         peticiones = {"n": 0}
@@ -1239,7 +1243,7 @@ def _ejecutar(request):
         class _Sesion:
             def get(self, url, **kwargs):
                 if "/opendata/api/" not in url:  # paso 2: datos
-                    if request.get("datos_status"):
+                    if request.get("datos_status") and url.endswith("/prev"):
                         return _Respuesta(request["datos_status"], {})
                     if "/estacion/" in kwargs.get("_origen", "") or "diario" in url:
                         return _Respuesta(200, [{"fecha": "2026-12-06", "indicativo": "4452", "velmedia": "3,0"}])
@@ -1271,7 +1275,11 @@ def _ejecutar(request):
             pasos.append({
                 "peticiones": peticiones["n"] - antes,
                 "esperas_60": len(esperas_largas) - esperas_antes,
-                "en_pausa": aemet_client.aemet_en_pausa(),
+                "en_pausa": any(
+                    aemet_client.aemet_en_pausa(canal=canal) for canal in aemet_client.CANALES
+                ),
+                "pausa_prevision": aemet_client.aemet_en_pausa(canal="prevision"),
+                "pausa_observaciones": aemet_client.aemet_en_pausa(canal="observaciones"),
             })
         return pasos
 

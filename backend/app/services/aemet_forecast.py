@@ -65,7 +65,7 @@ def _pedir_json(url: str, clave: str, sesion=requests, reinicia: bool = True):
     """
     for intento in range(INTENTOS):
         # Spec 030: con AEMET en pausa no se toca la red.
-        if aemet_en_pausa():
+        if aemet_en_pausa(canal="prevision"):
             return None, "AEMET en pausa tras fallos seguidos"
         try:
             esperar_turno()  # spec 028: ritmo común para no provocar el 429
@@ -89,7 +89,7 @@ def _pedir_json(url: str, clave: str, sesion=requests, reinicia: bool = True):
             continue
 
         if reinicia or respuesta.status_code != 200:
-            registrar_estado_aemet(respuesta.status_code)
+            registrar_estado_aemet(respuesta.status_code, canal="prevision")
 
         if respuesta.status_code != 200:
             # Sin la consulta: en el segundo paso lleva la firma temporal.

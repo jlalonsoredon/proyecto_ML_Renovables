@@ -192,7 +192,7 @@ class SchedulerService:
         # y sin repetir los que la restauración del snapshot ya ha repuesto.
         # Spec 026: solo se piden las estaciones que siguen faltando.
         for fecha, faltan in pendientes:
-            if aemet_client.aemet_en_pausa():
+            if aemet_client.aemet_en_pausa(canal="observaciones"):
                 logger.warning("Backfill AEMET interrumpido: AEMET en pausa tras fallos seguidos")
                 break
             with _get_conn() as conn:

@@ -21,4 +21,5 @@ Pruebas primero (constitución, «Tests como puerta»).
     - el aviso incluía la firma temporal de la URL.
   - #136 (19:35 UTC): 3 respuestas 403, «AEMET en pausa 30 min tras 3 fallos seguidos», el resto omitido. La ejecución tardó 35 s, frente a 87-115 s antes.
   - Pendiente: «0 pedidas» en una ejecución a menos de 6 h de una captura buena. No se puede ver mientras dure el 403, porque ninguna captura sale bien.
+- [x] **T-31-8 — D-31-7, pausa por canal.** Prueba CA-7 en rojo y luego en verde. Backend 82/83 (solo el hash del modelo, previo); `src/pipeline` igual que antes.
 - [ ] **T-31-7 — Cierre.** `MEMORY.md`.

@@ -62,11 +62,23 @@ _fallos_seguidos = 0
 _pausa_hasta = None
 
 
-def aemet_en_pausa(reloj=None) -> bool:
-    """True mientras dure la pausa abierta por fallos seguidos."""
+# Spec 031 (D-31-7): el 403 abre una pausa solo para su canal. La previsión
+# recibe 403 de CloudFront mientras las observaciones responden con normalidad;
+# la red y el 429 siguen abriendo la pausa común.
+CANALES = ("prevision", "observaciones")
+_403_seguidos = {}
+_pausa_403_hasta = {}
+
+
+def aemet_en_pausa(reloj=None, canal: str | None = None) -> bool:
+    """True mientras dure la pausa común o, con `canal`, la de ese canal."""
     reloj = reloj or time.monotonic
     with _cerrojo_ritmo:
-        return _pausa_hasta is not None and reloj() < _pausa_hasta
+        ahora = reloj()
+        if _pausa_hasta is not None and ahora < _pausa_hasta:
+            return True
+        hasta = _pausa_403_hasta.get(canal)
+        return hasta is not None and ahora < hasta
 
 
 def registrar_fallo_aemet(reloj=None) -> bool:
@@ -85,23 +97,40 @@ def registrar_fallo_aemet(reloj=None) -> bool:
         return True
 
 
-def registrar_respuesta_aemet() -> None:
-    """Cualquier respuesta HTTP que no sea 429 ni 403 reinicia el contador de fallos."""
+def registrar_respuesta_aemet(canal: str | None = None) -> None:
+    """Una respuesta que no es 429 ni 403 reinicia el contador común y el del canal."""
     global _fallos_seguidos
     with _cerrojo_ritmo:
         _fallos_seguidos = 0
+        _403_seguidos.pop(canal, None)
+
+
+def _registrar_403(canal: str, reloj=None) -> bool:
+    """Cuenta un 403 del canal. Devuelve True si con él se abre su pausa."""
+    reloj = reloj or time.monotonic
+    with _cerrojo_ritmo:
+        _403_seguidos[canal] = _403_seguidos.get(canal, 0) + 1
+        if _403_seguidos[canal] < FALLOS_PARA_CORTE:
+            return False
+        _pausa_403_hasta[canal] = reloj() + PAUSA_CORTE_MIN * 60
+        logger.warning(
+            "AEMET %s en pausa %d min tras %d respuestas 403 seguidas",
+            canal, PAUSA_CORTE_MIN, _403_seguidos[canal],
+        )
+        _403_seguidos[canal] = 0
+        return True
 
 
 # Spec 031 (D-31-4): el 403 que AEMET devuelve a una IP bloqueada cuenta como
-# fallo, igual que la red y el 429; repetir la petición no lo arregla.
+# fallo; repetir la petición no lo arregla. Abre la pausa de su canal (D-31-7).
 CODIGOS_DE_FALLO = (403,)
 
 
-def registrar_estado_aemet(codigo: int) -> bool:
+def registrar_estado_aemet(codigo: int, canal: str = "observaciones") -> bool:
     """Cuenta una respuesta HTTP que no es 429. Devuelve True si abre la pausa."""
     if codigo in CODIGOS_DE_FALLO:
-        return registrar_fallo_aemet()
-    registrar_respuesta_aemet()
+        return _registrar_403(canal)
+    registrar_respuesta_aemet(canal)
     return False
 
 
@@ -287,7 +316,7 @@ def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep,
     resultados = []
 
     for station_id in estaciones:
-        if aemet_en_pausa():
+        if aemet_en_pausa(canal="observaciones"):
             logger.warning("AEMET en pausa: se omiten %s y las estaciones siguientes", station_id)
             break
         url = (

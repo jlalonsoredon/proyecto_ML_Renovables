@@ -101,3 +101,14 @@ test("CA-4: el 403 del segundo paso también abre la pausa, aunque el primero re
   assert.equal(pasos[0].peticiones, 3);
   assert.equal(pasos[0].en_pausa, true);
 });
+
+test("CA-7: la pausa por 403 de la previsión no corta las observaciones", () => {
+  const [prevision, diario] = probe({
+    action: "aemet_corte", respuestas: [200], datos_status: 403,
+    pasos: [{ op: "prevision", ubicaciones: 2 }, { op: "diario", estaciones: ["4452", "7228"] }],
+  });
+  assert.equal(prevision.pausa_prevision, true);
+  assert.equal(prevision.pausa_observaciones, false);
+  assert.equal(diario.peticiones, 2);
+  assert.equal(diario.pausa_prevision, true);
+});
