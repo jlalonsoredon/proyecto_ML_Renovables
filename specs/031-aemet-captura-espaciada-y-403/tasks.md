@@ -22,5 +22,5 @@ Pruebas primero (constitución, «Tests como puerta»).
   - #136 (19:35 UTC): 3 respuestas 403, «AEMET en pausa 30 min tras 3 fallos seguidos», el resto omitido. La ejecución tardó 35 s, frente a 87-115 s antes.
   - Pendiente: «0 pedidas» en una ejecución a menos de 6 h de una captura buena. No se puede ver mientras dure el 403, porque ninguna captura sale bien.
 - [x] **T-31-8 — D-31-7, pausa por canal.** Prueba CA-7 en rojo y luego en verde. Backend 82/83 (solo el hash del modelo, previo); `src/pipeline` igual que antes. En producción (#138): pausa de la previsión y observaciones pedidas después.
-- [x] **T-31-9 — D-31-8, corte del bucle.** CA-8 primero en rojo y después en verde; backend 83/84 (solo el hash del modelo, previo); `src/pipeline` igual que antes.
+- [x] **T-31-9 — D-31-8, corte del bucle.** CA-8 primero en rojo y después en verde; backend 83/84 (solo el hash del modelo, previo); `src/pipeline` igual que antes. En producción (#139): «pausa tras Maranchón (Guadalaj.): 10 ubicaciones sin pedir».
 - [ ] **T-31-7 — Cierre.** `MEMORY.md`.
