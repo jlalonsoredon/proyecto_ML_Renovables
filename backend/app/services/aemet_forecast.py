@@ -164,14 +164,42 @@ def locations_due(ultimas_capturas: dict, ubicaciones, ahora: datetime,
     ]
 
 
+def external_parts(partes_externos) -> tuple[dict, list]:
+    """Partes válidos traídos de GitHub por clave, y los errores de los demás (spec 032).
+
+    Válido es un `diaria` que sea un dict con `prediccion`; solo se aceptan claves
+    del catálogo. Lo que no cumple se registra como error de su ubicación.
+    """
+    claves = {ubicacion["clave"] for ubicacion in UBICACIONES}
+    validos, errores = {}, []
+    for clave_ubicacion, partes in (partes_externos or {}).items():
+        if clave_ubicacion not in claves:
+            logger.warning("Partes de GitHub de una ubicación desconocida: %s", clave_ubicacion)
+            continue
+        diario = partes.get("diaria") if isinstance(partes, dict) else None
+        if isinstance(diario, dict) and diario.get("prediccion"):
+            horario = partes.get("horaria")
+            validos[clave_ubicacion] = {
+                "diaria": diario,
+                "horaria": horario if isinstance(horario, dict) and horario.get("prediccion") else None,
+                "errores": [],
+            }
+        else:
+            errores.append(f"{clave_ubicacion}: parte de GitHub no válido")
+    return validos, errores
+
+
 def capture_forecast(hoy: date | None = None, descargador=None, conn=None,
                      clave: str | None = None,
-                     intervalo_h: float = INTERVALO_CAPTURA_H) -> dict:
+                     intervalo_h: float = INTERVALO_CAPTURA_H,
+                     partes_externos: dict | None = None) -> dict:
     """Captura completa y resumen de la ejecución (CA-13.1, CA-13.2).
 
     `descargador` permite sustituir la red en las pruebas; recibe la ubicación y
     devuelve `{"diaria", "horaria", "errores"}`. Solo se piden las ubicaciones
     que no se han capturado en las últimas `intervalo_h` horas (spec 031).
+    `partes_externos` son los partes descargados en GitHub Actions (spec 032):
+    se usan sin tocar la red y solo se pide a AEMET lo que falte.
     """
     ahora = datetime.now(MADRID)
     hoy = hoy or ahora.date()
@@ -193,37 +221,51 @@ def capture_forecast(hoy: date | None = None, descargador=None, conn=None,
         hoy, forecast_db.archived_days(conn), horizonte=HORIZONTE_DIAS,
     ))
 
+    externos, errores = external_parts(partes_externos)
     ultimas = forecast_db.last_capture_by_location(conn) if intervalo_h > 0 else {}
-    a_capturar = locations_due(ultimas, UBICACIONES, ahora, intervalo_h)
+    pendientes = {
+        ubicacion["clave"] for ubicacion in locations_due(ultimas, UBICACIONES, ahora, intervalo_h)
+    }
+    # Una elaboración traída de GitHub se guarda aunque la ubicación esté al día.
+    a_capturar = [
+        ubicacion for ubicacion in UBICACIONES
+        if ubicacion["clave"] in pendientes or ubicacion["clave"] in externos
+    ]
 
     guardadas = 0
     ubicaciones_ok = 0
-    errores = []
     obtenidos = set()
     elaboraciones = set()
     sin_pedir_por_pausa = 0
     pausa_tras = None
+    primera_omitida = None
     anterior = None
+    desde_github = 0
+    desde_render = 0
 
-    for posicion, ubicacion in enumerate(a_capturar):
-        # Spec 031 (D-31-8): con la previsión en pausa no se recorre el resto;
-        # cada ubicación solo acumularía errores sin tocar la red.
-        if aemet_en_pausa(canal="prevision"):
-            sin_pedir_por_pausa = len(a_capturar) - posicion
-            pausa_tras = anterior
-            logger.warning(
-                "AEMET en pausa: se omiten %s y las %d ubicaciones siguientes",
-                ubicacion["clave"], sin_pedir_por_pausa - 1,
-            )
-            break
-        anterior = ubicacion["clave"]
-        try:
-            partes = descargador(ubicacion) or {}
-        except Exception as error:  # una ubicación no puede tumbar la captura
-            error = redact_secrets(error, clave)
-            errores.append(f"{ubicacion['clave']}: {error}")
-            logger.error(f"Captura [{ubicacion['clave']}]: {error}")
-            continue
+    for ubicacion in a_capturar:
+        externo = externos.get(ubicacion["clave"])
+        if externo is not None:
+            partes = externo
+            desde_github += 1
+        else:
+            # Spec 031 (D-31-8): con la previsión en pausa no se pide nada más;
+            # solo se siguen usando los partes que llegaron de GitHub.
+            if aemet_en_pausa(canal="prevision"):
+                if primera_omitida is None:
+                    primera_omitida = ubicacion["clave"]
+                    pausa_tras = anterior
+                sin_pedir_por_pausa += 1
+                continue
+            anterior = ubicacion["clave"]
+            desde_render += 1
+            try:
+                partes = descargador(ubicacion) or {}
+            except Exception as error:  # una ubicación no puede tumbar la captura
+                error = redact_secrets(error, clave)
+                errores.append(f"{ubicacion['clave']}: {error}")
+                logger.error(f"Captura [{ubicacion['clave']}]: {error}")
+                continue
 
         for error in partes.get("errores") or []:
             errores.append(f"{ubicacion['clave']} {redact_secrets(error, clave)}")
@@ -250,6 +292,12 @@ def capture_forecast(hoy: date | None = None, descargador=None, conn=None,
         obtenidos.update(fila["objetivo"] for fila in filas)
         elaboraciones.add(str(diario.get("elaborado") or "sin elaboración"))
 
+    if sin_pedir_por_pausa:
+        logger.warning(
+            "AEMET en pausa: se omiten %d ubicaciones desde %s",
+            sin_pedir_por_pausa, primera_omitida,
+        )
+
     # Días del horizonte inmediato que la fuente no ha servido (CA-1.2, CE-6).
     pendientes_de_hoy = sorted(
         dia for dia in a_pedir
@@ -271,6 +319,9 @@ def capture_forecast(hoy: date | None = None, descargador=None, conn=None,
         "ubicaciones_omitidas": len(UBICACIONES) - len(a_capturar),
         "sin_pedir_por_pausa": sin_pedir_por_pausa,
         "pausa_tras": pausa_tras,
+        "con_partes_externos": partes_externos is not None,
+        "desde_github": desde_github,
+        "desde_render": desde_render,
         "filas_guardadas": guardadas,
         "horizonte_dias": len({dia for dia in obtenidos if dia >= hoy}),
         "dias_sin_capturar": pendientes_de_hoy,
@@ -313,6 +364,10 @@ def _detalle(resumen: dict) -> str:
         tras = f" tras {resumen['pausa_tras']}" if resumen.get("pausa_tras") else ""
         partes.append(
             f"pausa{tras}: {resumen['sin_pedir_por_pausa']} ubicaciones sin pedir"
+        )
+    if resumen.get("con_partes_externos"):
+        partes.append(
+            f"{resumen['desde_github']} desde GitHub, {resumen['desde_render']} desde Render"
         )
     if resumen.get("ubicaciones_omitidas"):
         partes.append(

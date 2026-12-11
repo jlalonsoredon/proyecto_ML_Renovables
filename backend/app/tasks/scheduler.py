@@ -64,14 +64,18 @@ class SchedulerService:
         )
         return resultado
 
-    def run_daily_task(self, hoy: date | None = None):
+    def run_daily_task(self, hoy: date | None = None, partes_aemet: dict | None = None):
         hoy = hoy or datetime.now(MADRID).date()
         logger.info("=" * 50)
         logger.info("INICIANDO TAREA PROGRAMADA DIARIA")
         logger.info("=" * 50)
 
         pasos = (
-            ("capture_aemet_forecast", lambda: self.capture_aemet_forecast(hoy)),
+            # Spec 032: los partes de GitHub solo se pasan si los hay.
+            ("capture_aemet_forecast", lambda: (
+                self.capture_aemet_forecast(hoy) if partes_aemet is None
+                else self.capture_aemet_forecast(hoy, partes_aemet)
+            )),
             ("capture_ree_forecast", lambda: self.capture_ree_forecast(hoy)),
             ("download_ree_data", lambda: self.download_ree_data(hoy)),
             ("download_aemet_data", lambda: self.download_aemet_data(hoy)),
@@ -103,12 +107,15 @@ class SchedulerService:
             logger.info("Tarea diaria completada")
         return resultados
 
-    def capture_aemet_forecast(self, hoy: date | None = None):
-        """Archiva la previsión vigente de las 12 ubicaciones (RF-1, RF-3)."""
+    def capture_aemet_forecast(self, hoy: date | None = None, partes_aemet: dict | None = None):
+        """Archiva la previsión vigente de las 12 ubicaciones (RF-1, RF-3).
+
+        `partes_aemet` son los partes descargados en GitHub Actions (spec 032).
+        """
         from ..services import forecast_db
         from ..services.aemet_forecast import capture_forecast
 
-        resumen = capture_forecast(hoy=hoy)
+        resumen = capture_forecast(hoy=hoy, partes_externos=partes_aemet)
         if forecast_db.capture_failed(resumen):
             raise RuntimeError(
                 f"captura sin ninguna ubicación: {len(resumen['errores'])} errores"

@@ -63,6 +63,21 @@ jobs:
             appendFileSync(process.env.GITHUB_OUTPUT, 'skip=' + omitir + '\n' + 'motivo=' + motivo + '\n');
           "
 
+      # Spec 032: CloudFront rechaza a Render los partes de la previsión (403).
+      # Se descargan aquí, con la IP del runner, y viajan en el cuerpo del
+      # refresco. Si falla, el backend intenta su propia captura como antes.
+      - name: Descargar la previsión de AEMET
+        id: partes
+        if: steps.guard.outputs.skip != 'true'
+        continue-on-error: true
+        env:
+          AEMET_API_KEY: ${{ secrets.AEMET_API_KEY }}
+        working-directory: backend
+        run: |
+          python -m pip install --quiet --disable-pip-version-check requests numpy
+          python -m app.tasks.aemet_partes "../$SNAPSHOT_PATH" /tmp/partes-aemet.json
+          echo "ubicaciones=$(jq '.partes | length' /tmp/partes-aemet.json)" >> "$GITHUB_OUTPUT"
+
       - name: Pedir el snapshot al backend
         id: request
         if: steps.guard.outputs.skip != 'true'
@@ -78,9 +93,21 @@ jobs:
           url="${BACKEND_URL%/}/api/internal/forecast/refresh"
           if [ "$FORCE" = "true" ]; then url="$url?force=true"; fi
           body_args=()
+          # Spec 032: los partes de AEMET van en el mismo cuerpo, si los hay.
+          # Se leen de archivo (--slurpfile): el snapshot supera el límite de un argumento.
+          [ -s /tmp/partes-aemet.json ] || echo '{"partes": {}}' > /tmp/partes-aemet.json
           if [ -s "$SNAPSHOT_PATH" ]; then
-            jq -c '{snapshot_anterior: .}' "$SNAPSHOT_PATH" > /tmp/snapshot-anterior.json
-            body_args=(-H "Content-Type: application/json" --data-binary @/tmp/snapshot-anterior.json)
+            cp "$SNAPSHOT_PATH" /tmp/snapshot-anterior.json
+          else
+            echo 'null' > /tmp/snapshot-anterior.json
+          fi
+          jq -n -c --slurpfile s /tmp/snapshot-anterior.json --slurpfile p /tmp/partes-aemet.json \
+            '($p[0].partes // {}) as $partes
+             | (if $s[0] == null then {} else {snapshot_anterior: $s[0]} end)
+             + (if $partes == {} then {} else {partes_aemet: $partes} end)' \
+            > /tmp/cuerpo-refresh.json
+          if jq -e 'length > 0' /tmp/cuerpo-refresh.json > /dev/null; then
+            body_args=(-H "Content-Type: application/json" --data-binary @/tmp/cuerpo-refresh.json)
           fi
           set +e
           code=$(curl --silent --show-error --fail-with-body --max-time 1200 -X POST \
@@ -202,6 +229,7 @@ jobs:
           AVISOS: ${{ steps.validate.outputs.avisos }}
           COMMIT: ${{ steps.publish.outputs.commit }}
           VOLCADO: ${{ steps.dump.outputs.estado }}
+          PARTES: ${{ steps.partes.outputs.ubicaciones }}
         run: |
           {
             echo "## Previsión diaria"
@@ -219,5 +247,6 @@ jobs:
               echo "| Avisos | ${AVISOS:--} |"
               echo "| Commit | ${COMMIT:--} |"
               echo "| Volcado de la BD | ${VOLCADO:--} |"
+              echo "| Partes AEMET desde GitHub | ${PARTES:--} |"
             fi
           } >> "$GITHUB_STEP_SUMMARY"

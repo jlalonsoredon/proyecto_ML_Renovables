@@ -1,6 +1,6 @@
 # Spec 032 — Previsión de AEMET descargada desde GitHub Actions
 
-Estado: propuesta (11/12/2026), pendiente de aprobación. El autor la pidió el 11/12: «Sí, prepárala».
+Estado: implementada (11/12/2026); pendiente del secreto `AEMET_API_KEY` en GitHub y de verificar en producción (T-32-7, T-32-8). El autor la pidió el 11/12: «Sí, prepárala».
 
 ## Contexto
 

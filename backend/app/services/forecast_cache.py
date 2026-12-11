@@ -944,7 +944,8 @@ def puede_reutilizar(cache: dict | None, objetivo: str, force: bool, restauradas
 
 
 def refresh(force: bool = False, hoy: date | None = None,
-            snapshot_anterior: dict | None = None) -> dict:
+            snapshot_anterior: dict | None = None,
+            partes_aemet: dict | None = None) -> dict:
     """Ejecuta la tarea diaria y devuelve el snapshot validado.
 
     `snapshot_anterior` es el archivo durable de predicciones: el workflow envía
@@ -1013,7 +1014,8 @@ def refresh(force: bool = False, hoy: date | None = None,
             restauradas_predicciones + restauradas_previsiones + restauradas_observaciones
         )
 
-        if puede_reutilizar(_cache, objetivo, force, restauradas):
+        # Spec 032: unos partes nuevos de GitHub merecen recalcular.
+        if not partes_aemet and puede_reutilizar(_cache, objetivo, force, restauradas):
             logger.info("Snapshot ya generado para %s (run_id=%s)", objetivo, _cache["run_id"])
             return {**_cache, "estado": "already_done"}
 
@@ -1031,7 +1033,12 @@ def refresh(force: bool = False, hoy: date | None = None,
             logger.warning("Snapshot %s: %s", run_id, aviso)
             avisos_previos.append(aviso)
 
-        pasos, avisos = summarize_steps(scheduler_service.run_daily_task(hoy))
+        if partes_aemet:
+            logger.info("Snapshot %s: %d ubicaciones con partes de GitHub", run_id, len(partes_aemet))
+            resultados = scheduler_service.run_daily_task(hoy, partes_aemet=partes_aemet)
+        else:
+            resultados = scheduler_service.run_daily_task(hoy)
+        pasos, avisos = summarize_steps(resultados)
         avisos = avisos_previos + avisos
         try:
             aviso_respaldo = realtime_notice(hoy)

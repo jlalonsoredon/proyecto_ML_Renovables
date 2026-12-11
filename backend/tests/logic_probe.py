@@ -1201,6 +1201,138 @@ def _ejecutar(request):
             "segunda": UBICACIONES[1]["clave"],
         }
 
+    if accion == "aemet_partes_runner":
+        # Spec 032 (CA-1): descarga en GitHub Actions con la regla de 6 h.
+        import tempfile
+        import types
+        from app.services import aemet_client, aemet_forecast
+        from app.services.forecast_logic import UBICACIONES
+        from app.tasks import aemet_partes
+
+        falso = types.SimpleNamespace(monotonic=lambda: 0.0, sleep=lambda s: None)
+        aemet_client.time = falso
+        aemet_forecast.time = falso
+        aemet_client._ultima_peticion = None
+        fixture_dir = BACKEND_DIR.parent / "src" / "pipeline" / "tests" / "fixtures"
+        diaria = json.loads((fixture_dir / "prediccion_diaria.json").read_text(encoding="utf-8"))
+        horaria = json.loads((fixture_dir / "prediccion_horaria.json").read_text(encoding="utf-8"))
+        red = {"n": 0}
+
+        class _Respuesta:
+            def __init__(self, cuerpo):
+                self.status_code = 200
+                self._cuerpo = cuerpo
+
+            def json(self):
+                return self._cuerpo
+
+        class _Sesion:
+            def get(self, url, **kwargs):
+                red["n"] += 1
+                if "/opendata/api/" in url:
+                    ruta = "horaria" if "/horaria/" in url else "diaria"
+                    return _Respuesta({
+                        "datos": f"https://opendata.aemet.es/opendata/sh/{ruta}?Expires=1&Signature=FIRMA-SECRETA",
+                    })
+                return _Respuesta([horaria if "/sh/horaria" in url else diaria])
+
+        ahora = datetime.fromisoformat(request["ahora"])
+        filas = [
+            {"ubicacion": u["clave"], "capturado_en": request["capturado_en"]}
+            for u in UBICACIONES
+        ]
+        for fila in filas[: request.get("antiguas", 0)]:
+            fila["capturado_en"] = "2026-12-01T00:00:00+00:00"
+        with tempfile.TemporaryDirectory() as carpeta:
+            ruta_snapshot = Path(carpeta) / "snapshot.json"
+            ruta_snapshot.write_text(
+                json.dumps({"archivo_previsiones": {"aemet": filas}}), encoding="utf-8",
+            )
+            salida = Path(carpeta) / "partes.json"
+            aemet_partes.run(ruta_snapshot, salida, "clave-secreta", ahora=ahora, sesion=_Sesion())
+            texto = salida.read_text(encoding="utf-8")
+        contenido = json.loads(texto)
+        return {
+            "peticiones": red["n"],
+            "claves": sorted(contenido["partes"]),
+            "esperadas": sorted(u["clave"] for u in UBICACIONES[: request.get("antiguas", 0)]),
+            "con_clave": "clave-secreta" in texto,
+            "con_firma": "Signature" in texto or "FIRMA-SECRETA" in texto,
+        }
+
+    if accion == "captura_partes_externos":
+        # Spec 032 (CA-2, CA-3): la captura usa los partes traídos de GitHub.
+        from app.services import aemet_forecast, db_ree
+        from app.services.forecast_logic import UBICACIONES
+
+        fixture_dir = BACKEND_DIR.parent / "src" / "pipeline" / "tests" / "fixtures"
+        diaria = json.loads((fixture_dir / "prediccion_diaria.json").read_text(encoding="utf-8"))
+        horaria = json.loads((fixture_dir / "prediccion_horaria.json").read_text(encoding="utf-8"))
+
+        def partes():
+            return {"diaria": json.loads(json.dumps(diaria)),
+                    "horaria": json.loads(json.dumps(horaria)), "errores": []}
+
+        real_sleep = aemet_forecast.time.sleep
+        aemet_forecast.time.sleep = lambda s: None
+        red = []
+
+        def por_red(ubicacion):
+            red.append(ubicacion["clave"])
+            return partes()
+
+        def capturar(db_path, externos):
+            os.environ["DB_PATH"] = db_path
+            db_ree.DB_PATH = db_path
+            db_ree.init_db()
+            red.clear()
+            with db_ree._get_conn() as conn:
+                resumen = aemet_forecast.capture_forecast(
+                    hoy=date(2026, 11, 2), descargador=por_red, conn=conn, clave="k",
+                    partes_externos=externos,
+                )
+                filas = conn.execute(
+                    "SELECT COUNT(*) FROM prediccion_diaria WHERE fuente='aemet'"
+                ).fetchone()[0]
+            return {"red": sorted(red), "filas": filas, "detalle": resumen["detalle"],
+                    "errores": resumen["errores"], "estado": resumen["estado"]}
+
+        claves = [u["clave"] for u in UBICACIONES]
+        try:
+            base = request["db_dir"]
+            todas = capturar(f"{base}/a.db", {c: partes() for c in claves})
+            solo_red = capturar(f"{base}/b.db", None)
+            externos = {c: partes() for c in claves[:10]}
+            externos[claves[10]] = {"diaria": {"sin": "prediccion"}, "horaria": None}
+            externos["Ubicación inventada"] = partes()
+            incompletos = capturar(f"{base}/c.db", externos)
+        finally:
+            aemet_forecast.time.sleep = real_sleep
+        return {"todas": todas, "solo_red": solo_red, "incompletos": incompletos,
+                "faltan": sorted(claves[10:]), "malformada": claves[10]}
+
+    if accion == "refresh_con_partes":
+        # Spec 032 (CA-4): el endpoint interno acepta partes_aemet y limita el tamaño.
+        from app.api import internal
+
+        recibido = []
+        internal.forecast_cache.refresh = lambda **kw: recibido.append(kw) or {"ok": True}
+
+        class _Peticion:
+            def __init__(self, longitud):
+                self.headers = {"content-length": str(longitud)}
+
+        resultados = []
+        for cuerpo, longitud in request["casos"]:
+            modelo = internal.RefreshRequest.model_validate(cuerpo) if cuerpo is not None else None
+            respuesta = internal.refresh_forecast(_Peticion(longitud), False, modelo)
+            resultados.append(getattr(respuesta, "status_code", 200))
+        return {
+            "codigos": resultados,
+            "partes": [kw.get("partes_aemet") for kw in recibido],
+            "anteriores": [kw.get("snapshot_anterior") for kw in recibido],
+        }
+
     if accion == "aemet_respuesta_no_200":
         # Spec 031 (D-31-1): el aviso de una respuesta no 200 dice quién responde.
         import logging

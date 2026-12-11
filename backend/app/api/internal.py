@@ -24,12 +24,15 @@ router = APIRouter(prefix="/api/internal", tags=["internal"], include_in_schema=
 
 MAX_FALLOS = 5
 VENTANA_S = 60
+# Spec 032: los 24 partes de AEMET ocupan alrededor de 1 MB.
+MAX_CUERPO_BYTES = 5 * 1024 * 1024
 
 
 class RefreshRequest(BaseModel):
-    """Snapshot publicado que el workflow envía como archivo de predicciones."""
+    """Snapshot publicado y, desde la spec 032, partes de AEMET traídos de GitHub."""
 
     snapshot_anterior: dict | None = None
+    partes_aemet: dict | None = None
 
 _fallos: dict[str, deque] = {}
 _fallos_lock = threading.Lock()
@@ -102,11 +105,19 @@ def require_token(request: Request) -> None:
 
 
 @router.post("/forecast/refresh", dependencies=[Depends(require_token)])
-def refresh_forecast(force: bool = False, body: RefreshRequest | None = None):
+def refresh_forecast(request: Request, force: bool = False,
+                     body: RefreshRequest | None = None):
+    try:
+        longitud = int(request.headers.get("content-length") or 0)
+    except ValueError:
+        longitud = 0
+    if longitud > MAX_CUERPO_BYTES:
+        return JSONResponse(status_code=413, content={"detail": "cuerpo_demasiado_grande"})
     try:
         return forecast_cache.refresh(
             force=force,
             snapshot_anterior=body.snapshot_anterior if body else None,
+            partes_aemet=body.partes_aemet if body else None,
         )
     except forecast_cache.RunInProgress:
         return JSONResponse(status_code=409, content={"detail": "run_in_progress"})
