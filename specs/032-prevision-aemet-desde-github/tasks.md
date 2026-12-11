@@ -1,0 +1,16 @@
+# Tareas — Spec 032
+
+Pruebas primero (constitución, «Tests como puerta»).
+
+- [x] **T-32-1 — Spec.** Diagnóstico de la spec 031 y diseño reutilizando el descargador inyectable de `capture_forecast`.
+- [ ] **T-32-2 — Aprobación del autor.** Incluye el cambio de contrato del endpoint interno (D-32-3) y el secreto `AEMET_API_KEY` en GitHub (D-32-5).
+- [ ] **T-32-3 — Pruebas (rojo).** `backend/tests/aemet_partes_github.test.mjs` con acciones de `logic_probe.py` para CA-1 a CA-4.
+- [ ] **T-32-4 — Código (verde).**
+  - `backend/app/tasks/aemet_partes.py` (archivo nuevo).
+  - `partes_aemet` en `RefreshRequest`, `forecast_cache.refresh`, `run_daily_task`, `capture_aemet_forecast` y `capture_forecast`.
+  - Límite de tamaño en el endpoint.
+- [ ] **T-32-5 — Workflow.** Paso «Descargar la previsión de AEMET» y unión de `partes_aemet` en el cuerpo con `jq`.
+- [ ] **T-32-6 — Verificación local** (CA-5).
+- [ ] **T-32-7 — Secreto.** El autor añade `AEMET_API_KEY` a los secretos de Actions.
+- [ ] **T-32-8 — Producción** (CA-6).
+- [ ] **T-32-9 — Cierre.** `MEMORY.md`.

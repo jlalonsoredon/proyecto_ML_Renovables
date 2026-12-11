@@ -3,6 +3,11 @@
 Memoria del proyecto entre sesiones; mantenerla en torno a 50 líneas.
 
 ## Estado actual
+- **11/12: spec 032 propuesta** (`specs/032-prevision-aemet-desde-github/`), pendiente de aprobación.
+  - El workflow descarga los partes de la previsión desde GitHub Actions (otra IP) con `descargar_partes` y la regla de 6 h, y los envía en el cuerpo del refresco (`partes_aemet`).
+  - El backend los usa como descargador de `capture_forecast` y solo pide a AEMET lo que falte.
+  - Necesita el secreto `AEMET_API_KEY` en GitHub, que pone el autor.
+  - Revisión del 11/12: el 403 de CloudFront sigue en #140, #141 y #142, unas 24 h tras su inicio. La #140 era el cron de las 05:17 ya quitado: GitHub aún usó el horario anterior.
 - **10/12: spec 031 implementada** con D-31-4 (69eb0f4 y 66e777a). Queda T-31-6: ver «0 pedidas» cuando vuelva a haber capturas buenas.
   - **Causa del 403:** CloudFront `AccessDenied` en la URL firmada de datos (segundo paso). La meta-URL con la clave da 200 desde Render.
   - La pausa ya se abre tras 3 respuestas 403 (#136, 35 s).
