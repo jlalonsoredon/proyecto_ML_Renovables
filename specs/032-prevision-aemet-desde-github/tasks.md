@@ -15,6 +15,10 @@ Pruebas primero (constitución, «Tests como puerta»).
   - el script sin clave escribe `partes: {}` y sale con 0;
   - `run_daily_task` solo pasa `partes_aemet` si los hay, así que las pruebas antiguas no cambian;
   - la expresión `jq` del workflow no se ha podido ejecutar en local (no hay `jq`), se verá en la primera ejecución.
-- [ ] **T-32-7 — Secreto.** El autor añade `AEMET_API_KEY` a los secretos de Actions.
-- [ ] **T-32-8 — Producción** (CA-6).
+- [x] **T-32-7 — Secreto.** El autor añadió `AEMET_API_KEY` a los secretos de Actions el 11/12.
+- [ ] **T-32-8 — Producción** (CA-6). #143 (11/12, 15:41 UTC):
+  - El mecanismo funciona: el paso se ejecutó, la expresión `jq` y el workflow fueron bien, y el backend publicó el snapshot.
+  - Pero **GitHub también recibe el 403 de CloudFront** (`AccessDenied` en `sh/predic/...`) con la misma clave, tras un primer paso en 200. Abrió la pausa y no trajo ningún parte (0 de 12).
+  - Conclusión: el bloqueo no es por la IP de Render. Con dos IP distintas y la misma clave, apunta a la clave (un bloqueo de ese producto tras los 429 del 09/12) o a un fallo de AEMET en la previsión municipal. Una búsqueda el 11/12 no encontró avisos públicos de una caída.
+  - Siguiente paso propuesto: probar una clave nueva de AEMET, primero solo en el secreto de GitHub.
 - [ ] **T-32-9 — Cierre.** `MEMORY.md`.

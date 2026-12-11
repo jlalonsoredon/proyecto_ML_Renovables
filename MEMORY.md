@@ -3,7 +3,9 @@
 Memoria del proyecto entre sesiones; mantenerla en torno a 50 líneas.
 
 ## Estado actual
-- **11/12: spec 032 implementada** (`specs/032-prevision-aemet-desde-github/`). Pendiente: que el autor añada el secreto `AEMET_API_KEY` en GitHub y verificar la primera ejecución (T-32-7, T-32-8).
+- **11/12: spec 032 implementada** (`specs/032-prevision-aemet-desde-github/`). El secreto `AEMET_API_KEY` ya está en GitHub.
+  - **#143: GitHub también recibe el 403 de CloudFront** en los partes, con la misma clave. El bloqueo no es por IP: apunta a la clave o a AEMET.
+  - Propuesto: pedir una clave nueva de AEMET y probarla primero en el secreto de GitHub.
   - El workflow descarga los partes de la previsión desde GitHub Actions (otra IP) con `descargar_partes` y la regla de 6 h, y los envía en el cuerpo del refresco (`partes_aemet`).
   - El backend los usa como descargador de `capture_forecast` y solo pide a AEMET lo que falte.
   - Necesita el secreto `AEMET_API_KEY` en GitHub, que pone el autor.
