@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "version": "2026-12-12T101527Z",
-  "fecha_generacion": "2026-12-12T11:15:27+01:00",
+  "version": "2026-12-12T102734Z",
+  "fecha_generacion": "2026-12-12T11:27:34+01:00",
   "fecha_objetivo": "2026-12-13",
   "fecha_emision": "2026-12-12",
   "fecha_observacion": "2026-12-11",
@@ -57,7 +57,7 @@
       "eolica_prev": "prevision"
     },
     "fecha_emision": "2026-12-12",
-    "emitida_en": "2026-12-12T11:16:13.760934+01:00"
+    "emitida_en": "2026-12-12T11:28:01.153600+01:00"
   },
   "historico": [
     {
@@ -1485,7 +1485,7 @@
         "eolica_prev": "prevision"
       },
       "fecha_emision": "2026-12-12",
-      "emitida_en": "2026-12-12T11:16:13.760934+01:00"
+      "emitida_en": "2026-12-12T11:28:01.153600+01:00"
     },
     "predicciones_propias": [
       {
@@ -3303,7 +3303,7 @@
       {
         "fecha_objetivo": "2026-12-13",
         "fecha_emision": "2026-12-12",
-        "emitida_en": "2026-12-12T11:16:13.760934+01:00",
+        "emitida_en": "2026-12-12T11:28:01.153600+01:00",
         "prediccion_mwh": 88668.1488147287,
         "modelo": "Linear Regression",
         "n_variables": 19,
@@ -8180,7 +8180,7 @@
         "objetivo": "2026-12-13",
         "ubicacion": "peninsula",
         "elaborado": "2026-12-12T10:50:27+01:00",
-        "capturado_en": "2026-12-12T11:15:54.871377+01:00",
+        "capturado_en": "2026-12-12T11:27:43.450846+01:00",
         "eolica_mwh": 79960.2
       }
     ]
