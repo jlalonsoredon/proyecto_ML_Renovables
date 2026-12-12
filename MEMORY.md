@@ -5,7 +5,7 @@ Memoria del proyecto entre sesiones; mantenerla en torno a 50 líneas.
 ## Estado actual
 - **11/12: spec 032 implementada** (`specs/032-prevision-aemet-desde-github/`). El secreto `AEMET_API_KEY` ya está en GitHub.
   - **#143: GitHub también recibe el 403 de CloudFront** en los partes, con la misma clave. El bloqueo no es por IP: apunta a la clave o a AEMET.
-  - **#146 (12/12), con una clave nueva en GitHub: el mismo 403.** Las URL firmadas tienen los mismos identificadores con cualquier clave e IP: **el fallo es de AEMET**, no nuestro.
+  - #146 (12/12), con una clave nueva en GitHub: el mismo 403. **Causa probable, nuestra:** el segundo paso añadía `?api_key=` a la URL firmada de CloudFront, lo que invalida la firma. Corregido el 12/12 (`con_clave=False`); pendiente de confirmar en producción.
   - Alternativa: el XML público de AEMET (`www.aemet.es/xml/municipios/localidad_<INE>.xml` y `municipios_h/localidad_h_<INE>.xml`), sin clave y actualizado.
 - **12/12: spec 033 implementada** (`specs/033-prevision-aemet-xml-respaldo/`): el XML como respaldo, por parte, cuando la API no trae los datos (`app/services/aemet_xml.py`, canal de pausa `xml`). Pendiente de verificar en producción (T-33-7).
   - El secreto de GitHub tiene ahora una clave distinta de la de Render.

@@ -55,7 +55,8 @@ INTERVALO_CAPTURA_H = 6
 # Descarga
 # ─────────────────────────────────────────────
 
-def _pedir_json(url: str, clave: str, sesion=requests, reinicia: bool = True):
+def _pedir_json(url: str, clave: str, sesion=requests, reinicia: bool = True,
+                con_clave: bool = True):
     """Petición JSON con reintento en timeout y en el límite de peticiones.
 
     Devuelve (json, error). Nunca lanza: el fallo de una ubicación es una
@@ -63,6 +64,9 @@ def _pedir_json(url: str, clave: str, sesion=requests, reinicia: bool = True):
     Con `reinicia=False` (la meta-URL) un 200 no reinicia el contador de fallos:
     el 403 de AEMET llega en el segundo paso y, si el primero lo reiniciara,
     la pausa no se abriría nunca (spec 031).
+    Con `con_clave=False` (la URL de datos) no se añade `api_key`: desde el
+    10/12/2026 esa URL va firmada por CloudFront y un parámetro de más invalida
+    la firma (403 AccessDenied). Las observaciones nunca lo añadieron.
     """
     for intento in range(INTENTOS):
         # Spec 030: con AEMET en pausa no se toca la red.
@@ -70,7 +74,8 @@ def _pedir_json(url: str, clave: str, sesion=requests, reinicia: bool = True):
             return None, "AEMET en pausa tras fallos seguidos"
         try:
             esperar_turno()  # spec 028: ritmo común para no provocar el 429
-            respuesta = sesion.get(url, params={"api_key": clave}, timeout=TIEMPO_ESPERA)
+            params = {"api_key": clave} if con_clave else None
+            respuesta = sesion.get(url, params=params, timeout=TIEMPO_ESPERA)
         except requests.exceptions.Timeout:
             if not registrar_fallo_aemet() and intento + 1 < INTENTOS:
                 logger.warning(f"AEMET timeout — reintentando en {ESPERA_TRAS_ERROR}s")
@@ -121,7 +126,7 @@ def descargar_parte(municipio: str, ruta: str, clave: str, sesion=requests):
         return None, meta.get("descripcion") or "sin URL de datos"
 
     time.sleep(ESPERA_ENTRE_PETICIONES)
-    contenido, error = _pedir_json(datos_url, clave, sesion)
+    contenido, error = _pedir_json(datos_url, clave, sesion, con_clave=False)
     if contenido is None:
         return None, error
 

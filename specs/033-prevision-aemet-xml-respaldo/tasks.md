@@ -15,6 +15,11 @@ Pruebas primero (constitución, «Tests como puerta»).
   - backend 91/92 (solo el hash del modelo, previo), frontend 77/77, `src/pipeline` igual que antes;
   - la prueba CA-8 de la spec 031 cuenta ahora aparte las peticiones al XML (3, con las que se pausa también);
   - con el XML real de hoy, Gecama, Maranchón y Borja dan 7 filas cada una, con viento y racha para el 13/12.
+- [x] **T-33-6b — Causa probable del 403** (12/12, a raíz de que el autor vio responder la API desde el cliente Scalar):
+  - `_pedir_json` añadía `?api_key=` también a la URL de datos. Las observaciones nunca lo hicieron, y funcionan.
+  - Si AEMET firma esas URL con CloudFront desde el 10/12, el parámetro de más invalida la firma: `403 AccessDenied` con cualquier clave e IP. Encaja con todo lo observado.
+  - Arreglo: el segundo paso va sin clave (`con_clave=False`), con una prueba que lo fija. No se pudo probar en local (no hay clave válida); lo dirá la primera ejecución.
+  - Si se confirma, la API vuelve a ser la fuente y el XML queda solo como respaldo.
 - [ ] **T-33-7 — Producción** (CA-7): lanzar el workflow y revisar el paso de GitHub, los registros de Render y la predicción publicada.
 - [ ] **T-33-8 — Comparación** cuando la API vuelva: la misma elaboración en JSON y en XML debe dar las mismas filas.
 - [ ] **T-33-9 — Cierre.** `MEMORY.md`.

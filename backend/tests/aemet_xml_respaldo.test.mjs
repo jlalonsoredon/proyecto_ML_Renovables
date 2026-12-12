@@ -87,3 +87,9 @@ test("CA-5: tres fallos seguidos del XML pausan solo el canal xml", () => {
   assert.equal(r.pausa_comun, false);
   assert.ok(r.error_en_pausa.includes("pausa"), r.error_en_pausa);
 });
+
+test("La URL firmada de datos se pide sin api_key (la firma de CloudFront no admite parámetros extra)", () => {
+  const r = probe({ action: "aemet_xml_respaldo", modo: "api_ok" });
+  assert.equal(r.params_datos.length, 2);
+  for (const params of r.params_datos) assert.ok(!params || !("api_key" in params), JSON.stringify(params));
+});

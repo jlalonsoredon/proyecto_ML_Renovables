@@ -1487,6 +1487,7 @@ def _ejecutar(request):
             if modo == "pausa":
                 aemet_client._pausa_403_hasta["prevision"] = reloj["t"] + 10_000
             peticiones = {"api": 0, "xml": 0}
+            params_datos = []
 
             class _Sesion:
                 def get(self, url, **kwargs):
@@ -1497,6 +1498,7 @@ def _ejecutar(request):
                     if "/opendata/api/" in url:
                         ruta = "diaria" if "/diaria/" in url else "horaria"
                         return _Respuesta(200, {"datos": f"https://datos.test/prev-{ruta}"})
+                    params_datos.append(kwargs.get("params"))
                     if modo == "diaria_403" and url.endswith("prev-diaria"):
                         return _Respuesta(403)
                     return _Respuesta(200, [parte_api])
@@ -1504,6 +1506,7 @@ def _ejecutar(request):
             partes = aemet_forecast.descargar_partes(UBICACIONES[0], "k", _Sesion())
             return {
                 "peticiones": peticiones,
+                "params_datos": params_datos,
                 "origen_diaria": (partes.get("diaria") or {}).get("origen", "api"),
                 "origen_horaria": (partes.get("horaria") or {}).get("origen", "api"),
                 "errores": partes["errores"],
