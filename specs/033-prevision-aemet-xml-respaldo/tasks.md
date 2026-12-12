@@ -18,8 +18,13 @@ Pruebas primero (constitución, «Tests como puerta»).
 - [x] **T-33-6b — Causa probable del 403** (12/12, a raíz de que el autor vio responder la API desde el cliente Scalar):
   - `_pedir_json` añadía `?api_key=` también a la URL de datos. Las observaciones nunca lo hicieron, y funcionan.
   - Si AEMET firma esas URL con CloudFront desde el 10/12, el parámetro de más invalida la firma: `403 AccessDenied` con cualquier clave e IP. Encaja con todo lo observado.
-  - Arreglo: el segundo paso va sin clave (`con_clave=False`), con una prueba que lo fija. No se pudo probar en local (no hay clave válida); lo dirá la primera ejecución.
+  - Arreglo: el segundo paso va sin clave (`con_clave=False`), con una prueba que lo fija.
+  - **Confirmado el 12/12** con la clave nueva en local: la URL de datos da 200 sin `api_key` y `403 AccessDenied` con `api_key`, en la diaria y en la horaria.
   - Si se confirma, la API vuelve a ser la fuente y el XML queda solo como respaldo.
-- [ ] **T-33-7 — Producción** (CA-7): lanzar el workflow y revisar el paso de GitHub, los registros de Render y la predicción publicada.
+- [x] **T-33-7 — Producción** (CA-7), #148 (12/12, 11:01 UTC, a726a94):
+  - GitHub descargó 12 de 12 ubicaciones desde la API. Solo la horaria de Don Rodrigo llegó vacía («parte sin previsión») y se tomó del XML.
+  - Render: «12 desde GitHub, 0 desde Render · 12 ubicaciones capturadas · 84 filas guardadas · horizonte de 7 días · elaboración 2026-12-12T09:03:07».
+  - Predicción del 13/12: 83.418 MWh, con la elaboración del mismo día.
+  - El resumen solo cuenta como «del XML» las ubicaciones cuya diaria salió del XML; una horaria del XML no aparece en él, solo en el registro.
 - [ ] **T-33-8 — Comparación** cuando la API vuelva: la misma elaboración en JSON y en XML debe dar las mismas filas.
-- [ ] **T-33-9 — Cierre.** `MEMORY.md`.
+- [x] **T-33-9 — Cierre.** `MEMORY.md` (12/12).

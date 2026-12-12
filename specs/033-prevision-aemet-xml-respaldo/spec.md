@@ -1,6 +1,6 @@
 # Spec 033 — Previsión de AEMET en XML como respaldo de la API
 
-Estado: implementada (12/12/2026); pendiente de verificar en producción (T-33-7). El autor la pidió el 12/12: «prepara la spec de previsión en xml si la API principal no trae los datos».
+Estado: en producción (12/12/2026). La causa real del 403 era nuestra (`api_key` añadido a la URL firmada, T-33-6b); con el arreglo la API vuelve a ser la fuente y el XML queda de respaldo. Pendiente: T-33-8. El autor la pidió el 12/12: «prepara la spec de previsión en xml si la API principal no trae los datos».
 
 ## Contexto
 
