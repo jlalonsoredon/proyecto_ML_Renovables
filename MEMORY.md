@@ -6,7 +6,8 @@ Memoria del proyecto entre sesiones; mantenerla en torno a 50 líneas.
 - **11/12: spec 032 implementada** (`specs/032-prevision-aemet-desde-github/`). El secreto `AEMET_API_KEY` ya está en GitHub.
   - **#143: GitHub también recibe el 403 de CloudFront** en los partes, con la misma clave. El bloqueo no es por IP: apunta a la clave o a AEMET.
   - **#146 (12/12), con una clave nueva en GitHub: el mismo 403.** Las URL firmadas tienen los mismos identificadores con cualquier clave e IP: **el fallo es de AEMET**, no nuestro.
-  - Alternativa: el XML público de AEMET (`www.aemet.es/xml/municipios/localidad_<INE>.xml` y `municipios_h/localidad_h_<INE>.xml`), sin clave y actualizado. Pendiente de proponer como spec 033.
+  - Alternativa: el XML público de AEMET (`www.aemet.es/xml/municipios/localidad_<INE>.xml` y `municipios_h/localidad_h_<INE>.xml`), sin clave y actualizado.
+- **12/12: spec 033 propuesta** (`specs/033-prevision-aemet-xml-respaldo/`): el XML como respaldo, por parte, cuando la API no trae los datos. Pendiente de aprobación (incluye el archivo nuevo `aemet_xml.py` y los XML de prueba).
   - El secreto de GitHub tiene ahora una clave distinta de la de Render.
   - El workflow descarga los partes de la previsión desde GitHub Actions (otra IP) con `descargar_partes` y la regla de 6 h, y los envía en el cuerpo del refresco (`partes_aemet`).
   - El backend los usa como descargador de `capture_forecast` y solo pide a AEMET lo que falte.
