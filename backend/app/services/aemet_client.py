@@ -105,7 +105,7 @@ def registrar_respuesta_aemet(canal: str | None = None) -> None:
         _403_seguidos.pop(canal, None)
 
 
-def _registrar_403(canal: str, reloj=None) -> bool:
+def _registrar_403(canal: str, reloj=None, motivo: str = "respuestas 403") -> bool:
     """Cuenta un 403 del canal. Devuelve True si con él se abre su pausa."""
     reloj = reloj or time.monotonic
     with _cerrojo_ritmo:
@@ -114,11 +114,32 @@ def _registrar_403(canal: str, reloj=None) -> bool:
             return False
         _pausa_403_hasta[canal] = reloj() + PAUSA_CORTE_MIN * 60
         logger.warning(
-            "AEMET %s en pausa %d min tras %d respuestas 403 seguidas",
-            canal, PAUSA_CORTE_MIN, _403_seguidos[canal],
+            "AEMET %s en pausa %d min tras %d %s seguidas",
+            canal, PAUSA_CORTE_MIN, _403_seguidos[canal], motivo,
         )
         _403_seguidos[canal] = 0
         return True
+
+
+# Spec 033 (D-33-5): el XML público de www.aemet.es es otro servidor. Sus fallos
+# (red, 403, 429, 5xx) solo pausan su canal, y la pausa común de la API no le afecta.
+def canal_en_pausa(canal: str, reloj=None) -> bool:
+    """True mientras dure la pausa propia del canal, sin mirar la común."""
+    reloj = reloj or time.monotonic
+    with _cerrojo_ritmo:
+        hasta = _pausa_403_hasta.get(canal)
+        return hasta is not None and reloj() < hasta
+
+
+def registrar_fallo_canal(canal: str, reloj=None) -> bool:
+    """Cuenta un fallo del canal. Devuelve True si con él se abre su pausa."""
+    return _registrar_403(canal, reloj, motivo="respuestas fallidas")
+
+
+def registrar_exito_canal(canal: str) -> None:
+    """Una respuesta válida reinicia solo el contador del canal."""
+    with _cerrojo_ritmo:
+        _403_seguidos.pop(canal, None)
 
 
 # Spec 031 (D-31-4): el 403 que AEMET devuelve a una IP bloqueada cuenta como

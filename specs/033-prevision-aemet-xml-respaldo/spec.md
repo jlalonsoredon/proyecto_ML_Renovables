@@ -1,6 +1,6 @@
 # Spec 033 — Previsión de AEMET en XML como respaldo de la API
 
-Estado: propuesta (12/12/2026), pendiente de aprobación. El autor la pidió el 12/12: «prepara la spec de previsión en xml si la API principal no trae los datos».
+Estado: implementada (12/12/2026); pendiente de verificar en producción (T-33-7). El autor la pidió el 12/12: «prepara la spec de previsión en xml si la API principal no trae los datos».
 
 ## Contexto
 

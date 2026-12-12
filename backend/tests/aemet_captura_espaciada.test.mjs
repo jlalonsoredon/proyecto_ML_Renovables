@@ -118,6 +118,8 @@ test("CA-8: al abrirse la pausa, la captura deja de recorrer ubicaciones y lo re
   // Gecama: diaria y horaria con 403; Maranchón diaria: tercer 403 y pausa.
   assert.equal(r.llamadas.length, 2);
   assert.equal(r.peticiones_red, 6);
+  // Spec 033: cada parte fallido prueba el XML; con tres fallos se pausa también.
+  assert.equal(r.peticiones_xml, 3);
   assert.equal(r.sin_pedir, 10);
   assert.equal(r.estado, "fallo");
   assert.ok(r.detalle.startsWith(`pausa tras ${r.segunda}: 10 ubicaciones sin pedir`), r.detalle);

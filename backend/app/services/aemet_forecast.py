@@ -19,9 +19,10 @@ import requests
 
 from . import forecast_db
 from .aemet_client import (
-    aemet_en_pausa, describir_respuesta, esperar_turno, registrar_estado_aemet,
-    registrar_fallo_aemet,
+    aemet_en_pausa, canal_en_pausa, describir_respuesta, esperar_turno,
+    registrar_estado_aemet, registrar_fallo_aemet,
 )
+from .aemet_xml import CANAL_XML, descargar_parte_xml
 from .forecast_logic import (
     HORIZONTE_DIAS,
     UBICACIONES,
@@ -134,19 +135,37 @@ def descargar_parte(municipio: str, ruta: str, clave: str, sesion=requests):
     return contenido, None
 
 
-def descargar_partes(ubicacion: dict, clave: str, sesion=requests) -> dict:
-    """Los dos partes de una ubicación. Los errores se devuelven, no se lanzan."""
+def descargar_partes(ubicacion: dict, clave: str, sesion=requests,
+                     respaldo_xml: bool = True) -> dict:
+    """Los dos partes de una ubicación. Los errores se devuelven, no se lanzan.
+
+    Spec 033 (D-33-1): si la API no trae un parte, se pide el XML público de
+    AEMET para ese parte. Con la previsión en pausa no se toca la API.
+    """
     partes = {"diaria": None, "horaria": None, "errores": []}
     for ruta in RUTAS:
         parte, error = descargar_parte(ubicacion["municipio"], ruta, clave, sesion)
         if parte is None:
             error = redact_secrets(error, clave)
-            partes["errores"].append(f"{ruta}: {error}")
             logger.warning(f"AEMET [{ubicacion['clave']}] {ruta}: {error}")
+            if respaldo_xml:
+                parte, error_xml = descargar_parte_xml(ubicacion["municipio"], ruta, sesion)
+                if parte is None:
+                    logger.warning(f"AEMET [{ubicacion['clave']}] {ruta} XML: {error_xml}")
+                    error = f"{error}; XML: {error_xml}"
+                else:
+                    logger.info(f"AEMET [{ubicacion['clave']}] {ruta}: tomada del XML")
+        if parte is None:
+            partes["errores"].append(f"{ruta}: {error}")
         else:
             partes[ruta] = parte
         time.sleep(ESPERA_ENTRE_PETICIONES)
     return partes
+
+
+def sin_fuente_de_prevision() -> bool:
+    """True si la API de previsión y el XML están en pausa (specs 031 y 033)."""
+    return aemet_en_pausa(canal="prevision") and canal_en_pausa(CANAL_XML)
 
 
 # ─────────────────────────────────────────────
@@ -242,6 +261,7 @@ def capture_forecast(hoy: date | None = None, descargador=None, conn=None,
     anterior = None
     desde_github = 0
     desde_render = 0
+    desde_xml = 0
 
     for ubicacion in a_capturar:
         externo = externos.get(ubicacion["clave"])
@@ -250,8 +270,9 @@ def capture_forecast(hoy: date | None = None, descargador=None, conn=None,
             desde_github += 1
         else:
             # Spec 031 (D-31-8): con la previsión en pausa no se pide nada más;
-            # solo se siguen usando los partes que llegaron de GitHub.
-            if aemet_en_pausa(canal="prevision"):
+            # solo se siguen usando los partes que llegaron de GitHub. Spec 033:
+            # mientras el XML responda, la pausa de la API no corta la captura.
+            if sin_fuente_de_prevision():
                 if primera_omitida is None:
                     primera_omitida = ubicacion["clave"]
                     pausa_tras = anterior
@@ -291,6 +312,8 @@ def capture_forecast(hoy: date | None = None, descargador=None, conn=None,
         ubicaciones_ok += 1
         obtenidos.update(fila["objetivo"] for fila in filas)
         elaboraciones.add(str(diario.get("elaborado") or "sin elaboración"))
+        if diario.get("origen") == "xml":
+            desde_xml += 1
 
     if sin_pedir_por_pausa:
         logger.warning(
@@ -322,6 +345,8 @@ def capture_forecast(hoy: date | None = None, descargador=None, conn=None,
         "con_partes_externos": partes_externos is not None,
         "desde_github": desde_github,
         "desde_render": desde_render,
+        "desde_api": ubicaciones_ok - desde_xml,
+        "desde_xml": desde_xml,
         "filas_guardadas": guardadas,
         "horizonte_dias": len({dia for dia in obtenidos if dia >= hoy}),
         "dias_sin_capturar": pendientes_de_hoy,
@@ -369,6 +394,8 @@ def _detalle(resumen: dict) -> str:
         partes.append(
             f"{resumen['desde_github']} desde GitHub, {resumen['desde_render']} desde Render"
         )
+    if resumen.get("desde_xml"):
+        partes.append(f"{resumen['desde_api']} de la API, {resumen['desde_xml']} del XML")
     if resumen.get("ubicaciones_omitidas"):
         partes.append(
             f"{resumen['ubicaciones_omitidas']} ubicaciones al día, "

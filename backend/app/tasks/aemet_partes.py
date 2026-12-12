@@ -20,8 +20,9 @@ from pathlib import Path
 
 import requests
 
-from ..services.aemet_client import aemet_en_pausa
-from ..services.aemet_forecast import INTERVALO_CAPTURA_H, descargar_partes, locations_due
+from ..services.aemet_forecast import (
+    INTERVALO_CAPTURA_H, descargar_partes, locations_due, sin_fuente_de_prevision,
+)
 from ..services.forecast_logic import UBICACIONES
 from ..services.redaction import redact_secrets
 
@@ -62,7 +63,7 @@ def run(ruta_snapshot, salida, clave: str, ahora: datetime | None = None,
     )
     partes = {}
     for ubicacion in pendientes:
-        if aemet_en_pausa(canal="prevision"):
+        if sin_fuente_de_prevision():  # spec 033: la API y el XML en pausa
             logger.warning("AEMET en pausa: no se piden más ubicaciones")
             break
         descargados = descargar_partes(ubicacion, clave, sesion)

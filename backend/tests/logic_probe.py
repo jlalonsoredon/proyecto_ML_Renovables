@@ -1165,7 +1165,7 @@ def _ejecutar(request):
         aemet_client._pausa_hasta = None
         aemet_client._403_seguidos.clear()
         aemet_client._pausa_403_hasta.clear()
-        red = {"n": 0}
+        red = {"n": 0, "xml": 0}
 
         class _Respuesta:
             def __init__(self, status, cuerpo):
@@ -1177,6 +1177,10 @@ def _ejecutar(request):
 
         class _Sesion:
             def get(self, url, **kwargs):
+                # Spec 033: el respaldo XML se cuenta aparte (aquí también da 403).
+                if "www.aemet.es/xml/" in url:
+                    red["xml"] += 1
+                    return _Respuesta(403, None)
                 red["n"] += 1
                 if "/opendata/api/" in url:
                     return _Respuesta(200, {"datos": "https://datos.test/prev"})
@@ -1195,6 +1199,7 @@ def _ejecutar(request):
         return {
             "llamadas": llamadas,
             "peticiones_red": red["n"],
+            "peticiones_xml": red["xml"],
             "estado": resumen["estado"],
             "sin_pedir": resumen.get("sin_pedir_por_pausa"),
             "detalle": resumen["detalle"],
@@ -1392,6 +1397,138 @@ def _ejecutar(request):
             "error": error,
             "lineas_prevision": lineas_prevision,
             "lineas_observacion": lineas_observacion,
+        }
+
+    if accion in ("aemet_xml_convertir", "aemet_xml_respaldo", "aemet_xml_captura", "aemet_xml_pausa"):
+        # Spec 033: previsión de AEMET en XML como respaldo de la API.
+        import types
+        from pathlib import Path as _Path
+        from app.services import aemet_client, aemet_forecast, aemet_xml, db_ree
+        from app.services.forecast_logic import UBICACIONES, parse_daily_parte, parse_hourly_parte
+
+        fixtures = _Path(__file__).parent / "fixtures" / "aemet_xml"
+        diaria_xml = (fixtures / "localidad_16078.xml").read_bytes()
+        horaria_xml = (fixtures / "localidad_h_16078.xml").read_bytes()
+        reloj = {"t": 1000.0}
+        falso = types.SimpleNamespace(
+            monotonic=lambda: reloj["t"],
+            sleep=lambda s: reloj.__setitem__("t", reloj["t"] + s),
+        )
+        aemet_client.time = falso
+        aemet_forecast.time = falso
+        aemet_client._ultima_peticion = None
+        aemet_client._fallos_seguidos = 0
+        aemet_client._pausa_hasta = None
+        aemet_client._403_seguidos.clear()
+        aemet_client._pausa_403_hasta.clear()
+
+        class _Respuesta:
+            def __init__(self, status, cuerpo=None, contenido=b""):
+                self.status_code = status
+                self._cuerpo = cuerpo
+                self.content = contenido
+                self.headers = {}
+                self.text = ""
+
+            def json(self):
+                return self._cuerpo
+
+        if accion == "aemet_xml_convertir":
+            diario = aemet_xml.xml_a_parte_diario(diaria_xml)
+            horario = aemet_xml.xml_a_parte_horario(horaria_xml)
+            d = parse_daily_parte(diario)
+            h = parse_hourly_parte(horario)
+            dia13 = next(x for x in d["dias"] if x["fecha"].isoformat() == "2026-12-13")
+            hora12 = next(x for x in h["dias"] if x["fecha"].isoformat() == "2026-12-12")
+            errores = {}
+            for nombre in ("malformado.xml", "sin_prediccion.xml"):
+                contenido = (fixtures / nombre).read_bytes()
+
+                class _Sesion:
+                    def get(self, url, **kwargs):
+                        return _Respuesta(200, contenido=contenido)
+
+                parte, error = aemet_xml.descargar_parte_xml("16078", "diaria", _Sesion())
+                errores[nombre] = {"parte": parte, "error": error}
+            return {
+                "origen": diario.get("origen"),
+                "origen_horario": horario.get("origen"),
+                "dias": len(d["dias"]),
+                "elaborado": d["elaborado"].isoformat() if d["elaborado"] else None,
+                "viento_13": dia13["viento_kmh"],
+                "vientos_12": len(hora12["vientos_kmh"]),
+                "rachas_12": len(hora12["rachas_kmh"]),
+                "orto_12": hora12["orto"],
+                "errores": errores,
+            }
+
+        if accion == "aemet_xml_pausa":
+            class _Sesion:
+                def get(self, url, **kwargs):
+                    return _Respuesta(500)
+
+            for _ in range(3):
+                aemet_xml.descargar_parte_xml("16078", "diaria", _Sesion())
+            parte, error = aemet_xml.descargar_parte_xml("16078", "diaria", _Sesion())
+            return {
+                "pausa_xml": aemet_client.canal_en_pausa("xml"),
+                "pausa_prevision": aemet_client.aemet_en_pausa(canal="prevision"),
+                "pausa_observaciones": aemet_client.aemet_en_pausa(canal="observaciones"),
+                "pausa_comun": aemet_client._pausa_hasta is not None,
+                "error_en_pausa": error,
+            }
+
+        parte_api = {"elaborado": "2026-12-12T08:00:00", "prediccion": {"dia": [
+            {"fecha": "2026-12-12T00:00:00", "viento": [{"periodo": "00-24", "velocidad": "20"}]},
+        ]}}
+
+        if accion == "aemet_xml_respaldo":
+            modo = request["modo"]
+            if modo == "pausa":
+                aemet_client._pausa_403_hasta["prevision"] = reloj["t"] + 10_000
+            peticiones = {"api": 0, "xml": 0}
+
+            class _Sesion:
+                def get(self, url, **kwargs):
+                    if "www.aemet.es/xml/" in url:
+                        peticiones["xml"] += 1
+                        return _Respuesta(200, contenido=horaria_xml if "municipios_h" in url else diaria_xml)
+                    peticiones["api"] += 1
+                    if "/opendata/api/" in url:
+                        ruta = "diaria" if "/diaria/" in url else "horaria"
+                        return _Respuesta(200, {"datos": f"https://datos.test/prev-{ruta}"})
+                    if modo == "diaria_403" and url.endswith("prev-diaria"):
+                        return _Respuesta(403)
+                    return _Respuesta(200, [parte_api])
+
+            partes = aemet_forecast.descargar_partes(UBICACIONES[0], "k", _Sesion())
+            return {
+                "peticiones": peticiones,
+                "origen_diaria": (partes.get("diaria") or {}).get("origen", "api"),
+                "origen_horaria": (partes.get("horaria") or {}).get("origen", "api"),
+                "errores": partes["errores"],
+            }
+
+        # aemet_xml_captura
+        os.environ["DB_PATH"] = request["db_path"]
+        db_ree.DB_PATH = request["db_path"]
+        db_ree.init_db()
+        diario = aemet_xml.xml_a_parte_diario(diaria_xml)
+        horario = aemet_xml.xml_a_parte_horario(horaria_xml)
+        with db_ree._get_conn() as conn:
+            resumen = aemet_forecast.capture_forecast(
+                hoy=date(2026, 12, 12), conn=conn, clave="k",
+                descargador=lambda u: {"diaria": diario, "horaria": horario, "errores": []},
+            )
+            filas = conn.execute(
+                "SELECT DISTINCT fuente, elaborado FROM prediccion_diaria"
+            ).fetchall()
+        return {
+            "estado": resumen["estado"],
+            "desde_xml": resumen.get("desde_xml"),
+            "desde_api": resumen.get("desde_api"),
+            "detalle": resumen["detalle"],
+            "filas": [list(f) for f in filas],
         }
 
     if accion == "aemet_corte":
