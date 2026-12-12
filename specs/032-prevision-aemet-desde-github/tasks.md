@@ -21,4 +21,10 @@ Pruebas primero (constitución, «Tests como puerta»).
   - Pero **GitHub también recibe el 403 de CloudFront** (`AccessDenied` en `sh/predic/...`) con la misma clave, tras un primer paso en 200. Abrió la pausa y no trajo ningún parte (0 de 12).
   - Conclusión: el bloqueo no es por la IP de Render. Con dos IP distintas y la misma clave, apunta a la clave (un bloqueo de ese producto tras los 429 del 09/12) o a un fallo de AEMET en la previsión municipal. Una búsqueda el 11/12 no encontró avisos públicos de una caída.
   - Siguiente paso propuesto: probar una clave nueva de AEMET, primero solo en el secreto de GitHub.
+  - #146 (12/12, 10:14 UTC), con una **clave nueva** en el secreto de GitHub: el mismo 403 y 0 de 12 partes.
+    - Los identificadores de las URL firmadas (`00ae75f2`, `5b5d2daa`, `e845f7d4`) son idénticos con las dos claves, desde Render y desde GitHub, y en días distintos.
+    - **Conclusión: el fallo es de AEMET**, en los objetos de la previsión municipal que sirve CloudFront. No depende ni de la clave ni de la IP.
+  - **Alternativa encontrada:** AEMET publica la misma previsión municipal en XML público, sin clave: `https://www.aemet.es/xml/municipios/localidad_<INE>.xml` y `.../municipios_h/localidad_h_<INE>.xml`.
+    - El 12/12 respondían 200, con la elaboración del mismo día (09:03).
+    - Requiere un adaptador XML → parte JSON: una spec nueva.
 - [ ] **T-32-9 — Cierre.** `MEMORY.md`.
