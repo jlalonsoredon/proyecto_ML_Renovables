@@ -44,7 +44,7 @@ function filasDia(fecha, i = 0) {
   ];
 }
 
-test("CA-1: el backfill descarga del día más reciente al más antiguo y salta los ya repuestos", (t) => {
+test("CA-1: el backfill salta los días que la restauración repone mientras descarga", (t) => {
   const dir = carpeta(t);
   const llamadas = probe({
     action: "aemet_backfill_order",
@@ -53,9 +53,11 @@ test("CA-1: el backfill descarga del día más reciente al más antiguo y salta 
     hoy: "2026-12-03",
     dias: 7,
     completos: ["2026-11-28"],
-    repuestos_durante: ["2026-11-27"],
+    repuestos_durante: ["2026-11-26", "2026-11-27", "2026-11-29", "2026-11-30"],
   });
-  assert.deepEqual(llamadas, ["2026-11-30", "2026-11-29", "2026-11-26"]);
+  // Spec 034: una petición de rango por estación. La primera estación pide el
+  // rango; la restauración repone el resto de días y las demás ya no piden nada.
+  assert.deepEqual(llamadas, [["4589X", "2026-11-26", "2026-11-30"]]);
 });
 
 test("CA-2 y CA-3: el archivo de observaciones se restaura igual, filtrado e idempotente", (t) => {

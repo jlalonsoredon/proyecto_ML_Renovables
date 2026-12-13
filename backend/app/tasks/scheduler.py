@@ -11,7 +11,9 @@ MADRID = ZoneInfo("Europe/Madrid")
 # Spec 026: días durante los que se reintenta un día al que le falta alguna estación.
 # AEMET publica con 2-4 días de retraso y alguna estación llega más tarde (la 4452
 # del 26/11 apareció seis días después); pasado el plazo, la ausencia es definitiva.
-REINTENTO_DIAS = 7
+# Spec 034: la 8175 publicó sus días del 11 al 22/11 con más de 10 días de retraso.
+# El plazo cubre toda la ventana del backfill.
+REINTENTO_DIAS = 35
 # Spec 030: AEMET publica las observaciones del día D a partir de D+3 (medido del
 # 27/11 al 05/12: 3 o 4 días). Pedir días más recientes solo da «sin URL de datos».
 RETRASO_PUBLICACION_DIAS = 3
@@ -195,31 +197,43 @@ class SchedulerService:
             return
 
         logger.info(f"Backfill AEMET: {len(pendientes)} días pendientes")
-        # Spec 023: primero los días recientes (gráfica y medias móviles del modelo)
-        # y sin repetir los que la restauración del snapshot ya ha repuesto.
-        # Spec 026: solo se piden las estaciones que siguen faltando.
+        # Spec 034 (D-34-2): una petición de rango por estación, del primer al último
+        # día que le falta, en lugar de una por día. Spec 026: solo las estaciones
+        # que faltan; primero las eólicas, en el orden de ESTACIONES_OBSERVACION.
+        por_estacion = {}
         for fecha, faltan in pendientes:
+            for estacion in faltan:
+                por_estacion.setdefault(estacion, set()).add(fecha)
+
+        for estacion in [e for e in ESTACIONES_OBSERVACION if e in por_estacion]:
             if aemet_client.aemet_en_pausa(canal="observaciones"):
                 logger.warning("Backfill AEMET interrumpido: AEMET en pausa tras fallos seguidos")
                 break
+            # Spec 023: la restauración del snapshot puede haber repuesto algún día.
             with _get_conn() as conn:
                 presentes = {
                     row[0] for row in conn.execute(
-                        "SELECT indicativo FROM aemet_diario WHERE fecha = ?", (fecha,)
+                        "SELECT fecha FROM aemet_diario WHERE indicativo = ?", (estacion,)
                     ).fetchall()
                 }
-            faltan = [estacion for estacion in faltan if estacion not in presentes]
-            if not faltan:
+            fechas = sorted(por_estacion[estacion] - presentes)
+            if not fechas:
                 continue
+            desde, hasta = fechas[0], fechas[-1]
             try:
-                records = aemet_client.download_aemet_diario(fecha, estaciones=faltan)
+                records = aemet_client.download_aemet_rango(estacion, desde, hasta)
+                # Solo los días que faltaban; los presentes no se tocan (INSERT OR IGNORE).
+                records = [r for r in records if r.get("fecha") in fechas]
                 if records:
                     save_aemet_diario(records)
-                    logger.info(f"Backfill AEMET {fecha}: {len(records)} registros")
+                logger.info(
+                    "Backfill AEMET %s %s→%s: %d de %d días recuperados",
+                    estacion, desde, hasta, len(records), len(fechas),
+                )
             except Exception as e:
                 logger.error(
                     "Backfill AEMET error [%s]: %s",
-                    fecha,
+                    estacion,
                     redact_secrets(e),
                 )
             time.sleep(1.0)

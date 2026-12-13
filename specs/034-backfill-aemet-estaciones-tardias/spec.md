@@ -1,6 +1,6 @@
 # Spec 034 — Backfill de AEMET para estaciones que publican tarde
 
-Estado: propuesta (13/12/2026), pendiente de aprobación. El autor la pidió el 13/12: «Sí, prepáralo», tras revisar la estación `8175`.
+Estado: implementada (13/12/2026); pendiente de verificar en producción (T-34-6). El autor la pidió el 13/12: «Sí, prepáralo», tras revisar la estación `8175`.
 
 ## Contexto
 

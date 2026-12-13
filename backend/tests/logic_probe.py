@@ -924,23 +924,24 @@ def _ejecutar(request):
         llamadas = []
         repuestos = list(request.get("repuestos_durante", []))
 
-        def descargar(fecha, *args, **kwargs):
-            llamadas.append(fecha)
+        def descargar_rango(estacion, desde, hasta, *args, **kwargs):
+            # Spec 034: una petición de rango por estación.
+            llamadas.append([estacion, desde, hasta])
             # La restauración del snapshot repone otros días mientras se descarga.
             while repuestos:
                 db_ree.save_aemet_diario(filas(repuestos.pop()))
-            return filas(fecha)
+            return []
 
-        original_descarga = aemet_client.download_aemet_diario
+        original_rango = aemet_client.download_aemet_rango
         original_sleep = scheduler_module.time.sleep
-        aemet_client.download_aemet_diario = descargar
+        aemet_client.download_aemet_rango = descargar_rango
         scheduler_module.time.sleep = lambda segundos: None
         try:
             scheduler_module.SchedulerService().backfill_aemet_diario(
                 days=request["dias"], hoy=date.fromisoformat(request["hoy"]),
             )
         finally:
-            aemet_client.download_aemet_diario = original_descarga
+            aemet_client.download_aemet_rango = original_rango
             scheduler_module.time.sleep = original_sleep
         return llamadas
 
@@ -1025,9 +1026,16 @@ def _ejecutar(request):
             llamadas.append([fecha, pedidas])
             return [{"fecha": fecha, "indicativo": e, "velmedia": 3.0, "racha": 8.0} for e in pedidas]
 
+        def descargar_rango(estacion, desde, hasta, *args, **kwargs):
+            # Spec 034: el backfill pide por rango y estación.
+            llamadas.append([estacion, desde, hasta])
+            return []
+
         original_descarga = aemet_client.download_aemet_diario
+        original_rango = aemet_client.download_aemet_rango
         original_sleep = scheduler_module.time.sleep
         aemet_client.download_aemet_diario = descargar
+        aemet_client.download_aemet_rango = descargar_rango
         scheduler_module.time.sleep = lambda segundos: None
         try:
             scheduler_module.SchedulerService().backfill_aemet_diario(
@@ -1035,8 +1043,111 @@ def _ejecutar(request):
             )
         finally:
             aemet_client.download_aemet_diario = original_descarga
+            aemet_client.download_aemet_rango = original_rango
             scheduler_module.time.sleep = original_sleep
         return llamadas
+
+    if accion in ("backfill_rango", "aemet_rango_tramos"):
+        # Spec 034: backfill por rango y estación, con plazo de 35 días.
+        import types
+        from datetime import timedelta as _td
+        from app.services import aemet_client, db_ree
+        from app.tasks import scheduler as scheduler_module
+
+        reloj = {"t": 1000.0}
+        aemet_client.time = types.SimpleNamespace(
+            monotonic=lambda: reloj["t"],
+            sleep=lambda s: reloj.__setitem__("t", reloj["t"] + s),
+        )
+        aemet_client._ultima_peticion = None
+        aemet_client._fallos_seguidos = 0
+        aemet_client._pausa_hasta = None
+        aemet_client._403_seguidos.clear()
+        aemet_client._pausa_403_hasta.clear()
+
+        if accion == "aemet_rango_tramos":
+            pedidos = []
+
+            class _Respuesta:
+                def __init__(self, status, cuerpo):
+                    self.status_code = status
+                    self._cuerpo = cuerpo
+                    self.headers = {}
+                    self.text = ""
+
+                def json(self):
+                    return self._cuerpo
+
+            class _Sesion:
+                def get(self, url, **kwargs):
+                    if "/opendata/api/" in url:
+                        partes = url.split("/")
+                        ini = partes[partes.index("fechaini") + 1][:10]
+                        fin = partes[partes.index("fechafin") + 1][:10]
+                        pedidos.append([ini, fin])
+                        return _Respuesta(200, {"datos": f"https://datos.test/{ini}/{fin}"})
+                    ini, fin = url.rsplit("/", 2)[-2:]
+                    dias = []
+                    d = date.fromisoformat(ini)
+                    while d <= date.fromisoformat(fin):
+                        dias.append({"fecha": d.isoformat(), "indicativo": "8175", "velmedia": "3,0", "racha": "8,0"})
+                        d += _td(days=1)
+                    return _Respuesta(200, dias)
+
+            aemet_client.AEMET_API_KEY = "k"
+            filas = aemet_client.download_aemet_rango(
+                request["estacion"], request["desde"], request["hasta"],
+                session=_Sesion(), sleeper=lambda s: None,
+            )
+            return {"tramos": pedidos, "dias": sorted({f["fecha"] for f in filas})}
+
+        os.environ["DB_PATH"] = request["db_path"]
+        db_ree.DB_PATH = request["db_path"]
+        db_ree.init_db()
+        for fecha, ids in request["filas"].items():
+            db_ree.save_aemet_diario([
+                {"fecha": fecha, "indicativo": e, "velmedia": 3.0, "racha": 8.0} for e in ids
+            ])
+        if request.get("pausa"):
+            aemet_client._pausa_403_hasta["observaciones"] = reloj["t"] + 10_000
+        rangos, diarios = [], []
+
+        def rango(estacion, desde, hasta, *args, **kwargs):
+            rangos.append([estacion, desde, hasta])
+            filas, d = [], date.fromisoformat(desde)
+            while d <= date.fromisoformat(hasta):
+                # Valor distinto del guardado: un día ya presente no debe sobrescribirse.
+                filas.append({"fecha": d.isoformat(), "indicativo": estacion, "velmedia": 9.9, "racha": 9.9})
+                d += _td(days=1)
+            return filas
+
+        def diario(fecha, *args, **kwargs):
+            diarios.append(fecha)
+            return []
+
+        originales = (aemet_client.download_aemet_rango, aemet_client.download_aemet_diario,
+                      scheduler_module.time.sleep)
+        aemet_client.download_aemet_rango = rango
+        aemet_client.download_aemet_diario = diario
+        scheduler_module.time.sleep = lambda s: None
+        try:
+            scheduler_module.SchedulerService().backfill_aemet_diario(
+                days=request["dias"], hoy=date.fromisoformat(request["hoy"])
+            )
+        finally:
+            aemet_client.download_aemet_rango = originales[0]
+            aemet_client.download_aemet_diario = originales[1]
+            scheduler_module.time.sleep = originales[2]
+        with db_ree._get_conn() as conn:
+            filas_8175 = conn.execute(
+                "SELECT fecha, velmedia FROM aemet_diario WHERE indicativo = '8175' ORDER BY fecha"
+            ).fetchall()
+        return {
+            "rangos": rangos,
+            "diarios": diarios,
+            "reintento_dias": scheduler_module.REINTENTO_DIAS,
+            "filas_8175": [list(f) for f in filas_8175],
+        }
 
     if accion == "download_aemet_data_dia":
         # Spec 030 (D-30-1): la tarea diaria pide hoy − 3 y solo lo que falta.

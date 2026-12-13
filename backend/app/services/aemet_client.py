@@ -1,7 +1,7 @@
 import requests
 import logging
 from typing import Optional, List, Dict
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 import os
 import threading
 import time
@@ -320,6 +320,149 @@ def get_aggregated_forecast() -> Optional[Dict]:
     }
 
 
+def _descargar_estacion(station_id: str, desde: str, hasta: str, session, sleeper) -> list:
+    """Valores diarios de una estación entre `desde` y `hasta` (dos pasos de AEMET).
+
+    Común a la descarga de un día y a la de un rango (spec 034). Nunca lanza:
+    los fallos se registran y devuelven lo que haya.
+    """
+    etiqueta = desde if desde == hasta else f"{desde}→{hasta}"
+    resultados = []
+    url = (
+        f"{AEMET_BASE_URL}/valores/climatologicos/diarios/datos"
+        f"/fechaini/{desde}T00:00:00UTC"
+        f"/fechafin/{hasta}T23:59:59UTC"
+        f"/estacion/{station_id}"
+    )
+
+    # Paso 1: obtener URL de datos (con un reintento en timeout)
+    r1 = None
+    for attempt in range(2):
+        try:
+            esperar_turno(dormir=sleeper)
+            r1 = session.get(url, params={"api_key": AEMET_API_KEY},
+                             headers=HEADERS, timeout=15)
+            break
+        except requests.exceptions.Timeout:
+            if registrar_fallo_aemet() or attempt == 1:
+                logger.error(f"AEMET timeout definitivo [{station_id}]")
+                break
+            logger.warning(f"AEMET timeout [{station_id}] — reintentando en 3s")
+            sleeper(3)
+        except requests.exceptions.RequestException as e:
+            registrar_fallo_aemet()
+            logger.error(
+                "AEMET error de red [%s]: %s",
+                station_id,
+                redact_secrets(e, AEMET_API_KEY),
+            )
+            break
+
+    if r1 is None:
+        sleeper(0.5)
+        return resultados
+
+    if r1.status_code == 429:
+        if registrar_fallo_aemet():
+            return resultados
+        logger.warning("AEMET rate limit (429) — esperando 60s")
+        sleeper(60)
+        try:
+            esperar_turno(dormir=sleeper)
+            r1 = session.get(url, params={"api_key": AEMET_API_KEY},
+                             headers=HEADERS, timeout=15)
+        except Exception as e:
+            registrar_fallo_aemet()
+            logger.error(
+                "AEMET fallo tras rate limit [%s]: %s",
+                station_id,
+                redact_secrets(e, AEMET_API_KEY),
+            )
+            sleeper(0.5)
+            return resultados
+        if r1.status_code == 429:
+            registrar_fallo_aemet()
+            logger.warning(f"AEMET [{station_id}] sigue en 429 tras la espera")
+            sleeper(0.5)
+            return resultados
+
+    registrar_estado_aemet(r1.status_code)
+
+    if r1.status_code != 200:
+        logger.warning(
+            "AEMET [%s] paso 1 %s", station_id, describir_respuesta(r1, AEMET_API_KEY)
+        )
+        sleeper(0.5)
+        return resultados
+
+    try:
+        datos_url = r1.json().get("datos")
+    except Exception as e:
+        logger.error(
+            "AEMET [%s] JSON inválido paso 1: %s",
+            station_id,
+            redact_secrets(e, AEMET_API_KEY),
+        )
+        sleeper(0.5)
+        return resultados
+
+    if not datos_url:
+        logger.warning(f"AEMET [{station_id}] sin URL de datos para {etiqueta}")
+        sleeper(0.5)
+        return resultados
+
+    # Paso 2: descargar registros
+    sleeper(0.5)
+    try:
+        esperar_turno(dormir=sleeper)
+        r2 = session.get(datos_url, headers=HEADERS, timeout=15)
+    except requests.exceptions.RequestException as e:
+        registrar_fallo_aemet()
+        logger.error(
+            "AEMET [%s] error descargando datos: %s",
+            station_id,
+            redact_secrets(e, AEMET_API_KEY),
+        )
+        sleeper(0.5)
+        return resultados
+
+    if r2.status_code != 200:
+        logger.warning(
+            "AEMET [%s] paso 2 %s", station_id, describir_respuesta(r2, AEMET_API_KEY)
+        )
+        sleeper(0.5)
+        return resultados
+
+    try:
+        registros = r2.json()
+    except Exception as e:
+        logger.error(
+            "AEMET [%s] JSON inválido paso 2: %s",
+            station_id,
+            redact_secrets(e, AEMET_API_KEY),
+        )
+        sleeper(0.5)
+        return resultados
+
+    if not isinstance(registros, list) or not registros:
+        logger.warning(f"AEMET [{station_id}] sin registros para {etiqueta}")
+        sleeper(0.5)
+        return resultados
+
+    for rec in registros:
+        fila = parse_daily_record(rec)
+        fila["fecha"] = fila["fecha"] or (desde if desde == hasta else None)
+        fila["indicativo"] = fila["indicativo"] or station_id
+        if any(
+            fila.get(campo) is not None
+            for campo in ("tmed", "sol", "velmedia", "racha")
+        ):
+            resultados.append(fila)
+
+    sleeper(0.5)
+    return resultados
+
+
 def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep,
                           estaciones=None) -> list:
     """
@@ -332,149 +475,41 @@ def download_aemet_diario(fecha: str, session=requests, sleeper=time.sleep,
         logger.warning("AEMET_API_KEY no configurada — omitiendo descarga histórica")
         return []
 
-    fecha_ini_iso = f"{fecha}T00:00:00UTC"
-    fecha_fin_iso = f"{fecha}T23:59:59UTC"
     resultados = []
-
     for station_id in estaciones:
         if aemet_en_pausa(canal="observaciones"):
             logger.warning("AEMET en pausa: se omiten %s y las estaciones siguientes", station_id)
             break
-        url = (
-            f"{AEMET_BASE_URL}/valores/climatologicos/diarios/datos"
-            f"/fechaini/{fecha_ini_iso}"
-            f"/fechafin/{fecha_fin_iso}"
-            f"/estacion/{station_id}"
-        )
-
-        # Paso 1: obtener URL de datos (con un reintento en timeout)
-        r1 = None
-        for attempt in range(2):
-            try:
-                esperar_turno(dormir=sleeper)
-                r1 = session.get(url, params={"api_key": AEMET_API_KEY},
-                                 headers=HEADERS, timeout=15)
-                break
-            except requests.exceptions.Timeout:
-                if registrar_fallo_aemet() or attempt == 1:
-                    logger.error(f"AEMET timeout definitivo [{station_id}]")
-                    break
-                logger.warning(f"AEMET timeout [{station_id}] — reintentando en 3s")
-                sleeper(3)
-            except requests.exceptions.RequestException as e:
-                registrar_fallo_aemet()
-                logger.error(
-                    "AEMET error de red [%s]: %s",
-                    station_id,
-                    redact_secrets(e, AEMET_API_KEY),
-                )
-                break
-
-        if r1 is None:
-            sleeper(0.5)
-            continue
-
-        if r1.status_code == 429:
-            if registrar_fallo_aemet():
-                continue
-            logger.warning("AEMET rate limit (429) — esperando 60s")
-            sleeper(60)
-            try:
-                esperar_turno(dormir=sleeper)
-                r1 = session.get(url, params={"api_key": AEMET_API_KEY},
-                                 headers=HEADERS, timeout=15)
-            except Exception as e:
-                registrar_fallo_aemet()
-                logger.error(
-                    "AEMET fallo tras rate limit [%s]: %s",
-                    station_id,
-                    redact_secrets(e, AEMET_API_KEY),
-                )
-                sleeper(0.5)
-                continue
-            if r1.status_code == 429:
-                registrar_fallo_aemet()
-                logger.warning(f"AEMET [{station_id}] sigue en 429 tras la espera")
-                sleeper(0.5)
-                continue
-
-        registrar_estado_aemet(r1.status_code)
-
-        if r1.status_code != 200:
-            logger.warning(
-                "AEMET [%s] paso 1 %s", station_id, describir_respuesta(r1, AEMET_API_KEY)
-            )
-            sleeper(0.5)
-            continue
-
-        try:
-            datos_url = r1.json().get("datos")
-        except Exception as e:
-            logger.error(
-                "AEMET [%s] JSON inválido paso 1: %s",
-                station_id,
-                redact_secrets(e, AEMET_API_KEY),
-            )
-            sleeper(0.5)
-            continue
-
-        if not datos_url:
-            logger.warning(f"AEMET [{station_id}] sin URL de datos para {fecha}")
-            sleeper(0.5)
-            continue
-
-        # Paso 2: descargar registros
-        sleeper(0.5)
-        try:
-            esperar_turno(dormir=sleeper)
-            r2 = session.get(datos_url, headers=HEADERS, timeout=15)
-        except requests.exceptions.RequestException as e:
-            registrar_fallo_aemet()
-            logger.error(
-                "AEMET [%s] error descargando datos: %s",
-                station_id,
-                redact_secrets(e, AEMET_API_KEY),
-            )
-            sleeper(0.5)
-            continue
-
-        if r2.status_code != 200:
-            logger.warning(
-                "AEMET [%s] paso 2 %s", station_id, describir_respuesta(r2, AEMET_API_KEY)
-            )
-            sleeper(0.5)
-            continue
-
-        try:
-            registros = r2.json()
-        except Exception as e:
-            logger.error(
-                "AEMET [%s] JSON inválido paso 2: %s",
-                station_id,
-                redact_secrets(e, AEMET_API_KEY),
-            )
-            sleeper(0.5)
-            continue
-
-        if not isinstance(registros, list) or not registros:
-            logger.warning(f"AEMET [{station_id}] sin registros para {fecha}")
-            sleeper(0.5)
-            continue
-
-        for rec in registros:
-            fila = parse_daily_record(rec)
-            fila["fecha"] = fila["fecha"] or fecha
-            fila["indicativo"] = fila["indicativo"] or station_id
-            if any(
-                fila.get(campo) is not None
-                for campo in ("tmed", "sol", "velmedia", "racha")
-            ):
-                resultados.append(fila)
-
-        sleeper(0.5)
+        resultados += _descargar_estacion(station_id, fecha, fecha, session, sleeper)
 
     logger.info(
         f"download_aemet_diario({fecha}): {len(resultados)} registros "
         f"de {len(estaciones)} estaciones"
     )
+    return resultados
+
+
+# Spec 034: AEMET devuelve un rango de días en una sola petición. Se parte en
+# tramos de 31 días como mucho (probado con 33 el 13/12/2026; el límite no está
+# documentado con claridad).
+MAX_DIAS_RANGO = 31
+
+
+def download_aemet_rango(estacion: str, desde: str, hasta: str, session=requests,
+                         sleeper=time.sleep) -> list:
+    """Valores diarios de una estación en un rango de fechas ISO, por tramos."""
+    if not AEMET_API_KEY:
+        logger.warning("AEMET_API_KEY no configurada — omitiendo descarga histórica")
+        return []
+    inicio, final = date.fromisoformat(desde), date.fromisoformat(hasta)
+    resultados = []
+    while inicio <= final:
+        if aemet_en_pausa(canal="observaciones"):
+            logger.warning("AEMET en pausa: se omite el rango de %s desde %s", estacion, inicio)
+            break
+        tramo_fin = min(final, inicio + timedelta(days=MAX_DIAS_RANGO - 1))
+        resultados += _descargar_estacion(
+            estacion, inicio.isoformat(), tramo_fin.isoformat(), session, sleeper,
+        )
+        inicio = tramo_fin + timedelta(days=1)
     return resultados

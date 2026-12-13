@@ -43,9 +43,9 @@ test("CA-1: el backfill no pide días posteriores a hoy − 3", (t) => {
     db_path: resolve(carpeta(t), "b.db"),
     hoy: "2026-12-09", dias: 10, filas: {},
   });
-  assert.equal(llamadas[0][0], "2026-12-06");
-  assert.ok(llamadas.every(([fecha]) => fecha <= "2026-12-06"));
-  assert.equal(llamadas.at(-1)[0], "2026-11-29");
+  // Spec 034: una petición de rango por estación, de hoy − 10 a hoy − 3.
+  assert.equal(llamadas.length, 11);
+  assert.ok(llamadas.every(([, desde, hasta]) => desde === "2026-11-29" && hasta === "2026-12-06"));
 });
 
 test("CA-2: la tarea diaria pide hoy − 3 y solo las estaciones que faltan", (t) => {
