@@ -13,6 +13,11 @@ Memoria del proyecto entre sesiones; mantenerla en torno a 50 líneas.
   - El backend los usa como descargador de `capture_forecast` y solo pide a AEMET lo que falte.
   - Necesita el secreto `AEMET_API_KEY` en GitHub, que pone el autor.
   - Revisión del 11/12: el 403 de CloudFront sigue en #140, #141 y #142, unas 24 h tras su inicio. La #140 era el cron de las 05:17 ya quitado: GitHub aún usó el horario anterior.
+- **13/12: spec 034 propuesta** (`specs/034-backfill-aemet-estaciones-tardias/`).
+  - La `8175` (Albacete Base Aérea, parque Gecama) publica sus valores diarios con semanas de retraso.
+  - Le faltan 13 días: del 11 al 22/11 (ya publicados en AEMET, pero fuera del plazo de 7 días del backfill) y del 07/12 en adelante.
+  - Propuesta: plazo de reintento de 35 días y peticiones por rango y estación.
+  - Pendiente de aprobación. Hay que desplegar antes del 17/12 para recuperar el 11/11.
 - **10/12: spec 031 implementada** con D-31-4 (69eb0f4 y 66e777a). Queda T-31-6: ver «0 pedidas» cuando vuelva a haber capturas buenas.
   - **Causa del 403:** CloudFront `AccessDenied` en la URL firmada de datos (segundo paso). La meta-URL con la clave da 200 desde Render.
   - La pausa ya se abre tras 3 respuestas 403 (#136, 35 s).
