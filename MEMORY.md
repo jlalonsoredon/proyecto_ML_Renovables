@@ -21,6 +21,7 @@ Memoria del proyecto entre sesiones; mantenerla en torno a 50 líneas.
   - **D-31-8 (0841df8):** la captura corta el bucle al abrirse la pausa. El resumen dice «pausa tras X: N ubicaciones sin pedir» en vez de 24 errores.
     - Verificado en #139 (20:12 UTC): 3 partes pedidas, 10 ubicaciones sin pedir, 4 errores; la ejecución tardó 24,8 s.
   - **10/12 (5e977e9): el workflow solo tiene el cron de GitHub de las 12:17** (Europe/Madrid), como respaldo de cron-job.org (07:27 y 11:27). Se quitaron los de 05:17, 08:17 y 15:17 a petición del autor, para pedir menos a AEMET. La página Proceso indica las horas reales.
+  - **13/12: quitado también el cron de las 12:17**, a petición del autor. Nunca llegó a su hora: salía de madrugada, entre 15 y 17 h tarde (#140, #144, #149). El workflow solo se lanza desde cron-job.org (07:27 y 11:27) o a mano. El paso «Guardia de frescura» queda inactivo (solo actúa con `schedule`).
   - Contenido original de la propuesta:
   - registrar las cabeceras `Server`/`X-Cache` y el cuerpo de las respuestas no 200 de AEMET;
   - recapturar cada ubicación como mucho cada 6 h, según `capturado_en` del archivo, que sobrevive a los arranques en frío;
